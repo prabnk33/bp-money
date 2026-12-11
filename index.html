@@ -70,6 +70,10 @@ h3.sec{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--m
 .item .val{font-weight:700;font-size:16px;white-space:nowrap}
 .item .go{color:var(--green-dk);font-weight:700;font-size:15px;white-space:nowrap}
 .item.err{border-color:#f0b4b4;background:#fff7f7}
+.swipe{position:relative;border-radius:14px;overflow:hidden}
+.swipe .del{position:absolute;right:0;top:0;bottom:0;width:96px;background:var(--danger);color:#fff;font-weight:700;font-size:15px;border-radius:14px}
+.swipe .item{position:relative;transition:transform .2s ease;touch-action:pan-y;background:var(--card)}
+.item .meta.ed{color:var(--green-dk);font-weight:600}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;background:#fff1dc;color:var(--warn)}
 .empty{color:var(--muted);font-size:15px;text-align:center;padding:10px}
 /* crop */
@@ -315,7 +319,7 @@ input[type=file]{display:none}
 
 <!-- ENTRY -->
 <section id="entry" class="screen">
-  <div class="top"><button class="iconbtn" id="entClose" aria-label="close">✕</button><h2 data-t="newEntry"></h2><span style="width:44px"></span></div>
+  <div class="top"><button class="iconbtn" id="entClose" aria-label="close">✕</button><h2 id="entTitle" data-t="newEntry"></h2><span style="width:44px"></span></div>
   <div class="body" id="entBody">
     <div class="rcard">
       <div class="rthumb" id="rThumb"></div>
@@ -346,7 +350,7 @@ input[type=file]{display:none}
     <label class="switch exp"><input type="checkbox" id="fNonEss"><span data-t="lNonEss"></span></label>
     <div style="height:20px"></div>
   </div>
-  <div class="bottom"><button class="btn primary" id="btnSaveEntry" data-t="save"></button></div>
+  <div class="bottom"><button class="btn primary" id="btnSaveEntry" data-t="save"></button><button class="btn secondary danger" id="btnDelEntry" data-t="deleteEntry" style="display:none"></button></div>
 </section>
 
 <!-- VIEW RECEIPT -->
@@ -372,7 +376,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -421,7 +425,16 @@ const STR = {en:{
   errFix:{bad_amount:'The amount is missing.', no_project:'The project is missing.', no_category:'The category is missing.', bad_job:'That contractor job was not found.', no_receipt:'The receipt is missing.', file_missing:'The receipt from Mail is gone. Scan it again.', server:'The sheet had a problem saving this.'},
   me:'This phone', shortcutKey:'Mail shortcut key', copy:'Copy', copied:'Copied', refresh:'Refresh lists', switchUser:'Switch person', version:'Version',
   refreshed:'Lists updated', noInternet:'No internet connection.', serverError:"Couldn't reach the BP sheet. Try again.", loading:'Loading…',
-  removed:'Removed', today:'Today'
+  removed:'Removed', today:'Today',
+  editTitle:'Edit entry', delete:'Delete', deleteEntry:'Delete this entry', deleteTitle:'Delete this entry?',
+  deleteNote:'It is removed from the BP sheet. A contractor payment is undone in Hired C’s and Payments. The receipt goes to the Drive trash.',
+  deleteLocalNote:'It was never sent, so nothing changes in the sheet.', deleting:'Deleting…', deletedOk:'Deleted', saving:'Saving…',
+  updatedOk:r=>'✓ Updated in the BP sheet (row '+r+')', editUntil:tm=>'You can change or delete this until '+tm+'.', editHint:tm=>'✎ until '+tm,
+  needSignal:'No signal. Saved entries can only be changed with a connection.', cantChange:'Can’t change it',
+  tooLate:h=>`The ${h}-hour window to change this is over. Change it in the sheet.`, notYours:'Only the person who entered it can change it.',
+  legacyPayment:'This payment was entered before this update. Change it in the sheet.', rowMissing:'This entry is not in FR1 anymore.',
+  notFoundEntry:'This entry was already deleted.', thisPayment:'this payment', outboxNote:'Not sent yet. Your changes go out when you tap Save.',
+  keepAsIs:'Keep it as it was', rSaved:'Receipt in Drive', inSheetRow:r=>'In the BP sheet · row '+r
 }};
 const lang='en';
 function t(k,...a){const v=STR[lang][k]!==undefined?STR[lang][k]:STR.en[k];return typeof v==='function'?v(...a):v;}
@@ -1102,7 +1115,7 @@ function applyRead(read){
 /* =========================================================
    ENTRY SCREEN
    ========================================================= */
-function pendingById(id){return (L().pending||[]).find(p=>p.id===id)||null;}
+function pendingById(id){return (entry&&entry.extraPending||[]).concat(L().pending||[]).find(p=>p.id===id)||null;}
 function categoryFor(jobType){
   const cats=L().categories,jt=norm(jobType),pick=n=>cats.find(c=>norm(c)===norm(n))||'';
   let c='';
@@ -1141,6 +1154,9 @@ function renderStatus(){
   const e=entry,el=$('readStatus');if(!e)return;
   const st=e.read.state;el.className='status';
   if(st==='reading'){el.innerHTML='<div class="spin"></div><span></span>';el.lastChild.textContent=t('reading');return;}
+  if(st==='edit'){el.textContent=t('editUntil',fmtTime(e.until));return;}
+  if(st==='outbox'){el.textContent=t('outboxNote');return;}
+  if(st==='outboxErr'){el.classList.add('warn');el.textContent=e.errMsg||'';return;}
   const m={ok:['ok','readOk'],limited:['warn','readLimited'],no_key:['warn','readNoKey'],failed:['warn','readFailed'],offline:['warn','readOffline']}[st];
   if(!m){el.textContent='';return;}
   el.classList.add(m[0]);el.textContent=(m[0]==='ok'?'✓ ':'')+t(m[1]);
@@ -1152,19 +1168,21 @@ function renderEntry(){
   const th=$('rThumb');
   if(R.kind==='scan'&&R.thumb)th.innerHTML=`<img src="${R.thumb}" alt="">`;else th.textContent=t('rPdf');
   $('rName').textContent=R.kind==='inbox'?R.name:R.kind==='scan'?t('rScan',t('pages',R.pages||1)):(R.name||'Receipt.pdf');
-  $('rMeta').textContent=(R.kind==='inbox'?t('rMail',R.by||'')+' · ':'')+(R.size?fmtSize(R.size):'');
-  $('rChange').style.display=R.kind==='inbox'?'none':'';
+  $('rMeta').textContent=R.kind==='saved'?t('inSheetRow',R.row):(R.kind==='inbox'?t('rMail',R.by||'')+' · ':'')+(R.size?fmtSize(R.size):'');
+  $('rChange').style.display=R.kind==='inbox'||R.kind==='saved'?'none':'';
+  $('entTitle').textContent=e.mode==='edit'?t('editTitle'):t('newEntry');
+  $('btnDelEntry').style.display=e.mode?'':'none';
   renderStatus();
   document.querySelectorAll('#kindSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   document.querySelectorAll('#entry .exp').forEach(el=>el.style.display=k==='Income'?'none':'');
   // open invoices
   $('wPending').style.display=k==='Contractor'?'':'none';
-  const pend=Ls.pending||[];
+  const pend=(e.extraPending||[]).concat(Ls.pending||[]);
   const ps=$('fPending'),want=JSON.stringify(pend.map(p=>p.id));
   if(ps._opts!==want){
     ps.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent=pend.length?t('pickOne'):t('none');ps.appendChild(o0);
     pend.forEach(p=>{const o=document.createElement('option');o.value=p.id;
-      o.textContent=`${p.company||p.name} · ${p.jobType} · ${t('installment',p.slot)} · ${fmt$(p.amount)}${p.invoice?' · #'+p.invoice:''}`;ps.appendChild(o);});
+      o.textContent=`${p.company||p.name} · ${p.jobType} · ${t('installment',p.slot)}`+(p.current?` (${t('thisPayment')})`:` · ${fmt$(p.amount)}${p.invoice?' · #'+p.invoice:''}`);ps.appendChild(o);});
     ps._opts=want;
   }
   ps.value=e.f.pendingId||'';
@@ -1214,6 +1232,11 @@ document.querySelectorAll('#kindSeg button').forEach(b=>b.onclick=()=>{
   renderEntry();
 });
 $('rView').onclick=viewReceipt;
+$('btnDelEntry').onclick=()=>{
+  if(!entry)return;
+  if(entry.mode==='edit')confirmDeleteSaved(entry.cid);
+  else if(entry.mode==='outbox'){const cid=entry.cid;sheet(t('deleteTitle'),t('deleteLocalNote'),[{label:t('delete'),kind:'danger',fn:async()=>{entry=null;await obDel(cid);goHome();toast(t('deletedOk'));}}]);}
+};
 $('rChange').onclick=()=>{
   const R=entry.receipt;
   if(R.kind==='scan'&&doc.pages.length){changing=true;show('review');renderReview();return;}
@@ -1225,6 +1248,14 @@ $('rChange').onclick=()=>{
 };
 $('entClose').onclick=()=>{
   const R=entry&&entry.receipt;
+  if(entry&&entry.mode==='edit'){entry=null;goHome();return;}
+  if(entry&&entry.mode==='outbox'){
+    const it=entry.outboxItem;
+    sheet(t('discardTitle'),'',[
+      {label:t('keepAsIs'),kind:'primary',fn:async()=>{entry=null;await obPut(it);goHome();sendOutbox();}},
+      {label:t('deleteEntry'),kind:'danger',fn:async()=>{entry=null;await obDel(it.cid);goHome();toast(t('deletedOk'));}}
+    ]);return;
+  }
   if(R&&R.kind==='inbox'){
     sheet(t('discardTitle'),'',[
       {label:t('keepInbox'),kind:'primary',fn:()=>{entry=null;goHome();}},
@@ -1236,9 +1267,9 @@ $('entClose').onclick=()=>{
 async function receiptBlob(){
   const R=entry.receipt;
   if(R.pdf)return R.pdf;
-  if(R.kind==='inbox'){
+  if(R.kind==='inbox'||R.kind==='saved'){
     busy(true,t('loading'));
-    try{const j=await api('inboxFile',{id:R.fileId});R.pdf=b64ToBlob(j.data,j.mime||'application/pdf');}catch(e){}
+    try{const j=R.kind==='inbox'?await api('inboxFile',{id:R.fileId}):await api('entryFile',{cid:entry.cid});R.pdf=b64ToBlob(j.data,j.mime||'application/pdf');}catch(e){}
     busy(false);return R.pdf;
   }
   return null;
@@ -1275,34 +1306,124 @@ function findDuplicate(kind,amt,date){
 
 /* ---------- save ---------- */
 $('btnSaveEntry').onclick=()=>saveEntry(false);
+function buildPayload(e,amt){
+  const f=e.f,k=e.kind,R=e.receipt,isInc=k==='Income',p=k==='Contractor'?pendingById(f.pendingId):null;
+  return {cid:e.cid,kind:isInc?'Income':'Expense',date:f.date||todayStr(),project:f.project,amount:amt,description:String(f.description||'').trim(),
+    category:isInc?'':f.category,phase:isInc?'':f.phase,type:isInc?'':f.type,method:isInc?'':f.method,invoice:isInc?'':String(f.invoice||'').trim(),
+    nonessential:!isInc&&!!f.nonessential,pending:p?{jobId:p.jobId,slot:p.slot,job:p.job}:null,fileId:R.fileId||null,name:R.name||'Receipt.pdf'};
+}
 async function saveEntry(force){
   const e=entry;if(!e)return;
   const f=e.f,k=e.kind,amt=parseMoney(f.amount),R=e.receipt;
   e.bad={};let msg='';
-  if(!R||(!R.pdf&&!R.fileId))msg=t('needReceipt');
+  if(!R||(!R.pdf&&!R.fileId&&R.kind!=='saved'))msg=t('needReceipt');
   else if(k==='Contractor'&&!f.pendingId){e.bad.wPending=1;msg=t('needPending');}
   else if(!amt){e.bad.wAmount=1;msg=t('needAmount');}
   else if(!f.project){e.bad.wProject=1;msg=t('needProject');}
   else if(k!=='Income'&&!f.category){e.bad.wCategory=1;msg=t('needCategory');}
   if(msg){renderEntry();toast(msg);return;}
-  if(!force){
+  if(e.mode==='edit'){saveEdit(buildPayload(e,amt));return;}
+  if(!force&&e.mode!=='outbox'){
     const dup=findDuplicate(k,amt,f.date);
     if(dup){sheet(t('dupTitle'),t('dupNote',fmtDay(dup.d).replace(t('today'),'today'),fmt$(dup.amount),dup.desc),[{label:t('saveAnyway'),kind:'primary',fn:()=>saveEntry(true)}]);return;}
   }
   let pdf=R.pdf||null;
   if(R.kind==='scan'){if(!await waitPdf())return;pdf=doc.pdf;if(R.fileGen!==doc.gen)R.fileId=null;}
-  const p=k==='Contractor'?pendingById(f.pendingId):null;
   const isInc=k==='Income';
-  const payload={cid:e.cid,kind:isInc?'Income':'Expense',date:f.date||todayStr(),project:f.project,amount:amt,description:String(f.description||'').trim(),
-    category:isInc?'':f.category,phase:isInc?'':f.phase,type:isInc?'':f.type,method:isInc?'':f.method,invoice:isInc?'':String(f.invoice||'').trim(),
-    nonessential:!isInc&&!!f.nonessential,pending:p?{jobId:p.jobId,slot:p.slot,job:p.job}:null,fileId:R.fileId||null,name:R.name||'Receipt.pdf'};
-  const item={cid:e.cid,payload,pdf,created:Date.now(),status:'waiting',tries:0,
+  const payload=buildPayload(e,amt);
+  const item={cid:e.cid,payload,pdf,created:e.outboxItem?e.outboxItem.created:Date.now(),status:'waiting',tries:0,
     sum:{date:payload.date,amount:amt,kind:payload.kind,desc:payload.description,project:String(f.project).split(',')[0]}};
   try{await obPut(item);}catch(err){toast(t('serverError'));return;}
   ls('bpm_proj',f.project);if(!isInc&&f.method)ls('bpm_method',f.method);
   entry=null;wipeDoc();goHome();
   toast(navigator.onLine?t('savedSending'):t('savedOffline'));
   sendOutbox();
+}
+
+/* ---------- changing a saved entry (for a few hours after saving) ---------- */
+function fmtTime(ms){return new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
+function editErr(e){
+  if(e&&e.net)return t('needSignal');
+  const c=e&&e.code;
+  if(c==='too_late')return t('tooLate',L().editHours||3);
+  if(c==='not_yours')return t('notYours');
+  if(c==='hired_changed')return e.detail||t('serverError');
+  if(c==='legacy_payment')return t('legacyPayment');
+  if(c==='row_missing')return t('rowMissing');
+  if(c==='not_found')return t('notFoundEntry');
+  return STR.en.errFix[c]||t('serverError');
+}
+async function openEdit(cid){
+  if(!navigator.onLine){toast(t('needSignal'));return;}
+  busy(true,t('loading'));
+  let j;
+  try{j=await api('entry',{cid});}catch(err){busy(false);sheet(t('cantChange'),editErr(err),[{label:'OK',kind:'primary'}],true);refreshLists(true);return;}
+  busy(false);
+  if(j.contractorLegacy){sheet(t('cantChange'),t('legacyPayment'),[{label:'OK',kind:'primary'}],true);return;}
+  changing=false;wipeDoc();newEntry('saved');
+  entry.mode='edit';entry.cid=cid;entry.until=j.until;entry.kind=j.f.kind;
+  ['date','project','category','description','phase','type','method','invoice','nonessential','pendingId'].forEach(k=>{entry.f[k]=j.f[k];});
+  entry.f.amount=j.f.amount==null?'':String(j.f.amount);
+  entry.extraPending=j.pending?[j.pending]:[];
+  entry.receipt={kind:'saved',name:j.file||'Receipt.pdf',row:j.row,pdf:null};
+  entry.read={state:'edit'};
+  openEntry();
+}
+async function saveEdit(payload){
+  if(!navigator.onLine){toast(t('needSignal'));return;}
+  busy(true,t('saving'));
+  try{
+    const j=await api('edit',payload,150000);busy(false);
+    const cid=entry.cid;entry=null;goHome();
+    if(j.warn)sheet(t('sentWarn'),j.warn,[{label:'OK',kind:'primary'}],true);else toast(t('updatedOk',j.row));
+    updateSent(cid,payload);refreshLists(true);
+  }catch(err){busy(false);sheet(t('cantChange'),editErr(err),[{label:'OK',kind:'primary'}],true);}
+}
+function confirmDeleteSaved(cid){
+  sheet(t('deleteTitle'),t('deleteNote'),[{label:t('delete'),kind:'danger',fn:async()=>{
+    if(!navigator.onLine){toast(t('needSignal'));return;}
+    busy(true,t('deleting'));
+    try{await api('delete',{cid},120000);busy(false);toast(t('deletedOk'));
+      if(entry&&entry.cid===cid){entry=null;goHome();}
+      removeSent(cid);await refreshLists(true);renderHome();
+    }catch(err){busy(false);sheet(t('cantChange'),editErr(err),[{label:'OK',kind:'primary'}],true);}
+  }}]);
+}
+async function openOutboxItem(it){
+  if(it.status==='sending'){toast(t('sending'));return;}
+  const orig=Object.assign({},it);
+  it.status='editing';await obPut(it);
+  changing=false;wipeDoc();newEntry('outbox');
+  const p=it.payload;entry.cid=it.cid;entry.mode='outbox';entry.outboxItem=orig;
+  entry.kind=p.pending?'Contractor':p.kind;
+  Object.assign(entry.f,{date:p.date,project:p.project,category:p.category,amount:String(p.amount),description:p.description,phase:p.phase,type:p.type,method:p.method,invoice:p.invoice,nonessential:p.nonessential,pendingId:p.pending?p.pending.jobId+'|'+p.pending.slot:''});
+  entry.receipt={kind:'pdf',pdf:it.pdf||null,fileId:p.fileId||null,size:it.pdf?it.pdf.size:0,name:p.name||'Receipt.pdf'};
+  if(orig.status==='error'){entry.read={state:'outboxErr'};entry.errMsg=STR.en.errFix[orig.err]||STR.en.errFix.server;}
+  else entry.read={state:'outbox'};
+  openEntry();
+}
+
+/* ---------- swipe left to delete ---------- */
+let openSwipe=null;
+function swipeRow(content,onTap,onDelete){
+  const w=document.createElement('div');w.className='swipe';
+  const del=document.createElement('button');del.className='del';del.textContent=t('delete');
+  w.appendChild(del);w.appendChild(content);
+  let x0=0,y0=0,dx=0,drag=false,base=0,pid=null,moved=false;
+  const setOpen=o=>{if(o&&openSwipe&&openSwipe!==w)openSwipe._close();w.classList.toggle('open',o);content.style.transform=o?'translateX(-96px)':'';openSwipe=o?w:(openSwipe===w?null:openSwipe);};
+  w._close=()=>setOpen(false);
+  content.addEventListener('pointerdown',e=>{pid=e.pointerId;x0=e.clientX;y0=e.clientY;drag=false;moved=false;base=w.classList.contains('open')?-96:0;});
+  content.addEventListener('pointermove',e=>{
+    if(pid!==e.pointerId)return;
+    const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!drag){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.3){drag=true;moved=true;try{content.setPointerCapture(pid);}catch(err){}content.style.transition='none';}else return;}
+    dx=Math.max(-130,Math.min(0,base+mx));content.style.transform=`translateX(${dx}px)`;
+  });
+  const end=e=>{if(pid!==e.pointerId)return;pid=null;if(!drag)return;drag=false;content.style.transition='';setOpen(dx<-48);};
+  content.addEventListener('pointerup',end);content.addEventListener('pointercancel',end);
+  content.addEventListener('click',()=>{if(moved){moved=false;return;}if(w.classList.contains('open')){setOpen(false);return;}if(openSwipe){openSwipe._close();return;}onTap&&onTap();});
+  del.onclick=()=>{setOpen(false);onDelete();};
+  return w;
 }
 
 /* =========================================================
@@ -1316,6 +1437,8 @@ const obAll=()=>tx('readonly',st=>st.getAll());
 const obDel=cid=>tx('readwrite',st=>st.delete(cid));
 function sentLog(){try{return JSON.parse(ls('bpm_sent')||'[]');}catch(e){return [];}}
 function addSent(r){const a=sentLog();a.unshift(r);ls('bpm_sent',JSON.stringify(a.slice(0,40)));}
+function removeSent(cid){ls('bpm_sent',JSON.stringify(sentLog().filter(r=>r.cid!==cid)));}
+function updateSent(cid,p){ls('bpm_sent',JSON.stringify(sentLog().map(r=>r.cid===cid?Object.assign(r,{date:p.date,amount:p.amount,kind:p.kind,desc:p.description,project:String(p.project).split(',')[0]}):r)));}
 let sending=false,sendTimer=null;
 async function sendOutbox(){
   if(sending||!S.me)return;
@@ -1324,7 +1447,7 @@ async function sendOutbox(){
   try{
     const items=(await obAll()).sort((a,b)=>a.created-b.created);
     for(const it of items){
-      if(it.status==='error')continue;
+      if(it.status==='error'||it.status==='editing')continue;
       if(!navigator.onLine){left++;continue;}
       it.status='sending';if(cur==='home')renderHome(items);
       let res=null,err=null;
@@ -1338,7 +1461,7 @@ async function sendOutbox(){
       }
       if(res){
         await obDel(it.cid);sent++;
-        addSent(Object.assign({},it.sum,{row:res.row,at:Date.now(),warn:res.warn||'',payment:res.payment||null}));
+        addSent(Object.assign({},it.sum,{cid:it.cid,row:res.row,at:Date.now(),warn:res.warn||'',payment:res.payment||null}));
         if(res.warn)sheet(t('sentWarn'),res.warn,[{label:'OK',kind:'primary'}],true);
         else toast(t('sentOk',res.row));
         continue;
@@ -1357,16 +1480,6 @@ async function sendOutbox(){
   if(left)sendTimer=setTimeout(sendOutbox,30000);
 }
 window.addEventListener('online',()=>{sendOutbox();refreshLists(true);});
-function fixItem(it){
-  changing=false;wipeDoc();newEntry('pdf');
-  const p=it.payload;entry.cid=it.cid;
-  entry.kind=p.pending?'Contractor':p.kind;
-  Object.assign(entry.f,{date:p.date,project:p.project,category:p.category,amount:String(p.amount),description:p.description,phase:p.phase,type:p.type,method:p.method,invoice:p.invoice,nonessential:p.nonessential,pendingId:p.pending?p.pending.jobId+'|'+p.pending.slot:''});
-  entry.receipt=it.pdf?{kind:'pdf',pdf:it.pdf,size:it.pdf.size,name:p.name||'Receipt.pdf'}:{kind:'pdf',pdf:null,fileId:p.fileId,name:p.name};
-  entry.read={state:'idle'};
-  obDel(it.cid).then(()=>{openEntry();toast((STR.en.errFix[it.err]||STR.en.errFix.server));});
-}
-
 /* =========================================================
    HOME
    ========================================================= */
@@ -1390,18 +1503,18 @@ async function renderHome(itemsArg){
   let items=itemsArg;if(!items){try{items=await obAll();}catch(e){items=[];}}
   const ol=$('outList');ol.innerHTML='';$('outSec').style.display=items.length?'':'none';
   items.sort((a,b)=>a.created-b.created).forEach(it=>{
-    const b=document.createElement('button');b.className='item'+(it.status==='error'?' err':'');
+    const b=document.createElement('div');b.className='item'+(it.status==='error'?' err':'');
     b.innerHTML='<div class="ic">'+(it.status==='error'?'⚠️':'⏳')+'</div><div class="tx"><div class="nm"></div><div class="meta"></div></div><div class="val"></div>';
     b.querySelector('.nm').textContent=it.sum.desc||it.sum.project;
     b.querySelector('.meta').textContent=it.status==='error'?(STR.en.errFix[it.err]||STR.en.errFix.server)+' '+t('fix')+' ›':it.status==='sending'?t('sending'):`${fmtDay(it.sum.date)} · ${it.sum.project} · ${t('notSent')}`;
     b.querySelector('.val').textContent=fmt$(it.sum.amount);
-    b.onclick=()=>{if(it.status==='error')fixItem(it);else sendOutbox();};
-    ol.appendChild(b);
+    ol.appendChild(swipeRow(b,()=>openOutboxItem(it),()=>sheet(t('deleteTitle'),t('deleteLocalNote'),[{label:t('delete'),kind:'danger',fn:async()=>{await obDel(it.cid);renderHome();toast(t('deletedOk'));}}])));
   });
   // Recent (sheet + just sent)
   const rl=$('recentList');rl.innerHTML='';
   const rows=new Set((Ls.recent||[]).map(r=>r.row));
-  const local=sentLog().filter(r=>!rows.has(r.row)&&Date.now()-r.at<36e5).map(r=>({d:r.date,amount:r.amount,desc:r.desc,project:r.project,by:S.me?S.me.user:'',kind:r.kind}));
+  const hrs=Ls.editHours||3;
+  const local=sentLog().filter(r=>!rows.has(r.row)&&Date.now()-r.at<36e5).map(r=>({d:r.date,amount:r.amount,desc:r.desc,project:r.project,by:S.me?S.me.user:'',kind:r.kind,cid:r.cid,edit:r.cid?r.at+hrs*36e5:0}));
   const all=[...local,...(Ls.recent||[])].slice(0,8);
   if(!all.length){const p=document.createElement('div');p.className='empty';p.textContent=t('noRecent');rl.appendChild(p);}
   all.forEach(r=>{
@@ -1411,7 +1524,10 @@ async function renderHome(itemsArg){
     d.querySelector('.nm').textContent=r.desc||r.cat||r.project;
     d.querySelector('.meta').textContent=`${fmtDay(r.d)} · ${r.project}${r.by?' · '+r.by:''}`;
     d.querySelector('.val').textContent=(r.kind==='Income'?'+':'')+fmt$(r.amount);
-    rl.appendChild(d);
+    if(r.cid&&r.edit>Date.now()){
+      const ed=document.createElement('div');ed.className='meta ed';ed.textContent=t('editHint',fmtTime(r.edit));d.querySelector('.tx').appendChild(ed);
+      rl.appendChild(swipeRow(d,()=>openEdit(r.cid),()=>confirmDeleteSaved(r.cid)));
+    }else rl.appendChild(d);
   });
 }
 $('btnScan').onclick=startScan;
@@ -1535,7 +1651,9 @@ $('cUnits').addEventListener('click',e=>{const b=e.target.closest('button');if(!
    START
    ========================================================= */
 applyText();
-if(!S.me)openSetup();else{goHome();refreshLists(true);sendOutbox();}
+obAll().then(a=>Promise.all(a.filter(x=>x.status==='editing').map(x=>{x.status='waiting';return obPut(x);}))).catch(()=>{}).then(()=>{
+  if(!S.me)openSetup();else{goHome();refreshLists(true);sendOutbox();}
+});
 setTimeout(loadCv,1500);   // get the scanner engine ready in the background
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
