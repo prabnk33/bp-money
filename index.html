@@ -48,6 +48,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn.danger{color:var(--danger)}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .row .btn{white-space:nowrap;padding:0 10px;font-size:17px}
+.pwarn{margin-top:6px;background:#fff4e0;color:#8a4b00;border:1px solid #f0d29a;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}
+.homeActions{flex:none;padding:10px 16px 12px;border-top:1px solid var(--line);background:var(--bg)}
+.homeActions .row .btn{flex:1 1 0;min-width:0;font-size:15px;gap:6px;padding:0 6px;min-height:52px;white-space:normal}
+.homeActions .row .btn span{line-height:1.15;text-align:left}
+.homeActions .row .btn svg{flex:none}
 .link{color:var(--green-dk);font-weight:600;padding:12px;font-size:16px}
 .muted{color:var(--muted)}
 .small{font-size:14px}
@@ -227,22 +232,24 @@ input[type=file]{display:none}
 <section id="home" class="screen tabbed">
   <div class="top"><h1><img src="icons/logo.png" alt=""><span data-t="appName"></span></h1><button class="chip" id="meChip"></button></div>
   <div class="body">
-    <button id="btnScan" class="btn primary big" style="width:100%;margin-top:6px">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg>
-      <span data-t="scan"></span>
-    </button>
-    <div class="row" style="margin-top:10px">
-      <button id="btnPaste" class="btn secondary">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/></svg>
-        <span data-t="paste"></span></button>
-      <button id="btnPick" class="btn secondary">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/></svg>
-        <span data-t="pickFile"></span></button>
-    </div>
     <div id="inboxSec" style="display:none"><h3 class="sec" data-t="fromMail"></h3><div class="list" id="inboxList"></div></div>
     <div id="outSec" style="display:none"><h3 class="sec" data-t="waiting"></h3><div class="list" id="outList"></div></div>
     <h3 class="sec" data-t="recent"></h3>
     <div class="list" id="recentList"></div>
+  </div>
+  <div class="homeActions">
+    <div class="row">
+      <button id="btnPaste" class="btn secondary">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/></svg>
+        <span data-t="paste"></span></button>
+      <button id="btnPick" class="btn secondary">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span data-t="pickFile"></span></button>
+    </div>
+    <button id="btnScan" class="btn primary big" style="width:100%;margin-top:10px">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg>
+      <span data-t="scan"></span>
+    </button>
   </div>
 </section>
 
@@ -331,7 +338,7 @@ input[type=file]{display:none}
     <div class="seg" id="kindSeg" style="margin-top:8px">
       <button data-k="Expense" data-t="kExpense"></button><button data-k="Contractor" data-t="kContractor"></button><button data-k="Income" data-t="kIncome"></button>
     </div>
-    <div class="fld" id="wPending"><label for="fPending" data-t="lPending"></label><select id="fPending"></select><div class="hint" id="pendingNote"></div></div>
+    <div class="fld" id="wPending"><label for="fPending" data-t="lPending"></label><select id="fPending"></select><div class="hint" id="pendingNote"></div><div id="pendWarn"></div></div>
     <div class="two">
       <div class="fld" id="wAmount"><label for="fAmount" data-t="lAmount"></label>
         <div class="amt"><span>$</span><input id="fAmount" inputmode="decimal" autocomplete="off" enterkeyhint="done"><button class="sign" id="fSign" aria-label="plus or minus">±</button></div></div>
@@ -376,7 +383,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.5';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -386,11 +393,11 @@ const FILTER = {bw:[170,212], gray:[105,226], color:[115,236], ink:1};
    ALL TEXT (one place, so another language can be added later)
    ========================================================= */
 const STR = {en:{
-  appName:'BP Money', setupNote:'One time only on this phone. Pick who you are and type the phone code from the BP sheet (menu 📱 BP Money app).',
+  appName:'BP Money', setupNote:'One time only on this phone. Pick who you are and type the phone code from the BP sheet (menu 💵 BP Money → 📱 Phone code). It works for 15 minutes.',
   whoUses:'Who uses this phone?', phoneCode:'Phone code', connLink:'Connection link (from Apps Script)', connect:'Connect',
   needWho:'Pick who you are.', needCode:'Type the phone code.', needUrl:'Paste the connection link.', wrongCode:'That phone code is not right.',
-  locked:'Too many wrong tries. Try again in an hour.', reconnect:'Please connect this phone again.', unknownUser:'That name is not set up in the BP sheet.',
-  scan:'Scan receipt', paste:'Paste', pickFile:'PDF or photo', fromMail:'From Mail', waiting:'Waiting to send', recent:'Recent entries',
+  locked:'Too many wrong tries. Try again in an hour.', pairClosed:'The phone code only works for 15 minutes. In the sheet, open 💵 BP Money → 📱 Phone code, then try again.', reconnect:'Please connect this phone again.', unknownUser:'That name is not set up in the BP sheet.',
+  scan:'Scan receipt', paste:'Paste screenshot', pickFile:'Upload from phone', fromMail:'From Mail', waiting:'Waiting to send', recent:'Recent entries',
   noRecent:'Nothing yet. Scan your first receipt.', finish:'Finish', fix:'Fix', sending:'Sending…', notSent:'Not sent yet', fromWho:n=>'from '+n,
   tabReceipts:'Receipts', tabCalc:'Calculator', calcTitle:'Feet & inches',
   cropTitle:'Drag the corners to the receipt edges', retake:'Retake', fullPhoto:'Whole photo', useThis:'Next',
@@ -547,7 +554,7 @@ $('btnPair').onclick=async()=>{
     goHome();await refreshLists(true);sendOutbox();
   }catch(e){
     busy(false);
-    err(e&&e.code==='wrong_code'?t('wrongCode'):e&&e.code==='locked'?t('locked'):e&&e.code==='unknown_user'?t('unknownUser'):t('serverError'));
+    err(e&&e.code==='wrong_code'?t('wrongCode'):e&&e.code==='pair_closed'?t('pairClosed'):e&&e.code==='locked'?t('locked'):e&&e.code==='unknown_user'?t('unknownUser'):t('serverError'));
   }
 };
 
@@ -1235,6 +1242,8 @@ function renderEntry(){
     .forEach(([id,key])=>$(id).classList.toggle('filled',!!e.filled[key]&&!e.touched[key]));
   // partial / overpay note
   const p=k==='Contractor'?pendingById(e.f.pendingId):null,amt=parseMoney(e.f.amount),an=$('amtNote');
+  const pw=$('pendWarn');pw.innerHTML='';
+  if(p&&p.warn&&p.warn.length){const d=document.createElement('div');d.className='pwarn';d.textContent='⚠ '+p.warn.join(' · ');pw.appendChild(d);}
   an.className='hint warn';an.textContent='';
   if(p&&p.amount!=null&&amt>0){
     if(amt<p.amount-0.005)an.textContent=t('partial',fmt$(p.amount-amt),p.slot+1>5?'—':p.slot+1);
@@ -1342,7 +1351,8 @@ function buildPayload(e,amt){
   const f=e.f,k=e.kind,R=e.receipt,isInc=k==='Income',p=k==='Contractor'?pendingById(f.pendingId):null;
   return {cid:e.cid,kind:isInc?'Income':'Expense',date:f.date||todayStr(),project:f.project,amount:amt,description:String(f.description||'').trim(),
     category:isInc?'':f.category,phase:isInc?'':f.phase,type:isInc?'':f.type,method:isInc?'':f.method,invoice:isInc?'':String(f.invoice||'').trim(),
-    nonessential:!isInc&&!!f.nonessential,pending:p?{jobId:p.jobId,slot:p.slot,job:p.job}:null,fileId:R.fileId||null,name:R.name||'Receipt.pdf'};
+    nonessential:!isInc&&!!f.nonessential,pending:p?{jobId:p.jobId,slot:p.slot,job:p.job}:null,fileId:R.fileId||null,name:R.name||'Receipt.pdf',
+    vendor:p?(p.company||p.name||''):String(f.vendor||(e.read&&e.read.vendor)||'').slice(0,80)};
 }
 async function saveEntry(force){
   const e=entry;if(!e)return;
@@ -1394,7 +1404,7 @@ async function openEdit(cid){
   if(j.contractorLegacy){sheet(t('cantChange'),t('legacyPayment'),[{label:'OK',kind:'primary'}],true);return;}
   changing=false;wipeDoc();newEntry('saved');
   entry.mode='edit';entry.cid=cid;entry.until=j.until;entry.kind=j.f.kind;
-  ['date','project','category','description','phase','type','method','invoice','nonessential','pendingId'].forEach(k=>{entry.f[k]=j.f[k];});
+  ['date','project','category','description','phase','type','method','invoice','nonessential','pendingId','vendor'].forEach(k=>{entry.f[k]=j.f[k];});
   entry.f.amount=j.f.amount==null?'':String(j.f.amount);
   entry.extraPending=j.pending?[j.pending]:[];
   entry.receipt={kind:'saved',name:j.file||'Receipt.pdf',row:j.row,pdf:null};
