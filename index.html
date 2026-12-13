@@ -376,7 +376,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -394,7 +394,8 @@ const STR = {en:{
   noRecent:'Nothing yet. Scan your first receipt.', finish:'Finish', fix:'Fix', sending:'Sending…', notSent:'Not sent yet', fromWho:n=>'from '+n,
   tabReceipts:'Receipts', tabCalc:'Calculator', calcTitle:'Feet & inches',
   cropTitle:'Drag the corners to the receipt edges', retake:'Retake', fullPhoto:'Whole photo', useThis:'Next',
-  camPoint:'Point the camera at the receipt', camHold:'Hold still…', camNext:'Got it. Next page, or tap Done', camTap:'Tap the button to take the page',
+  camPoint:'Point the camera at the receipt', camHold:'Hold still…', camBlank:'This page looks blank',
+  blankRemoved:n=>n===1?'Removed a blank page':'Removed '+n+' blank pages', blankOnly:'This page looks blank. Retake it?', camNext:'Got it. Next page, or tap Done', camTap:'Tap the button to take the page',
   auto:'Auto', done:'Done', camFallback:'The live camera is not available here. Tap Scan again to use the regular camera.',
   loadingEngine:'Getting the scanner ready…', engineFailed:'The scanner could not start. Connect to the internet once and try again.',
   detecting:'Finding the receipt…', processing:'Processing…', preparing:'Preparing the PDF…', noPhoto:'Could not open that picture. Try again.',
@@ -675,6 +676,25 @@ function renderPage(srcCanvas,quad,rot,filter,whole){
 let doc=newDoc(),uid=1;
 function newDoc(){return {pages:[],filter:(()=>{const f=ls('bpm_filter');return ['bw','gray','color','original'].includes(f)?f:'bw';})(),pdf:null,gen:0,whole:false};}
 function wipeDoc(){doc.pages.forEach(p=>{if(p.thumb)URL.revokeObjectURL(p.thumb);});doc=newDoc();}
+// Share of dark pixels on the finished page (edges ignored), checked on the phone (no AI).
+// Blank ~0 %, one signature line ~0.5 %, a receipt ~4 %. Below 0.1 % counts as blank.
+const BLANK_INK=0.1;
+function inkPct(c){
+  const s=600/Math.max(c.width,c.height),w=Math.max(1,Math.round(c.width*s)),h=Math.max(1,Math.round(c.height*s));
+  const t2=document.createElement('canvas');t2.width=w;t2.height=h;const g=t2.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,mx=Math.round(w*0.06),my=Math.round(h*0.06);let dark=0,n=0;
+  for(let y=my;y<h-my;y++)for(let x=mx;x<w-mx;x++){const i=(y*w+x)*4;n++;if(d[i]*0.3+d[i+1]*0.59+d[i+2]*0.11<140)dark++;}
+  return n?100*dark/n:100;
+}
+// Blank pages are taken out once every page is ready (only if a real page is left)
+function dropBlanks(){
+  const blanks=doc.pages.filter(p=>p.blank);
+  if(!blanks.length)return false;
+  if(blanks.length===doc.pages.length){if(!doc.warned){doc.warned=true;toast(t('blankOnly'),5000);}return false;}
+  blanks.forEach(p=>{if(p.thumb)URL.revokeObjectURL(p.thumb);});
+  doc.pages=doc.pages.filter(p=>!p.blank);
+  toast(t('blankRemoved',blanks.length),3500);changed();return true;
+}
 async function processPage(p,gen){
   const canvas=await blobToCanvas(p.src);
   if(gen!==doc.gen)return;
@@ -682,6 +702,7 @@ async function processPage(p,gen){
   const blob=await canvasToBlob(out,doc.filter==='original'?0.88:0.8);
   if(gen!==doc.gen)return;
   if(p.thumb)URL.revokeObjectURL(p.thumb);
+  p.blank=!p.whole&&doc.filter!=='original'&&inkPct(out)<BLANK_INK;
   p.out=blob;p.w=out.width;p.h=out.height;p.thumb=URL.createObjectURL(blob);
 }
 let working=null;
@@ -694,6 +715,7 @@ async function runQueue(){
       if(!await cvReady())break;
       const p=doc.pages.find(x=>!x.out);
       if(p){await sleep(16);await processPage(p,gen);if(gen===doc.gen&&cur==='review')renderReview();continue;}
+      if(dropBlanks())continue;
       if(!doc.pdf&&doc.pages.length){await buildPdf(gen);if(gen===doc.gen&&cur==='review')renderReview();continue;}
       break;
     }
@@ -894,7 +916,8 @@ function liveTick(){
       if(live.lost>=4)live.armed=true;
     }
     drawLive();
-    if(live.auto&&live.armed&&live.last&&live.stable>=LIVE.steady){capture();return;}
+    live.empty=!!(live.last&&live.stable>=LIVE.steady&&!hasContent(live.last));
+    if(live.auto&&live.armed&&live.last&&live.stable>=LIVE.steady&&!live.empty){capture();return;}
   }
   liveLoop();
 }
@@ -919,6 +942,15 @@ function looksLikePage(q,c){
   if(n<6){let all=0,k=0;for(let y=0;y<H;y+=6)for(let x=0;x<W;x+=6){all+=g(x,y);k++;}return inn>all/k+8;}
   return inn>out/n+18;
 }
+// Live view: anything printed inside the outline? (a blank sheet isn't auto-snapped; the shutter still works)
+function hasContent(qn){
+  const W=lsmall.width,H=lsmall.height,d=lsmall.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;
+  const L=(x,y)=>{const i=((Math.min(H-1,Math.max(0,y|0)))*W+Math.min(W-1,Math.max(0,x|0)))*4;return d[i]*0.3+d[i+1]*0.59+d[i+2]*0.11;};
+  const [tl,tr,br,bl]=qn.map(p=>[p[0]*W,p[1]*H]),vals=[];
+  for(let v=0.1;v<=0.9001;v+=0.8/59)for(let u=0.1;u<=0.9001;u+=0.8/39)vals.push(L((1-v)*((1-u)*tl[0]+u*tr[0])+v*((1-u)*bl[0]+u*br[0]),(1-v)*((1-u)*tl[1]+u*tr[1])+v*((1-u)*bl[1]+u*br[1])));
+  const med=vals.slice().sort((a,b)=>a-b)[vals.length>>1];
+  return 100*vals.filter(x=>x<med-28).length/vals.length>=0.05;
+}
 function sharpness(canvas){
   const cv=window.cv,t_=document.createElement('canvas'),s=480/Math.max(canvas.width,canvas.height);
   t_.width=Math.round(canvas.width*s);t_.height=Math.round(canvas.height*s);t_.getContext('2d').drawImage(canvas,0,0,t_.width,t_.height);
@@ -939,7 +971,7 @@ function drawLive(){
     const k=Math.min(1,live.stable/LIVE.steady),done=live.auto&&!live.armed;
     svg.innerHTML=`<polygon class="${done?'done':''}" style="${done?'':`fill:rgba(61,220,132,${(0.12+0.33*k).toFixed(2)});stroke-width:${(3+3*k).toFixed(1)}`}" points="${pts}"/>`;
   }
-  $('liveHint').textContent=!live.last?t('camPoint'):!live.auto?t('camTap'):!live.armed?t('camNext'):t('camHold');
+  $('liveHint').textContent=!live.last?t('camPoint'):!live.auto?t('camTap'):!live.armed?t('camNext'):live.empty?t('camBlank'):t('camHold');
 }
 function renderLive(){
   const a=$('autoBtn');a.textContent=t('auto')+(live.auto?' ✓':'');a.classList.toggle('on',live.auto);
