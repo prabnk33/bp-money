@@ -1,5 +1,5 @@
 // Keeps the app working with no signal. Only the app's own files are cached, never receipts.
-const VERSION = 'bpm-v2';
+const VERSION = 'bpm-v3';
 const CORE = ['./', './index.html', './manifest.json', './lib/jspdf.umd.min.js', './lib/opencv.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/logo.png'];
 
@@ -7,7 +7,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.indexOf('bpm-') === 0 && k !== VERSION).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {

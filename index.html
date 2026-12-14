@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BP Money">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self' https://script.google.com https://script.googleusercontent.com blob: data:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -383,7 +384,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.6';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -405,7 +406,7 @@ const STR = {en:{
   blankRemoved:n=>n===1?'Removed a blank page':'Removed '+n+' blank pages', blankOnly:'This page looks blank. Retake it?', camNext:'Got it. Next page, or tap Done', camTap:'Tap the button to take the page',
   auto:'Auto', done:'Done', camFallback:'The live camera is not available here. Tap Scan again to use the regular camera.',
   loadingEngine:'Getting the scanner ready…', engineFailed:'The scanner could not start. Connect to the internet once and try again.',
-  detecting:'Finding the receipt…', processing:'Processing…', preparing:'Preparing the PDF…', noPhoto:'Could not open that picture. Try again.',
+  detecting:'Finding the receipt…', processing:'Processing…', pageFailed:'Couldn’t finish a page. Tap Next to try again, or retake that page.', preparing:'Preparing the PDF…', noPhoto:'Could not open that picture. Try again.',
   pages:n=>n===1?'1 page':n+' pages', addPage:'Add page', next:'Next', pageTip:'Tap a page to rotate, adjust corners, retake or delete it.',
   filterBW:'B&W', filterGray:'Gray', filterColor:'Color', filterOriginal:'Original',
   pageN:n=>'Page '+n, rotate:'Rotate', adjust:'Adjust corners', retakePage:'Retake photo', deletePage:'Delete page', cancel:'Cancel',
@@ -726,7 +727,7 @@ async function runQueue(){
       if(!doc.pdf&&doc.pages.length){await buildPdf(gen);if(gen===doc.gen&&cur==='review')renderReview();continue;}
       break;
     }
-  }catch(e){console.error(e);}
+  }catch(e){console.error(e);doc.failed=true;}
   working=null;
 }
 async function makePdf(pages){
@@ -751,9 +752,14 @@ async function waitPdf(){
   if(doc.pdf)return true;
   busy(true,t('preparing'));
   if(!working)working=runQueue();
-  const start=Date.now();
-  while(!doc.pdf&&Date.now()-start<90000){if(!working&&!doc.pdf)working=runQueue();await sleep(100);}
-  busy(false);return !!doc.pdf;
+  const start=Date.now();let tries=0;doc.failed=false;
+  while(!doc.pdf&&Date.now()-start<90000){
+    if(!working&&!doc.pdf){if(doc.failed&&++tries>1)break;doc.failed=false;working=runQueue();}
+    await sleep(100);
+  }
+  busy(false);
+  if(!doc.pdf&&doc.pages.length)toast(t('pageFailed'),5000);
+  return !!doc.pdf;
 }
 
 /* ---------- photos (native camera fallback) ---------- */
@@ -1000,6 +1006,7 @@ async function capture(){
     const sc=sharpness(ck);if(sc>bestScore){bestScore=sc;c=ck;}
     if(k<2)await sleep(40);
   }
+  if(!live.stream||cur!=='live'){live.busy=false;return;} // camera closed during the snap
   live.snap=tinyGray(c);live.armed=false;live.stable=0;
   let q=null;try{q=findQuad(c);}catch(e){}
   if(!q&&live.last)q=live.last.map(p=>[p[0]*c.width,p[1]*c.height]);
