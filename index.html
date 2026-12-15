@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BP Money">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self' https://script.google.com https://script.googleusercontent.com blob: data:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -406,7 +405,7 @@ const STR = {en:{
   blankRemoved:n=>n===1?'Removed a blank page':'Removed '+n+' blank pages', blankOnly:'This page looks blank. Retake it?', camNext:'Got it. Next page, or tap Done', camTap:'Tap the button to take the page',
   auto:'Auto', done:'Done', camFallback:'The live camera is not available here. Tap Scan again to use the regular camera.',
   loadingEngine:'Getting the scanner ready…', engineFailed:'The scanner could not start. Connect to the internet once and try again.',
-  detecting:'Finding the receipt…', processing:'Processing…', pageFailed:'Couldn’t finish a page. Tap Next to try again, or retake that page.', preparing:'Preparing the PDF…', noPhoto:'Could not open that picture. Try again.',
+  detecting:'Finding the receipt…', processing:'Processing…', preparing:'Preparing the PDF…', noPhoto:'Could not open that picture. Try again.',
   pages:n=>n===1?'1 page':n+' pages', addPage:'Add page', next:'Next', pageTip:'Tap a page to rotate, adjust corners, retake or delete it.',
   filterBW:'B&W', filterGray:'Gray', filterColor:'Color', filterOriginal:'Original',
   pageN:n=>'Page '+n, rotate:'Rotate', adjust:'Adjust corners', retakePage:'Retake photo', deletePage:'Delete page', cancel:'Cancel',
@@ -440,6 +439,8 @@ const STR = {en:{
   deleteLocalNote:'It was never sent, so nothing changes in the sheet.', deleting:'Deleting…', deletedOk:'Deleted', saving:'Saving…',
   updatedOk:r=>'✓ Updated in the BP sheet (row '+r+')', editUntil:tm=>'You can change or delete this until '+tm+'.', editHint:tm=>'✎ until '+tm,
   needSignal:'No signal. Saved entries can only be changed with a connection.', cantChange:'Can’t change it',
+  updating:'Updating the sheet…', changeSaved:'Saved — the sheet updates in the background', notChanged:'Not changed in the sheet', notDeleted:'Not deleted from the sheet',
+  noSignalBg:'No signal, so the sheet wasn’t updated. Try again when you have a connection.', tryAgain:'Try again', stillSending:'Still sending your last change…',
   tooLate:h=>`The ${h}-hour window to change this is over. Change it in the sheet.`, notYours:'Only the person who entered it can change it.',
   legacyPayment:'This payment was entered before this update. Change it in the sheet.', rowMissing:'This entry is not in FR1 anymore.',
   notFoundEntry:'This entry was already deleted.', thisPayment:'this payment', outboxNote:'Not sent yet. Your changes go out when you tap Save.',
@@ -727,7 +728,7 @@ async function runQueue(){
       if(!doc.pdf&&doc.pages.length){await buildPdf(gen);if(gen===doc.gen&&cur==='review')renderReview();continue;}
       break;
     }
-  }catch(e){console.error(e);doc.failed=true;}
+  }catch(e){console.error(e);}
   working=null;
 }
 async function makePdf(pages){
@@ -752,14 +753,9 @@ async function waitPdf(){
   if(doc.pdf)return true;
   busy(true,t('preparing'));
   if(!working)working=runQueue();
-  const start=Date.now();let tries=0;doc.failed=false;
-  while(!doc.pdf&&Date.now()-start<90000){
-    if(!working&&!doc.pdf){if(doc.failed&&++tries>1)break;doc.failed=false;working=runQueue();}
-    await sleep(100);
-  }
-  busy(false);
-  if(!doc.pdf&&doc.pages.length)toast(t('pageFailed'),5000);
-  return !!doc.pdf;
+  const start=Date.now();
+  while(!doc.pdf&&Date.now()-start<90000){if(!working&&!doc.pdf)working=runQueue();await sleep(100);}
+  busy(false);return !!doc.pdf;
 }
 
 /* ---------- photos (native camera fallback) ---------- */
@@ -1006,7 +1002,6 @@ async function capture(){
     const sc=sharpness(ck);if(sc>bestScore){bestScore=sc;c=ck;}
     if(k<2)await sleep(40);
   }
-  if(!live.stream||cur!=='live'){live.busy=false;return;} // camera closed during the snap
   live.snap=tinyGray(c);live.armed=false;live.stable=0;
   let q=null;try{q=findQuad(c);}catch(e){}
   if(!q&&live.last)q=live.last.map(p=>[p[0]*c.width,p[1]*c.height]);
@@ -1403,6 +1398,7 @@ function editErr(e){
   return STR.en.errFix[c]||t('serverError');
 }
 async function openEdit(cid){
+  if(BG.pend[cid]){toast(t('stillSending'));return;}
   if(!navigator.onLine){toast(t('needSignal'));return;}
   busy(true,t('loading'));
   let j;
@@ -1418,24 +1414,40 @@ async function openEdit(cid){
   entry.read={state:'edit'};
   openEntry();
 }
-async function saveEdit(payload){
-  if(!navigator.onLine){toast(t('needSignal'));return;}
-  busy(true,t('saving'));
-  try{
-    const j=await api('edit',payload,150000);busy(false);
-    const cid=entry.cid;entry=null;goHome();
-    if(j.warn)sheet(t('sentWarn'),j.warn,[{label:'OK',kind:'primary'}],true);else toast(t('updatedOk',j.row));
-    updateSent(cid,payload);refreshLists(true);
-  }catch(err){busy(false);sheet(t('cantChange'),editErr(err),[{label:'OK',kind:'primary'}],true);}
+// Changes and deletes leave the screen at once and go to the sheet in the background, one after another.
+// No signal → tried again 3 times; if the sheet refuses, a note says why and the list shows the sheet again.
+const BG={queue:[],busy:false,pend:{}};
+function bgAdd(job){job.tries=0;BG.pend[job.cid]=job;BG.queue.push(job);if(cur==='home')renderHome();bgRun();}
+async function bgRun(){
+  if(BG.busy)return;BG.busy=true;
+  while(BG.queue.length){
+    const job=BG.queue[0];
+    try{
+      const j=await api(job.type,job.payload,150000);
+      BG.queue.shift();delete BG.pend[job.cid];
+      if(job.type==='edit'){updateSent(job.cid,job.payload);if(j.warn)sheet(t('sentWarn'),j.warn,[{label:'OK',kind:'primary'}],true);}
+      else removeSent(job.cid);
+    }catch(err){
+      if(err&&err.net&&job.tries<3){job.tries++;await sleep(job.tries*4000);continue;}
+      BG.queue.shift();delete BG.pend[job.cid];
+      const again=err&&err.net?[{label:t('tryAgain'),kind:'primary',fn:()=>bgAdd(job)},{label:t('cancel')}]:[{label:'OK',kind:'primary'}];
+      sheet(job.type==='edit'?t('notChanged'):t('notDeleted'),err&&err.net?t('noSignalBg'):editErr(err),again,true);
+    }
+    await refreshLists(true);
+  }
+  BG.busy=false;
+  if(cur==='home')renderHome();
+}
+function saveEdit(payload){
+  const cid=entry.cid;entry=null;goHome();
+  bgAdd({type:'edit',cid,payload});
+  toast(t('changeSaved'));
 }
 function confirmDeleteSaved(cid){
-  sheet(t('deleteTitle'),t('deleteNote'),[{label:t('delete'),kind:'danger',fn:async()=>{
-    if(!navigator.onLine){toast(t('needSignal'));return;}
-    busy(true,t('deleting'));
-    try{await api('delete',{cid},120000);busy(false);toast(t('deletedOk'));
-      if(entry&&entry.cid===cid){entry=null;goHome();}
-      removeSent(cid);await refreshLists(true);renderHome();
-    }catch(err){busy(false);sheet(t('cantChange'),editErr(err),[{label:'OK',kind:'primary'}],true);}
+  sheet(t('deleteTitle'),t('deleteNote'),[{label:t('delete'),kind:'danger',fn:()=>{
+    if(entry&&entry.cid===cid){entry=null;goHome();}
+    bgAdd({type:'delete',cid,payload:{cid}});
+    toast(t('deletedOk'));
   }}]);
 }
 async function openOutboxItem(it){
@@ -1564,7 +1576,10 @@ async function renderHome(itemsArg){
   const rows=new Set((Ls.recent||[]).map(r=>r.row));
   const hrs=Ls.editHours||3;
   const local=sentLog().filter(r=>!rows.has(r.row)&&Date.now()-r.at<36e5).map(r=>({d:r.date,amount:r.amount,desc:r.desc,project:r.project,by:S.me?S.me.user:'',kind:r.kind,cid:r.cid,edit:r.cid?r.at+hrs*36e5:0}));
-  const all=[...local,...(Ls.recent||[])].slice(0,8);
+  const all=[...local,...(Ls.recent||[])].filter(r=>!(r.cid&&BG.pend[r.cid]&&BG.pend[r.cid].type==='delete')).map(r=>{
+    const j=r.cid&&BG.pend[r.cid];if(!j)return r;
+    const p=j.payload;return Object.assign({},r,{d:p.date,amount:p.amount,kind:p.kind,desc:p.description,project:String(p.project).split(',')[0],sending:true});
+  }).slice(0,8);
   if(!all.length){const p=document.createElement('div');p.className='empty';p.textContent=t('noRecent');rl.appendChild(p);}
   all.forEach(r=>{
     const d=document.createElement('div');d.className='item';
@@ -1573,7 +1588,8 @@ async function renderHome(itemsArg){
     d.querySelector('.nm').textContent=r.desc||r.cat||r.project;
     d.querySelector('.meta').textContent=`${fmtDay(r.d)} · ${r.project}${r.by?' · '+r.by:''}`;
     d.querySelector('.val').textContent=(r.kind==='Income'?'+':'')+fmt$(r.amount);
-    if(r.cid&&r.edit>Date.now()){
+    if(r.sending){const ed=document.createElement('div');ed.className='meta ed';ed.textContent=t('updating');d.querySelector('.tx').appendChild(ed);rl.appendChild(swipeRow(d,()=>toast(t('stillSending')),()=>toast(t('stillSending'))));}
+    else if(r.cid&&r.edit>Date.now()){
       const ed=document.createElement('div');ed.className='meta ed';ed.textContent=t('editHint',fmtTime(r.edit));d.querySelector('.tx').appendChild(ed);
       rl.appendChild(swipeRow(d,()=>openEdit(r.cid),()=>confirmDeleteSaved(r.cid)));
     }else rl.appendChild(d);
