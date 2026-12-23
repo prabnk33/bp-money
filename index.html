@@ -196,6 +196,11 @@ h3.sec{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--m
 .tl-res{margin:14px 0 0}.tl-res>.tl-rows:first-child{border-top:0;margin-top:0}.tl-res>.tl-tip:first-child{margin-top:0}.tl-li span{white-space:nowrap}.tl-li b{min-width:0}
 .tl-acts+.tl-fs{margin-top:13px}
 .tl-now{display:flex;gap:14px;align-items:flex-start}.tl-now>.tl-big,.tl-now>.tl-empty,.tl-now>.tl-warn{flex:1;min-width:0}.tl-cost{text-align:right}.tl-cost small{display:block;color:var(--tm);font-size:14px}.tl-cost b{font-size:25px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;line-height:1.3}
+/* prices, names and sending */
+.tl-h{font-weight:750;font-size:14px;color:var(--tgd);padding:11px 0 3px}.tl-rows>.tl-h:first-child{padding-top:5px}
+.tl input[type=text].tl-nm{flex:1;width:auto;min-width:0;min-height:36px;border:1px solid transparent;border-bottom:1px dashed #cfc6b0;border-radius:6px 6px 0 0;background:none;padding:0 6px;font-size:16px!important;font-weight:600}.tl input.tl-nm:focus{border-color:var(--tg);box-shadow:none;background:#fff}.tl-ph .tl-nm+.tl-each{margin-left:0}.tl-ph b{flex:0 1 auto;white-space:nowrap}.tl-ph>b:first-child:nth-last-child(-n+3){flex:0 1 auto}
+@media (max-width:400px){.touch .tl-ph{flex-wrap:wrap}.touch .tl-ph .tl-nm{order:9;flex:1 0 100%}}
+.tl-send{overflow:auto;min-height:0;padding:0 1px 2px}.tl-send label{display:block;font-size:13.5px;color:var(--tm);margin:11px 0 4px 2px}.tl-send h3{margin:8px 2px 10px;font-size:18px}.tl-send textarea{width:100%;border:1.5px solid #d9d1bd;border-radius:11px;background:#fff;padding:9px 12px;font:inherit;font-size:16px;color:inherit;resize:vertical;min-height:84px}.tl-send textarea:focus{outline:0;border-color:var(--tg);box-shadow:0 0 0 2.5px #dbe8bd}.tl-send textarea::placeholder{color:#b9b19e}
 /* the big square window in the sheet: sizes on the left, the answer on the right */
 @media (min-width:680px){
 .tl:not(.touch){font-size:16px}
@@ -424,7 +429,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '1.9';
+const APP_VERSION = '2.0';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -1749,6 +1754,31 @@ var TL = (function () {
     return { exact: cy, need: need, order: order, trucks: t, last: last, truck: truck, small: last < 5, bags: order < 1.01 ? up(need * 27 / 0.6) : null, cost: price > 0 ? order * price : null };
   }
 
+  // what a concrete sub counts: square feet of slab, feet of wall and footing
+  function concSize(ps) {
+    var o = { sf: 0, ft: 0 };
+    ps.forEach(function (p) {
+      var c = p.count > 0 ? p.count : 1;
+      if (p.shape === "slab" && p.l > 0 && p.w > 0) o.sf += p.l * p.w / 144 * c; else if (p.shape === "area" && p.sf > 0) o.sf += p.sf * c;
+      else if ((p.shape === "wall" || p.shape === "foot") && p.l > 0) o.ft += p.l / 12 * c;
+    });
+    return o;
+  }
+
+  // ---------- somebody's bid ----------
+  // n: how much there is, price: for one of them or for the whole job, labor: 1 = labor only, mat: what the material costs
+  function bid(n, price, whole, labor, mat) {
+    if (!(price > 0) || (!whole && !(n > 0))) return null;
+    var t = whole ? price : price * n;
+    return { total: t, each: n > 0 ? t / n : null, all: labor ? t + (mat || 0) : t, left: !labor && mat > 0 ? t - mat : null };
+  }
+  // list: [how many, price of one, name] → the cost of the ones with a price, and the names of the ones without
+  function material(list) {
+    var o = { cost: 0, miss: [] }, any = false;
+    list.forEach(function (x) { if (!(x[0] > 0)) return; if (x[1] > 0) { any = true; o.cost += x[0] * x[1]; } else o.miss.push(x[2]); });
+    return any ? o : { cost: 0, miss: [] };
+  }
+
   // ---------- stairs ----------
   // o: rise (floor to floor), tread, max riser, more (one more or fewer risers), floor (thickness of the floor above), head (headroom)
   function stairs(o) {
@@ -1793,7 +1823,7 @@ var TL = (function () {
     });
     if (!n) return null;
     var sf = W + C, k = 1 + (o.waste || 0) / 100, one = o.sheet === "8" ? 32 : o.sheet === "10" ? 40 : 48;
-    return { walls: W, ceil: C, sf: sf, sheets: up(sf * k / one), mud: up(sf / 450), tape: up(sf / 1200), screws: up(sf / 1000), primer: up(sf / 300), wallp: up(W * 2 / 375), ceilp: up(C * 2 / 375) };
+    return { walls: W, ceil: C, sf: sf, sheets: up(sf * k / one), full: up(sf * k / one) * one, mud: up(sf / 450), tape: up(sf / 1200), screws: up(sf / 1000), primer: up(sf / 300), wallp: up(W * 2 / 375), ceilp: up(C * 2 / 375) };
   }
 
   // ---------- areas ----------
@@ -1859,7 +1889,7 @@ var TL = (function () {
     return a.d - b.d < 0 ? { err: "div" } : { v: a.v / b.v, d: a.d - b.d };
   }
 
-  return { len: len, num: num, fmt: fmt, fmtIn: fmtIn, n: n, money: money, square: square, slope: slope, yards: yards, concrete: concrete, stairs: stairs, studs: studs, stud: stud, board: board, area: area, roof: roof, dirt: dirt, spacing: spacing, op: op, LOOSE: LOOSE, up: up, r2: r2 };
+  return { len: len, num: num, fmt: fmt, fmtIn: fmtIn, n: n, money: money, square: square, slope: slope, yards: yards, concrete: concrete, stairs: stairs, studs: studs, stud: stud, board: board, area: area, roof: roof, dirt: dirt, bid: bid, material: material, concSize: concSize, spacing: spacing, op: op, LOOSE: LOOSE, up: up, r2: r2 };
 })();
 
 /* BreezePoint calculators: the screens. The same file runs in the phone app and in the sheet window.
@@ -1876,24 +1906,32 @@ var TOOLS = (function () {
     lv: { L0: "Basement", L1: "First floor", L2: "Second floor", L3: "Third floor", GARAGE: "Garage", ATTIC: "Attic" },
     name: { feet: "Feet & inches", square: "Square check", slope: "Slope", concrete: "Concrete", stairs: "Stairs", studs: "Wall studs", board: "Drywall & paint", area: "Floor area", roof: "Roof", dirt: "Dirt & gravel", space: "Even spacing", convert: "mm to feet", house: "House numbers" },
     f: { len: "Length", wid: "Width", ht: "Height", thick: "Thickness", deep: "Depth", dia: "Across", sf: "Square feet", a: "One side", b: "Other side", d1: "Diagonal 1 (if measured)", d2: "Diagonal 2 (if measured)", dist: "Distance", drop: "Drop", rise: "Height to climb", perFt: "Slope, inches per foot",
-      waste: "Extra for waste, %", yd: "Price per yard", truck: "Yards in a truck", trucktn: "Tons in a truck", trucklb: "Pounds in a truck", tu: "Truck size in", pload: "Price per truckload", pton: "Price per ton", pyard: "Price per yard", per: "The price is for",  stepH: "Step height", stepD: "Step depth", steps: "Steps", floorToFloor: "Floor to floor", tread: "Tread depth", max: "Highest step allowed", fl: "Floor thickness above",
-      open: "Windows and doors", oc: "Stud every", doors: "Doors", wins: "Windows", sides: "Sides", sheet: "Sheet", box: "Sq ft in a box", sfp: "Price per sq ft", side2: "Other long side", oh: "Overhang", pitch: "Pitch (rise in 12)", total: "Total length", pw: "Width of one piece", gap: "Largest space", n: "How many", v1: "Size", v2: "Second size (if any)", unit: "Typed in" },
-    o: { find: { drop: "Find the drop", slope: "Find the slope", len: "Find the length" }, ends: { gap: "Space at both ends", half: "Half a space at the ends", piece: "One at each end" }, kind: { gable: "Gable", hip: "Hip", shed: "Shed" }, dirt: { dirt: "Haul dirt", gravel: "Gravel", topsoil: "Topsoil", sand: "Sand" }, per: { load: "One truckload", ton: "One ton", yard: "One yard" }, tu: { yd: "Yards", tn: "Tons", lb: "Pounds" }, sheet: { 8: "4x8", 10: "4x10", 12: "4x12" }, oc: { 12: "12\u2033", 16: "16\u2033", 24: "24\u2033" }, sides: { 1: "One side", 2: "Both sides" }, unit: { mm: "mm", cm: "cm", m: "m", "in": "inches", ft: "feet" }, minus: { 0: "Add", 1: "Take away" } },
-    shape: { slab: "Slab", area: "Slab by sq ft", wall: "Wall", foot: "Footing", round: "Round pier", steps: "Steps", room: "Room", ceil: "Ceiling only", rect: "Rectangle", tri: "Triangle", trap: "Uneven", circle: "Circle", hole: "Dig or fill" },
+      waste: "Extra for waste, %", yd: "Price per yard", truck: "Yards in a truck", trucktn: "Tons in a truck", trucklb: "Pounds in a truck", tu: "Truck size in", pload: "Price per truckload", pton: "Price per ton", pyard: "Price per yard", stepH: "Step height", stepD: "Step depth", steps: "Steps", floorToFloor: "Floor to floor", tread: "Tread depth", max: "Highest step allowed", fl: "Floor thickness above",
+      open: "Windows and doors", oc: "Stud every", doors: "Doors", wins: "Windows", pr: "Prices", per: "The price is for", cov: "It covers", bsf: "Bid, per sq ft", bft: "Bid, per foot", byd: "Bid, per yard", ball: "Bid, whole job", msheet: "One sheet", mmud: "Compound, one bucket", mtape: "Tape, one roll", mscrews: "Screws, one box", mprimer: "Primer, one gallon", mwall: "Wall paint, one gallon", mceil: "Ceiling paint, one gallon", sides: "Sides", sheet: "Sheet", box: "Sq ft in a box", sfp: "Price per sq ft", side2: "Other long side", oh: "Overhang", pitch: "Pitch (rise in 12)", total: "Total length", pw: "Width of one piece", gap: "Largest space", n: "How many", v1: "Size", v2: "Second size (if any)", unit: "Typed in" },
+    o: { find: { drop: "Find the drop", slope: "Find the slope", len: "Find the length" }, ends: { gap: "Space at both ends", half: "Half a space at the ends", piece: "One at each end" }, kind: { gable: "Gable", hip: "Hip", shed: "Shed" }, dirt: { dirt: "Haul dirt", gravel: "Gravel", topsoil: "Topsoil", sand: "Sand" }, per: { load: "One truckload", ton: "One ton", yard: "One yard" }, tu: { yd: "Yards", tn: "Tons", lb: "Pounds" }, pr: { d: "Drywall bid", p: "Paint bid", m: "Material" }, prc: { y: "Concrete", b: "Their bid" }, bper: { sf: "One sq ft", all: "The whole job" }, cper: { sf: "Sq ft", ft: "Foot", yd: "Yard", all: "Whole job" }, cov: { all: "Material and labor", lab: "Labor only" }, sheet: { 8: "4x8", 10: "4x10", 12: "4x12" }, oc: { 12: "12\u2033", 16: "16\u2033", 24: "24\u2033" }, sides: { 1: "One side", 2: "Both sides" }, unit: { mm: "mm", cm: "cm", m: "m", "in": "inches", ft: "feet" }, minus: { 0: "Add", 1: "Take away" } },
+    shape: { slab: "Slab", area: "Slab by sq ft", wall: "Wall", foot: "Footing", round: "Round pier", steps: "Steps", room: "Room", ceil: "Ceiling only", rect: "Rectangle", tri: "Triangle", trap: "Uneven", circle: "Circle", hole: "Dig or fill", digsf: "By square feet" },
     square: { big: "Both diagonals should be", tri: "Quick check with a tape", triV: function (a, b, c) { return "Mark " + a + " on one side and " + b + " on the other. Between the marks: " + c; }, ok: function (d) { return "Square. The diagonals are " + (d ? d + " apart." : "the same."); }, off: function (d, m, l) { return "Out of square. The diagonals are " + d + " apart. Slide one long side about " + m + " so diagonal " + l + " gets shorter."; }, odd: "Both diagonals are off. One of the sides is not the length you typed. Measure the sides again." },
     slope: { drop: "Drop", per: "Slope", len: "Length", inFt: function (n) { return n + "\u2033 per foot"; }, pct: "Percent", deg: "Angle", one: "Ratio", oneV: function (n) { return "1 in " + n; }, tip: "Usual: drain pipe 1/4\u2033 per foot, patio away from the house 1/4\u2033, ground by the house 6\u2033 in the first 10 feet, ramp 1\u2033." },
-    con: { big: "Order", exact: "Exact", need: function (w) { return "With " + w + "% extra"; }, trucks: "Trucks", trV: function (n, t, last) { return n === 1 ? "1 truck" : n + " trucks: " + (n - 1) + " full (" + t + " yd), last one " + last + " yd"; }, bags: "Or bags, 80 lb", cost: "Cost", small: function (l) { return "The last truck is only " + l + " yd. Ask about the short-load fee, or pour it together with something else."; }, tip: "Order the last truck when you see how much is left to fill." },
+    con: { big: "Order", exact: "Exact", need: function (w) { return "With " + w + "% extra"; }, trucks: "Trucks", trV: function (n, t, last) { return n === 1 ? "1 truck" : n + " trucks: " + (n - 1) + " full (" + t + " yd), last one " + last + " yd"; }, bags: "Or bags, 80 lb", costAt: function (p) { return "Concrete at " + p + " a yard"; }, small: function (l) { return "The last truck is only " + l + " yd. Ask about the short-load fee, or pour it together with something else."; }, tip: "Order the last truck when you see how much is left to fill." },
     st: { big: function (n) { return n + " steps up, each"; }, treads: "Treads", trV: function (n, d) { return n + " at " + d; }, run: "Total run", buy: "Board for each side", buyV: function (n) { return "2x12, " + n + " ft"; }, first: "First step on the board", firstV: function (a, t) { return a + " (" + t + " shorter)"; }, open: "Opening for 6\u2019 8\u2033 of headroom", feel: "Two steps up plus a tread", feelV: function (n, ok) { return n + (ok ? ", comfortable" : ", 24\u2033 to 25\u2033 feels best"); }, more: "One more step", less: "One less step", bad: "Too steep for the usual code: steps up to 7-3/4\u2033 high and treads at least 10\u2033 deep. Check the village." },
     stud: { big: "Studs to buy", exact: "Studs without extra", plates: "Plates, 16 ft", osb: "OSB, 4x8, one side", len: "Stud length", pre: " (precut)", mark: "First mark", markV: function (a, b) { return a + " from the end, then every " + b; }, tip: "1 stud per space, 1 more for each wall, 4 more for each window or door. Plates: 1 bottom, 2 top." },
-    bd: { big: "Sheets", sf: "Board", mud: "Joint compound, 4.5 gal", tape: "Tape, 500 ft", screws: "Screws, 5 lb", primer: "Primer", wall: "Wall paint, 2 coats", ceil: "Ceiling paint, 2 coats", gal: "gal", tip: "A door takes off 21 sq ft, a window 15. Same rules as the estimate." },
+    bd: { big: "Sheets", sf: "Walls and ceilings", sf2: "To paint", mud: "Joint compound, 4.5 gal", tape: "Tape, 500 ft", screws: "Screws, 5 lb", primer: "Primer", wall: "Wall paint, 2 coats", ceil: "Ceiling paint, 2 coats", gal: "gal", tip: "A door takes off 21 sq ft, a window 15. Same rules as the estimate.", d: "Drywall", p: "Painting", parts: { sheet: "sheets", mud: "compound", tape: "tape", screws: "screws", primer: "primer", wall: "wall paint", ceil: "ceiling paint" } },
+    bid: { at: function (n, u, p) { return "Bid, " + TL.n(n, 0) + " " + u + " at " + p; }, whole: "Bid, whole job", one: function (u) { return "That is, per " + u; }, full: function (n) { return "If they count full sheets, " + TL.n(n, 0) + " sq ft"; }, mat: "Material, before tax", left: "Left for their labor", leftC: "Left for labor, steel and the rest", plus: "Bid plus the material you buy", plusC: "Bid plus the concrete you buy", per: function (m, p, u) { return m + " (" + p + " per " + u + ")"; }, miss: function (a) { return "No price yet for: " + a.join(", ") + "."; }, low: "The material alone costs more than this bid. Ask what is left out.", noSf: "There is no slab here to count in square feet.", noFt: "There is no wall or footing here to count in feet.", u: { sf: "sq ft", ft: "ft", yd: "yd" } },
     ar: { big: "Area", need: function (w) { return "With " + w + "% extra"; }, boxes: "Boxes", yd: "Square yards", cost: "Cost" },
     rf: { big: "Roof area", sq: "Squares", buy: function (w) { return "Shingles with " + w + "% extra"; }, buyV: function (b) { return b + " bundles"; }, raf: "Rafter, with overhang", rafV: function (a, b) { return a + " (" + b + " without overhang)"; }, rise: "Ridge above the wall", ridge: "Ridge length", hip: "Hip, with overhang", deg: "Angle" },
     dt: { hole: "In the ground", space: "Space to fill", loose: function (p) { return "Loose, about " + p + "% more"; }, order: function (p) { return "To order, about " + p + "% more for packing"; }, tons: "Tons, about", full: "One full truck", fullV: function (y, t, p) { return TL.n(y, 1) + " yd \u00b7 " + TL.n(t, 1) + " tons \u00b7 " + TL.n(p, 0) + " lb"; }, loads: "Truckloads", tip: "An ordinary dump truck carries about 13 to 15 tons, a big one 18 to 25.", tipO: " Stone and sand reach that weight before the bed is full. To check a bill, add up the tons on the tickets.", cost: function (l, p) { return "Cost, " + l + " at " + p; }, un: { load: function (n) { return n === 1 ? "1 load" : TL.n(n) + " loads"; }, ton: function (n) { return TL.n(n, 1) + " tons"; }, yard: function (n) { return TL.n(n, 1) + " yd"; } }, big: "To haul away", bigO: "To order" },
     sp: { big: "Space between", n: "Pieces", oc: "Center to center", marks: "Marks from the left end to each center", bad: "They don\u2019t fit. Use fewer or thinner pieces.", tip: "Railings: a 4\u2033 ball must not fit through, so keep the space under 4\u2033." },
     cv: { ftin: "Feet and inches", inch: "Inches", ft: "Feet", mm: "mm", m: "m", sf: "Square feet", m2: "Square meters" },
-    hs: { hint: "Tap a line to see the plan number or type what you measured.", find: "Find a room, wall or window", plan: "Plan", meas: "Measured", save: "Save", saved: "Saved. The estimate uses it now.", queued: "Saved on this phone. It goes to the sheet when there is signal.", undo: "Go back to the plan number", waiting: function (n) { return n + " measurement" + (n === 1 ? "" : "s") + " not sent yet"; }, sendNow: "Send now", failed: "Not sent. It will try again.", none: "No houses yet. Put the plans in with \ud83d\udcd0 Plans \u2192 Project data.", offline: "No signal, and this house was not opened before. Try again with signal.", loading: "Loading\u2026", tryAgain: "Try again", use: "Use it in", pick: "Which house?", refresh: "Get the newest numbers", old: "This needs the newest script in the sheet (8.4).",
+    hs: { hint: "Tap a line to see the plan number or type what you measured.", find: "Find a room, wall or window", plan: "Plan", meas: "Measured", save: "Save", saved: "Saved. The estimate uses it now.", queued: "Saved on this phone. It goes to the sheet when there is signal.", undo: "Go back to the plan number", waiting: function (n) { return n + " measurement" + (n === 1 ? "" : "s") + " not sent yet"; }, sendNow: "Send now", failed: "Not sent. It will try again.", none: "No houses yet. Put the plans in with \ud83d\udcd0 Plans \u2192 Project data.", offline: "No signal, and this house was not opened before. Try again with signal.", loading: "Loading\u2026", tryAgain: "Try again", use: "Use it in", pick: "Which house?", how: "A house shows here once its plans are in the sheet: \ud83d\udcd0 Plans \u2192 Project data.", refresh: "Get the newest numbers", old: "This needs the newest script in the sheet (8.4).",
       kinds: { ROOM: "Rooms", WALL: "Walls", OPEN: "Windows & doors", FOUND: "Foundation", SLAB: "Slabs", STAIR: "Stairs", CEIL: "Ceilings", ROOF: "Roof" },
       f: { l: "Length", w2: "Width", ceil_ht: "Ceiling height", len: "Length", ht: "Height", w: "Width", h: "Height", thick: "Thickness", width: "Width", area: "Square feet", risers: "Steps up", riser_ht: "Step height", tread: "Tread depth", opening_len: "Opening length", opening_w: "Opening width", drop: "Drop", pitch: "Pitch", slope_area: "Roof area" } },
+    sz: { high: function (s) { return s + " high"; }, deep: function (s) { return s + " deep"; }, thick: function (s) { return s + " thick"; }, across: function (s) { return s + " across"; }, around: function (s) { return s + " of wall"; }, steps: function (n, a, b) { return n + " steps, " + a + " up and " + b + " deep"; }, times: function (n) { return n + " of them"; }, doors: function (n) { return n + (n === 1 ? " door" : " doors"); }, wins: function (n) { return n + (n === 1 ? " window" : " windows"); }, open: function (n) { return n + (n === 1 ? " opening" : " openings"); }, both: "both sides", minus: "taken away" },
+    nameIt: "Name it", nameEx: "kitchen, garage\u2026",
+    send: { btn: "Send to a trade", co: "BreezePoint LLC", site: "breezepoint.homes", mode: { ask: "Ask for a price", show: "Show my numbers" }, askHint: "None of your prices go out.", showHint: "Your prices and totals are on it.", part: "What for", both: "Both", house: "House", houseEx: "Street address", to: "Who is it for (if you want)", note: "Scope of work, notes", noteEx: "Example: hang, tape and sand, level 4. Ready January 10.", pdfB: "PDF", text: "Text", total: "Total", copied: "Copied. Paste it into a text or an email.", fail: "The PDF did not load. Check the connection and try again.", saved: "PDF saved.",
+      pdf_: { ask: function (t) { return "Price request: " + t; }, show: function (t) { return t + ": how I figured it"; } },
+      line: { sf: "Price per sq ft", yd: "Price per yard", ton: "Price per ton", load: "Price per truckload", sq: "Price per square", all: "Price for the whole job" },
+      pdf: { to: "To: ", intro: "Please price the work below. Check the amounts, and write your own number next to any that you see differently.", show: "This is how I figured it. Tell me which number you see differently.", note: "Scope of work", areas: "Sizes", areaCols: ["Where", "Size", "Amount"], rows: "Amounts", askCols: ["What", "How much", "Your price, $"], money: "Prices", yours: "Your price", covers: ["Material and labor", "Labor only", "Material only"], not: "Not included in my price:", when: ["Can start:", "Days needed:", "Price good until:"], sign: ["Company", "Name", "Signature", "Date"],
+        reply: function (a) { return "Please send me your price (" + a.map(function (q) { return q.toLowerCase(); }).join(", ") + "), what it covers (material and labor, or labor only), and when you can start."; } } },
     all_: function (what, n) { return "All " + what + " (" + n + ")"; },
     left_: function (n) { return ", " + n + " more with a size missing"; }
   };
@@ -1938,8 +1976,25 @@ var TOOLS = (function () {
   // calc(v, pieces) → { big, cap, cell, rows: [[label, text, number for the cell]], note, warn, good, draw }
   var PRICES = [];
   ["dirt", "gravel", "topsoil", "sand"].forEach(function (k) { ["load", "ton", "yard"].forEach(function (u) { if (k === "dirt" && u !== "load") return; PRICES.push(N("price_" + k + "_" + u, "p" + u, { ph: "$", when: function (v) { return v.kind === k && (k === "dirt" || v.per === u); } })); }); });
+  // the boxes for somebody's bid. id: drywall d, paint p, concrete c; tab: which chip under Prices shows them
+  function BIDS(id, tab, per) {
+    function on(u) { return function (v) { return v.pr === tab && (!u || v[id + "_per"] === u); }; }
+    return [Object.assign(O(id + "_per", "per", per, "sf"), { when: on() }), Object.assign(O(id + "_cov", "cov", X.o.cov, "all"), { when: on() })].concat(Object.keys(per).map(function (u) { return N(u === "all" ? "whole_" + id : "price_" + id + "_" + u, "b" + u, { ph: "$", when: on(u) }); }));
+  }
+  var MATS = ["8", "10", "12"].map(function (s) { return N("mprice_sheet_" + s, "msheet", { ph: "$", when: function (v) { return v.pr === "m" && v.sheet === s; } }); }).concat(["mud", "tape", "screws", "primer", "wall", "ceil"].map(function (k) { return N("mprice_" + k, "m" + k, { ph: "$", when: function (v) { return v.pr === "m"; } }); }));
+  // the bid's lines under a calculator. n of unit u; mat = the material's cost; conc = 1 for concrete; full = sq ft of whole sheets
+  function bidRows(r, v, id, n, u, mat, conc, full) {
+    var P = X.bid, whole = v[id + "_per"] === "all", lab = v[id + "_cov"] === "lab", price = whole ? v["whole_" + id] : v["price_" + id + "_" + u], b = TL.bid(n, price, whole, lab, mat), un = P.u[u];
+    function row(l, x) { r.rows.push([l, TL.money(x), TL.r2(x), 0, 1]); }
+    if (b) { if (whole) { row(P.whole, b.total); if (b.each) row(P.one(un), b.each); } else { row(P.at(n, un, TL.money(price)), b.total); if (full > n) row(P.full(full), full * price); } }
+    if (mat > 0 && !conc) row(P.mat, mat);
+    if (b && b.left != null) { if (b.left < 0) r.warn = P.low; else r.rows.push([conc ? P.leftC : P.left, b.each ? P.per(TL.money(b.left), TL.money(b.left / n), un) : TL.money(b.left), TL.r2(b.left), 0, 1]); }
+    if (b && lab && mat > 0) row(conc ? P.plusC : P.plus, b.all);
+    return b;
+  }
   // the truck size, remembered apart for each way of typing it. Stone and sand get their own yards: they are too heavy to fill the bed
   var TRUCKS = [N("truck", "truck", { d: "14", when: function (v) { return v.tu === "yd" && !heavy(v.kind); } }), N("truck_g", "truck", { d: "10", when: function (v) { return v.tu === "yd" && heavy(v.kind); } }), N("truck_tn", "trucktn", { d: "14", when: function (v) { return v.tu === "tn"; } }), N("truck_lb", "trucklb", { d: "28,000", when: function (v) { return v.tu === "lb"; } })];
+  function digOf(p) { return p.shape === "digsf" ? { shape: "area", sf: p.sf, t: p.t } : { shape: "slab", l: p.l, w: p.w, t: p.t }; }
   function heavy(k) { return k === "gravel" || k === "sand"; }
   var DEF = {
     square: { f: [L("a", "a"), L("b", "b"), L("d1", "d1"), L("d2", "d2")], plan: "rooms1", calc: function (v) {
@@ -1956,20 +2011,22 @@ var TOOLS = (function () {
       r.rows.push([P.pct, TL.n(s.pct, 2) + "%", TL.r2(s.pct)], [P.deg, TL.n(s.deg, 1) + "\u00b0", TL.r2(s.deg)]); if (s.one) r.rows.push([P.one, P.oneV(TL.n(s.one, 1)), TL.r2(s.one)]);
       return r; } },
     concrete: { shapes: { slab: [L("l", "len"), L("w", "wid"), L("t", "thick", "in", { d: "4" })], wall: [L("l", "len"), L("h", "ht"), L("t", "thick", "in", { d: "10" })], foot: [L("l", "len"), L("w", "wid", "in"), L("t", "deep", "in")], round: [L("d", "dia", "in"), L("h", "deep"), CNT], steps: [L("w", "wid"), L("rise", "stepH", "in", { d: "7" }), L("run", "stepD", "in", { d: "11" }), N("count", "steps")], area: [N("sf", "sf"), L("t", "thick", "in", { d: "4" })] },
-      f: [N("waste", "waste", { d: "5" }), N("price", "yd", { ph: "$" }), N("truck", "truck", { d: "10" })], plan: "concrete",
+      f: [N("waste", "waste", { d: "5" }), N("truck", "truck", { d: "10" }), O("pr", "pr", X.o.prc, "y"), N("price", "yd", { ph: "$", when: function (v) { return v.pr === "y"; } })].concat(BIDS("c", "b", X.o.cper)), plan: "concrete", ask: ["sf", "yd", "all"],
       each: function (p) { var y = TL.yards(p); return y == null ? "" : TL.n(y) + " yd"; },
       calc: function (v, ps) {
         var cy = 0, any = false; ps.forEach(function (p) { var y = TL.yards(p); if (y != null) { cy += y; any = true; } }); if (!any) return null;
         var c = TL.concrete(cy, v.waste, v.price, v.truck), P = X.con, r = { cap: P.big, big: fr(c.order) + " " + X.cuyd, cell: c.order, rows: [[P.exact, TL.n(cy) + " yd", TL.r2(cy)], [P.need(v.waste || 0), TL.n(c.need) + " yd", TL.r2(c.need)], [P.trucks, P.trV(c.trucks, TL.n(c.truck), fr(c.last)), c.trucks]] };
-        if (c.bags) r.rows.push([P.bags, TL.n(c.bags), c.bags]); if (c.cost) { r.cost = TL.money(c.cost); r.rows.push([P.cost, r.cost, TL.r2(c.cost)]); }
-        if (c.small && !c.bags) r.warn = P.small(fr(c.last)); else if (c.trucks > 1) r.tip = P.tip;
+        if (c.bags) r.rows.push([P.bags, TL.n(c.bags), c.bags]); if (c.cost) { r.cost = TL.money(c.cost); r.rows.push([P.costAt(TL.money(v.price)), r.cost, TL.r2(c.cost), 0, 1]); }
+        var z = TL.concSize(ps), u = v.c_per === "all" ? (z.sf && !z.ft ? "sf" : "yd") : v.c_per, b = bidRows(r, v, "c", u === "sf" ? z.sf : u === "ft" ? z.ft : cy, u, c.cost, 1); if (b) r.cost = TL.money(b.all);
+        if (v.pr === "b" && v.c_per !== "all" && ((u === "sf" && v.price_c_sf > 0 && !z.sf) || (u === "ft" && v.price_c_ft > 0 && !z.ft))) r.warn = u === "sf" ? X.bid.noSf : X.bid.noFt;
+        if (r.warn) return r; if (c.small && !c.bags) r.warn = P.small(fr(c.last)); else if (c.trucks > 1) r.tip = P.tip;
         return r; } },
-    stairs: { f: [L("rise", "floorToFloor", "in"), L("tread", "tread", "in", { d: "10" }), L("fl", "fl", "in", { d: "12" })], plan: "stairs", calc: function (v, ps, raw) {
+    stairs: { f: [L("rise", "floorToFloor", "in"), L("tread", "tread", "in", { d: "10" }), L("fl", "fl", "in", { d: "12" })], plan: "stairs", ask: ["all"], calc: function (v, ps, raw) {
       var s = TL.stairs({ rise: v.rise, tread: v.tread, floor: v.fl, more: +raw.more || 0 }), P = X.st; if (!s) return null;
       var ok = s.step >= 23.9 && s.step <= 25.6;
       return { cap: P.big(s.risers), big: F(s.riser), cell: TL.r2(s.riser), draw: drawStairs(s), warn: s.ok ? "" : P.bad, acts: [["more", 1, P.more], ["more", -1, P.less]],
         rows: [[P.treads, P.trV(s.treads, F(s.tread)), s.treads], [P.run, F(s.run), s.run / 12], [P.buy, P.buyV(s.buy), s.buy], [P.first, P.firstV(F(s.first), F(s.thick)), TL.r2(s.first)], [P.open, F(s.open), s.open / 12], [P.feel, P.feelV(TL.fmtIn(s.step), ok), TL.r2(s.step)]] }; } },
-    studs: { shapes: { wall: [L("l", "len"), L("h", "ht", "ft", { d: "9' 1-1/8\"" }), N("open", "open", { ph: "0" })] }, f: [O("oc", "oc", X.o.oc, "16"), N("waste", "waste", { d: "10" })], plan: "walls",
+    studs: { shapes: { wall: [L("l", "len"), L("h", "ht", "ft", { d: "9' 1-1/8\"" }), N("open", "open", { ph: "0" })] }, f: [O("oc", "oc", X.o.oc, "16"), N("waste", "waste", { d: "10" })], plan: "walls", ask: ["all"],
       each: function (p) { return p.l > 0 ? F(p.l) : ""; },
       calc: function (v, ps) {
         var s = TL.studs(ps, +v.oc, v.waste), P = X.stud; if (!s) return null;
@@ -1980,33 +2037,39 @@ var TOOLS = (function () {
         r.rows.push([P.mark, P.markV(F(+v.oc - 0.75), F(+v.oc)), null, 1]);
         return r; } },
     board: { shapes: { room: [L("l", "len"), L("w", "wid"), L("h", "ht", "ft", { d: "9'" }), N("doors", "doors", { ph: "0" }), N("wins", "wins", { ph: "0" })], wall: [L("l", "len"), L("h", "ht", "ft", { d: "9'" }), N("doors", "doors", { ph: "0" }), N("wins", "wins", { ph: "0" }), O("sides", "sides", X.o.sides, "1")], ceil: [L("l", "len"), L("w", "wid")] },
-      f: [O("sheet", "sheet", X.o.sheet, "12"), N("waste", "waste", { d: "12" })], plan: "rooms",
+      f: [O("sheet", "sheet", X.o.sheet, "12"), N("waste", "waste", { d: "12" }), O("pr", "pr", X.o.pr, "d")].concat(BIDS("d", "d", X.o.bper), BIDS("p", "p", X.o.bper), MATS), plan: "rooms", ask: ["sf", "all"], parts: { d: X.bd.d, p: X.bd.p },
       each: function (p) { var b = TL.board([p], {}); return b ? TL.n(b.sf, 0) + " sq ft" : ""; },
       calc: function (v, ps) {
         var b = TL.board(ps, { waste: v.waste, sheet: v.sheet }), P = X.bd; if (!b) return null;
-        return { cap: P.big + ", " + X.o.sheet[v.sheet], big: TL.n(b.sheets), cell: b.sheets, tip: P.tip, rows: [[P.sf, TL.n(b.sf, 0) + " " + X.sqft, TL.r2(b.sf)], [P.mud, TL.n(b.mud), b.mud], [P.tape, TL.n(b.tape), b.tape], [P.screws, TL.n(b.screws), b.screws], [P.primer, b.primer + " " + P.gal, b.primer]].concat(b.wallp ? [[P.wall, b.wallp + " " + P.gal, b.wallp]] : [], b.ceilp ? [[P.ceil, b.ceilp + " " + P.gal, b.ceilp]] : []) }; } },
+        var r = { cap: P.big + ", " + X.o.sheet[v.sheet], big: TL.n(b.sheets), cell: b.sheets, tip: P.tip, rows: [{ h: P.d, g: "d" }, [P.sf, TL.n(b.sf, 0) + " " + X.sqft, TL.r2(b.sf)], [P.mud, TL.n(b.mud), b.mud], [P.tape, TL.n(b.tape), b.tape], [P.screws, TL.n(b.screws), b.screws]] };
+        var N1 = P.parts, md = TL.material([[b.sheets, v["mprice_sheet_" + v.sheet], N1.sheet], [b.mud, v.mprice_mud, N1.mud], [b.tape, v.mprice_tape, N1.tape], [b.screws, v.mprice_screws, N1.screws]]), mp = TL.material([[b.primer, v.mprice_primer, N1.primer], [b.wallp, v.mprice_wall, N1.wall], [b.ceilp, v.mprice_ceil, N1.ceil]]);
+        var bd = bidRows(r, v, "d", b.sf, "sf", md.cost, 0, b.full);
+        r.rows.push({ h: P.p, g: "p" }, [P.sf2, TL.n(b.sf, 0) + " " + X.sqft, TL.r2(b.sf)], [P.primer, b.primer + " " + P.gal, b.primer]); if (b.wallp) r.rows.push([P.wall, b.wallp + " " + P.gal, b.wallp]); if (b.ceilp) r.rows.push([P.ceil, b.ceilp + " " + P.gal, b.ceilp]);
+        var bp = bidRows(r, v, "p", b.sf, "sf", mp.cost, 0), all = (bd ? bd.all : md.cost) + (bp ? bp.all : mp.cost), miss = md.miss.concat(mp.miss);
+        if (all > 0) r.cost = TL.money(all); if (miss.length) r.tip = X.bid.miss(miss) + " " + P.tip;
+        return r; } },
     area: { shapes: { rect: [L("l", "len"), L("w", "wid"), O("minus", "", X.o.minus, "0")], tri: [L("l", "len"), L("w", "ht"), O("minus", "", X.o.minus, "0")], trap: [L("l", "len"), L("l2", "side2"), L("w", "wid"), O("minus", "", X.o.minus, "0")], circle: [L("d", "dia"), O("minus", "", X.o.minus, "0")] }, map: { circle: "round" },
-      f: [N("waste", "waste", { d: "10" }), N("box", "box", { ph: "" }), N("price", "sfp", { ph: "$" })], plan: "areas",
+      f: [N("waste", "waste", { d: "10" }), N("box", "box", { ph: "" }), N("price", "sfp", { ph: "$" })], plan: "areas", ask: ["sf", "all"],
       each: function (p) { var a = TL.area(p); return a == null ? "" : TL.n(a, 1) + " sq ft"; },
       calc: function (v, ps) {
         var a = 0, any = false; ps.forEach(function (p) { var x = TL.area(p); if (x != null) { a += x; any = true; } }); if (!any) return null;
         var P = X.ar, k = 1 + (v.waste || 0) / 100, r = { cap: P.big, big: TL.n(a, 1) + " " + X.sqft, cell: TL.r2(a), rows: [[P.need(v.waste || 0), TL.n(a * k, 1) + " " + X.sqft, TL.r2(a * k)]] };
         if (v.box > 0) r.rows.push([P.boxes, TL.n(TL.up(a * k / v.box)), TL.up(a * k / v.box)]);
-        if (v.price > 0) { var c = (v.box > 0 ? TL.up(a * k / v.box) * v.box : a * k) * v.price; r.cost = TL.money(c); r.rows.push([P.cost, r.cost, TL.r2(c)]); }
+        if (v.price > 0) { var c = (v.box > 0 ? TL.up(a * k / v.box) * v.box : a * k) * v.price; r.cost = TL.money(c); r.rows.push([P.cost, r.cost, TL.r2(c), 0, 1]); }
         r.rows.push([P.yd, TL.n(a / 9, 1), TL.r2(a / 9)]);
         return r; } },
-    roof: { f: [O("kind", "", X.o.kind, "gable"), L("l", "len"), L("w", "wid"), N("p", "pitch", { d: "6", chips: ["4", "6", "8", "10", "12"] }), L("oh", "oh", "in", { d: "12" }), N("waste", "waste", { d: "12" })], calc: function (v) {
+    roof: { f: [O("kind", "", X.o.kind, "gable"), L("l", "len"), L("w", "wid"), N("p", "pitch", { d: "6", chips: ["4", "6", "8", "10", "12"] }), L("oh", "oh", "in", { d: "12" }), N("waste", "waste", { d: "12" })], ask: ["sq", "all"], calc: function (v) {
       var r = TL.roof({ l: v.l, w: v.w, p: v.p, oh: v.oh, kind: v.kind, waste: v.waste }), P = X.rf; if (!r) return null;
       var o = { cap: P.big, big: TL.n(r.sf, 0) + " " + X.sqft, cell: TL.r2(r.sf), draw: drawRoof(v, r), rows: [[P.sq, TL.n(r.sq), TL.r2(r.sq)], [P.buy(v.waste || 0), P.buyV(TL.n(r.bundles)), r.bundles], [P.raf, P.rafV(F(r.total), F(r.raf)), r.total / 12], [P.rise, F(r.rise), r.rise / 12]] };
       if (r.ridge) o.rows.push([P.ridge, F(r.ridge), r.ridge / 12]); if (r.hip) o.rows.push([P.hip, F(r.hip), r.hip / 12]); o.rows.push([P.deg, TL.n(r.deg, 1) + "\u00b0", TL.r2(r.deg)]);
       return o; } },
-    dirt: { shapes: { hole: [L("l", "len"), L("w", "wid"), L("t", "deep", "in")] }, f: [O("kind", "", X.o.dirt, "dirt"), Object.assign(O("per", "per", X.o.per, "load"), { when: function (v) { return v.kind !== "dirt"; } }), O("tu", "tu", X.o.tu, "yd")].concat(TRUCKS, PRICES),
-      each: function (p) { var y = TL.yards({ shape: "slab", l: p.l, w: p.w, t: p.t }); return y == null ? "" : TL.n(y, 1) + " yd"; },
+    dirt: { ask: ["load", "ton", "all"], shapes: { hole: [L("l", "len"), L("w", "wid"), L("t", "deep", "in")], digsf: [N("sf", "sf"), L("t", "deep", "in")] }, f: [O("kind", "", X.o.dirt, "dirt"), Object.assign(O("per", "per", X.o.per, "load"), { when: function (v) { return v.kind !== "dirt"; } }), O("tu", "tu", X.o.tu, "yd")].concat(TRUCKS, PRICES),
+      each: function (p) { var y = TL.yards(digOf(p)); return y == null ? "" : TL.n(y, 1) + " yd"; },
       calc: function (v, ps) {
-        var cy = 0; ps.forEach(function (p) { cy += TL.yards({ shape: "slab", l: p.l, w: p.w, t: p.t }) || 0; }); if (!cy) return null;
+        var cy = 0; ps.forEach(function (p) { cy += TL.yards(digOf(p)) || 0; }); if (!cy) return null;
         var P = X.dt, u = v.kind === "dirt" ? "load" : v.per, d = TL.dirt(cy, v.kind, v.tu === "yd" ? (heavy(v.kind) ? v.truck_g : v.truck) : v["truck_" + v.tu], v["price_" + v.kind + "_" + u], u, v.tu);
-        var o = { cap: d.haul ? P.big : P.bigO, big: TL.n(d.loose, 1) + " " + X.cuyd, cell: TL.r2(d.loose), rows: [[d.haul ? P.hole : P.space, TL.n(cy, 1) + " yd", TL.r2(cy)], [d.haul ? P.loose(d.add) : P.order(d.add), TL.n(d.loose, 1) + " yd", TL.r2(d.loose)], [P.tons, TL.n(d.tons, 1), TL.r2(d.tons)], [P.full, P.fullV(d.truckYd, d.truckTons, d.truckLb), null], [P.loads, TL.n(d.loads), d.loads]], tip: P.tip + (heavy(v.kind) ? P.tipO : "") };
-        if (d.cost) { o.cost = TL.money(d.cost); o.rows.push([P.cost(P.un[u](u === "load" ? d.loads : u === "ton" ? d.tons : d.loose), TL.money(v["price_" + v.kind + "_" + u])), o.cost, TL.r2(d.cost)]); }
+        var o = { cap: d.haul ? P.big : P.bigO, big: TL.n(d.loose, 1) + " " + X.cuyd, cell: TL.r2(d.loose), rows: [[d.haul ? P.hole : P.space, TL.n(cy, 1) + " yd", TL.r2(cy)], [d.haul ? P.loose(d.add) : P.order(d.add), TL.n(d.loose, 1) + " yd", TL.r2(d.loose)], [P.tons, TL.n(d.tons, 1), TL.r2(d.tons)], [P.full, P.fullV(d.truckYd, d.truckTons, d.truckLb), null, 0, 0, 1], [P.loads, TL.n(d.loads), d.loads]], tip: P.tip + (heavy(v.kind) ? P.tipO : "") };
+        if (d.cost) { o.cost = TL.money(d.cost); o.rows.push([P.cost(P.un[u](u === "load" ? d.loads : u === "ton" ? d.tons : d.loose), TL.money(v["price_" + v.kind + "_" + u])), o.cost, TL.r2(d.cost), 0, 1]); }
         return o; } },
     space: { f: [O("ends", "", X.o.ends, "gap"), L("len", "total"), L("w", "pw", "in", { ph: "0" }), L("gap", "gap", "in", { d: "3 7/8" }), N("n", "n", { ph: "auto" })], calc: function (v) {
       var r = TL.spacing({ len: v.len, w: v.w, gap: v.gap, n: v.n, ends: v.ends }), P = X.sp; if (!r) return { tip: P.tip }; if (r.bad) return { warn: P.bad };
@@ -2022,6 +2085,65 @@ var TOOLS = (function () {
       return r; } }
   };
   var ORDER = ["feet", "house", "square", "slope", "concrete", "stairs", "studs", "board", "area", "roof", "dirt", "space", "convert"];
+
+  // ---------- a calculation on paper, for a trade or a supplier ----------
+  // m: { ask, title, house, to, date, note, areas: [[name, sizes, amount]], rows: [[what, how much]], money: [[what, $]], lines: [price lines to fill in], co: { addr, phone, mail } }
+  // With ask = 1 there is no money in m at all: his prices never go out by mistake.
+  var LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF4AAABuCAMAAACZdlTxAAAAkFBMVEX///////7//v7+//7+/v/+/v7+/v39/vz9/f39/fv8/Pz7+/v4+Pfz9PDu7+rj59jW28fIz6+8v7CpvHChrHqLpjiDoSWBnySJnUuAnCl/myeAnSV+myV9myV+nB99mSV/hWliYGBHRUU8Ojo6OTk6ODg6Nzc5Nzc4Nzc4NjY3NjY3NTU2NTU2NDQ1MzMwLi4b2qPoAAAKMklEQVR4Xu2a6ZKjOBKAE7sEiBtkxFkqzNE2y4Lf/+02UhzGVcampjdi/2xGRwzuaT6SVF5SArBbiAlBYYG++4ZfCdLLobDA+NVtO0U3IaiGeigcMHfe8gsZ6U23k09+gQaYde+7rhnO7/XX1F/h0e7VgPSurYaz+9o+B4p/PnY/gRhIr5C+g09N8Hx63G0foi+6Sxn1f347MSiAG7JfrL+kN6PuUmrkP/N/FW3usDB0ge61DYGgHpo7XPJL76f/kw8A22chF0zXjjvxBII//WWit9N/m/4nnyjgspBHIuH+XuWJToI//URth2F5jtR/bX8VbBbyzzxNRegq+2yjG8bpMut8GaryNluplfrf+Sq4seB5nudpxIDu8hvdMBd6Xw9V4JW3erZTXwV3PgEnFkmK+Cx0ya68ZBjW6dKN9pB0APd8q2Y+/oU5OpCiWEwkUvdEMKB7Fhbp15leIcww1/zmzldUf6QnXDBTU3a4jYGWaUdb99VQSlOY4Nz1b4Y/ARhSfzvmaZ4mieDMlt7/TtDu7QNdBqoJTjHbp6+HVvJVxRNJknAhYt+AXXQd6ZMf1qj7ZGYT7GKoR1f9d933J9B1hTAeCREy3wFFe6c4ZmCiF91Mb26ld08yBvKbkd83XX86aODyhDHftQHoHt0JIH2KpssDHcAAq/jXZea3w0kHxlwLI2mX2YEAKbo5mtpvdAD9YJya5eHtcDJsE+CgqbuCCXQwiyXNSN2/hYmuw6laHn8dCgOMPc4oBV9+oTe30n2SHGWSnha+bX/TQODS9X/m1H47P6GDLGDlsCSIobB3FhB07H5yjK7aoM/8e4LY2aCYB2dx65G+0dbItuo2FeDuso9vEmdxaqS/aDqIAd7Cb+s9DYqkV5O/v6YD6u+dZ/2R/6ZBAWNFb983ZGSdQN83QAY451n39oLe8KYsjPypgI36b9+hg3NefObSF9Z7XzvKBD0X4OYVX9Lnf9l1hflOdykm2Ofhem8gnjdAGKvOeWkELm2BuWGPYIwPSwLCAq8/ST1IX3TvH+hEN1B0eZs+/1gerQMplhbu0q1z9yLWmt5WBTaWe0UnUMzO/JxvgbuyTH8m+kIn4HiTOADmfO2tglk3oLg3WD1Wtgf7SPqcn7qmL+x7J4G5d5QhAHDK6UfprF7O1L2lv+ou2ABNlXNa/TW9a7qzdb9Xh1NTN03TVDeJx8umqUtntcPRIbjj1w3K6FveSnep/QpvwOlSXa/X64T/U1+v17p5ge+aoV70l5njbpln+LGVqkftZX2/Xl/hu7lBQU8D714XpPzQfhd+WTrZQPR9gCVT0vu6ay+Xtp2C46dxavx/i3Hatn1inAmP//LStnU3nAiujlfeutswDMMSGo94XNoLSnULCDhNjb+aqtpY2rbreqQN3e1kIr2qqrIsz+dzUVRS/0c8Ae80iQdgBdN1sFr9u+dchnNRnM9lWVZlVRcWBIHnug72KQBWecF1e8TvkcUxpQEBDNtxPS8I3PlmQohBnL/G17eAmDq5x6xhymRFcB3sZ3gCjjuJDaDP1+66bizao/MS1FXXDdN8SA0beB2CUsq5DAjYaFf5y1kl7G/4p7KJP7Vd3/d9g55jl7J3bTeidtT+N3gDTk215By7rCt00o2c84/wq6idludyKf9LxjHgPZ7MGfMfad/ek4JdNjIpPBrnL/A6Lq3MdLcTAbuSj2oxKdzL5V/hg2KSAMA6Tdcna+Uif4HfI3+FH1sPw5AHFBiMKA/N3l/h38v/8S8EjbOU+9/lnD3ygN/oHjcy5h75X+CJpq536ju1V5Sf2/sn2ivfT0be4BWiUlVTDgc4HICoR6qqZG50CQRDjY0SlnIdQEG9LZexlWVf4Y/q9KIfBhbn2TmIqmmqepTa3263YegRr6gagOOzTx7uwqvyDAibC99nKL7ve67jWONjVGpq3tjdlGWgGirCQ8F56u3Aq1QBcDyfhYlYSRLGTD5l7qds1/M8F385fix4kgj2fmkVqoLh+SwRgvNkJRxPz0Qe4rt4rmNP44CD7fqxiJI0jWJnfZz51PYaBd1joUBt0lSeskpJ8zSVz5IPCWNpMxYEjLEQ4XnOQ+8hgJ/hqQIIj5Lx/PanjA+J8BmzREJ85l+J8Im2zg8/8cTEU22RbbHv7zK+Cb4MFzHz4ygRzFQfjnp/4FUKXiymg+cdkqZcJMxzDi4e9Trfjku/41XQ/TBa2fu1pDkXYYCe44VZFHrfJwTf8CpYTGQbJv8uafrJeezbaGwvERn3fxx33PFtYclhwl67pJngIfMsAArU50KesX9P+wu+uhWWLuk7DJ6nSY5w3ClQChaL8kTEzvHJdGNsIHGsoxz20dMkkyfTNoAqJ1YMF+un4aVIfIN7dm0eJrySNEkywWPmfYCiaVQDyw/xjXF28qwIIf7S1gFYH+8tk+JxvTxSB42qdFRd0mP7+TG4XV6b5nLSLZhGFZuSJkkkMjYuJz1qCEfV0zxP+Q+fnMQum2ooLAt8nn2+ZEvF8QDmSCloVJFJMkNXSPmGadD29VDYlu6F0ba/yywWMt81pVVA1RSw/ZhPXsxDe2syY5e3s00NNxbbCSzDwPcxOBVKiRz8OhI+enEivM3ZiV3hoe6W06RpfmfDEWcB04CTizl1JIKRzemGc/bAgmfBmuZpHvEMHQX376pKFBxBwgcOIT+XvJTy0IHNkZiNdJ9nj6uaptmX4DyMpZ8AqIqiENTxYHmMyzHhXGP4C9OgmPC4rGmaCSEQjf4NoBAFFFXD2ZElK+qDJokIDOXFPI/KweKsC/r2iEYvgaNKCagUCzuyWSL4Q7b+TARzXk2tjstgcYwbrKG+Z8tegypHlVLpc7brj9X3sRYkInThxUzsSA9jLpjYbLSIQiklR0rlGNNysSMZK/u3JcIkTw/bHa8GPudfGDcymUi1NYr5hMokYiA6xo7kWWXPIt94NXLTwAu5VBxjEp1Eo8aM/nD9gMWhENFTNk5SmU1fmEY/umGUJkJMMYnsUZ0P12csDIXAhmSja0g5s18NyFVixyKJcpmo0CbjxNhwfRaHYSREtomW8/HYfjXd1446E3kkI0fD5C2X8Y5ed2hPmqkodl7R1SMwIUIfsyCSDzY6iGwj89dkKTx2XrmkdtBZxBma5cMcleaci68s39OIZJzZr+i6ajLOY9u2pethhsk+d5HR7J+cYd+yKUQzA55kIYuxg+c822GORXD4/vFjI7WSI9V9nqRfGZ8a+D0GWfKSCP2XHxMdZTglHEX20VuB80SSPGIu0FdjluMRfPElRJ6E4y4g5NNm4V2PlqLq9taHQLMccOPk+7gxch1bbtCeJ61vKQwD3MO28teCKTfBvdTGIuNuIRKxb+/6hgsTOeYuqlENLzCy5idkKW6qsI7jhgo3O2maRVxkMlvv+1Dmmyiq/N4AS1KciIhznk2C15FIMaVi17rnk4enohC5DacWbmgxqcmdk1x833flcf+erxL+A4rrNJaYXkoWAAAAAElFTkSuQmCC";
+  function latin(s) { return String(s == null ? "" : s).replace(/[\u2019\u2018\u2032]/g, "'").replace(/[\u201c\u201d\u2033]/g, '"').replace(/[\u2212\u2011\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/\u2022/g, "-").replace(/[^\n\x20-\x7e\u00a0-\u00ff]/g, ""); }
+  function sendPdf(JS, m) {
+    var P = X.send.pdf, doc = new JS({ unit: "pt", format: "letter" }), L = 44, R = 568, y = 46, G = [79, 122, 28], K = [43, 41, 41], S = [105, 100, 88];
+    function font(b, s, c) { doc.setFont("helvetica", b ? "bold" : "normal"); doc.setFontSize(s); c = c || K; doc.setTextColor(c[0], c[1], c[2]); }
+    function room(n) { if (y + n > 742) { doc.addPage(); y = 52; } }
+    function para(s, w, gap) { doc.splitTextToSize(latin(s), w || R - L).forEach(function (q) { room(gap || 13); doc.text(q, L, y); y += gap || 13; }); }
+    function head(s) { room(60); font(1, 11.5); doc.text(latin(s), L, y); y += 7; }
+    // cols: [{ w, right }], hd = the heading line or null, rows = text, "" = an empty box to write in
+    function table(cols, hd, rows) {
+      function line(r, isHead) {
+        font(isHead, 10); var cells = r.map(function (t, i) { return doc.splitTextToSize(latin(t), cols[i].w - 12); }), h = Math.max.apply(null, cells.map(function (c) { return c.length; })) * 12.5 + 8, x = L;
+        if (y + h > 742) { doc.addPage(); y = 52; if (hd && !isHead) line(hd, 1); font(isHead, 10); }
+        if (isHead) { doc.setFillColor(238, 246, 227); doc.rect(L, y, R - L, h, "F"); }
+        doc.setDrawColor(222, 214, 198); doc.setLineWidth(0.7);
+        cells.forEach(function (c, i) { doc.rect(x, y, cols[i].w, h); c.forEach(function (q, j) { doc.text(q, cols[i].right ? x + cols[i].w - 6 : x + 6, y + 14 + j * 12.5, { align: cols[i].right ? "right" : "left" }); }); x += cols[i].w; });
+        y += h;
+      }
+      if (hd) line(hd, 1); rows.forEach(function (r) { line(r); }); y += 20;
+    }
+    function rule(a, b) { doc.setDrawColor(150); doc.setLineWidth(0.7); doc.line(a, y + 2, b, y + 2); }
+    function box(x, s) { doc.setDrawColor(90); doc.setLineWidth(0.9); doc.rect(x, y - 8.5, 10, 10); doc.text(latin(s), x + 15, y); return x + 15 + doc.getTextWidth(latin(s)) + 22; }
+
+    var tx = L; if (/^data:/.test(LOGO)) { doc.addImage(LOGO, "PNG", L, 30, 37.6, 44); tx = L + 47; }
+    font(1, 15, G); doc.text(X.send.co, tx, 46); font(0, 9, S); var c = m.co || {}; doc.text(latin(c.addr || X.send.site), tx, 59);
+    var c2 = [c.phone, c.mail, c.addr ? X.send.site : ""].filter(Boolean).join("   "); if (c2) doc.text(latin(c2), tx, 71);
+    doc.text(latin(m.date), R, 46, { align: "right" });
+    y = 100; font(1, 15); doc.text(latin(m.title), L, y); y += 17; font(0, 11);
+    if (m.house) para(m.house, 0, 14); if (m.to) para(P.to + m.to, 0, 14);
+    y += 5; font(0, 10.5); para(m.ask ? P.intro : P.show); y += 6;
+    if (m.note) { head(P.note); y += 8; font(0, 10.5); m.note.split("\n").forEach(function (q) { if (q.trim()) para(q); else y += 6; }); y += 12; }
+    if (m.areas.length) { head(P.areas); table([{ w: 128 }, { w: 296 }, { w: 100, right: 1 }], P.areaCols, m.areas); }
+    if (m.rows.length) { head(P.rows); if (m.ask) table([{ w: 234 }, { w: 140, right: 1 }, { w: 150, right: 1 }], P.askCols, m.rows.map(function (r) { return [r[0], r[1], ""]; })); else table([{ w: 324 }, { w: 200, right: 1 }], null, m.rows); }
+    if (m.money.length) { head(P.money); table([{ w: 324 }, { w: 200, right: 1 }], null, m.money); }
+    if (m.ask) {
+      room(176); font(1, 11.5); doc.text(P.yours, L, y); y += 20; font(0, 10.5);
+      m.lines.forEach(function (q) { room(22); doc.text(latin(q) + "   $", L, y); rule(L + 178, L + 300); y += 21; });
+      y += 2; var bx = L; P.covers.forEach(function (q) { bx = box(bx, q); }); y += 25;
+      doc.text(P.not, L, y); rule(L + doc.getTextWidth(P.not) + 6, R); y += 25;
+      var w = (R - L) / 3; P.when.forEach(function (q, i) { var a = L + w * i; doc.text(q, a, y); rule(a + doc.getTextWidth(q) + 5, a + w - 12); }); y += 36;
+      w = (R - L) / 4; P.sign.forEach(function (q, i) { var a = L + w * i; rule(a, a + w - 12); font(0, 8.5, S); doc.text(q, a, y + 13); });
+    }
+    var n = doc.getNumberOfPages(); for (var i = 1; i <= n; i++) { doc.setPage(i); font(0, 8.5, S); doc.text(latin(X.send.co + ", " + m.title + (m.house ? ", " + m.house : "")), L, 772); doc.text(i + " / " + n, R, 772, { align: "right" }); }
+    return doc;
+  }
+  function sendText(m) {
+    var P = X.send.pdf, a = [m.title, m.house].filter(Boolean); a.push("", m.ask ? P.intro : P.show);
+    if (m.note) a.push("", P.note + ":", m.note);
+    if (m.areas.length) { a.push("", P.areas + ":"); m.areas.forEach(function (r) { a.push("\u2022 " + [r[0], r[1]].filter(Boolean).join(": ") + (r[2] ? " = " + r[2] : "")); }); }
+    if (m.rows.length) { a.push("", P.rows + ":"); m.rows.forEach(function (r) { a.push("\u2022 " + r[0] + ": " + r[1]); }); }
+    if (m.money.length) { a.push("", P.money + ":"); m.money.forEach(function (r) { a.push("\u2022 " + r[0] + ": " + r[1]); }); }
+    if (m.ask) a.push("", P.reply(m.lines));
+    return a.join("\n");
+  }
+
 
   // ---------- a house from the plans ----------
   // item: { i: id, t: type, f: {field: value}, o: {field: the plan's number, when a measured one replaced it} }
@@ -2098,7 +2220,7 @@ var TOOLS = (function () {
       levels(rooms).forEach(function (l) {
         var g = rooms.filter(function (x) { return x.lv === l && !x.un && x.r.f.kind !== "garage"; }); if (g.length < 2) return;
         var nm = X.all_(X.hs.kinds.ROOM.toLowerCase(), g.length) + ", " + lv(l).toLowerCase();
-        out.push({ name: nm, all: 1, sub: TL.n(g.reduce(function (s, x) { return s + (x.a || 0); }, 0), 0) + " sq ft of floor", pieces: [group(nm, g.map(function (x) { return kind === "areas" ? { shape: "sf", sf: x.a } : piece(x); }))] });
+        out.push({ name: nm, all: 1, sub: TL.n(g.reduce(function (s, x) { return s + (x.a || 0); }, 0), 0) + " sq ft of floor", pieces: [group(nm, g.map(function (x) { return Object.assign(kind === "areas" ? { shape: "sf", sf: x.a } : piece(x), { n: x.name }); }))] });
       });
       rooms.forEach(function (x) {
         var box = x.l && x.w && Math.abs(x.l * x.w / 144 - x.a) / x.a < 0.03, sub = lv(x.lv) + " \u00b7 " + (x.l && x.w ? TL.fmt(x.l) + " \u00d7 " + TL.fmt(x.w) : TL.n(x.a, 1) + " sq ft");
@@ -2110,7 +2232,7 @@ var TOOLS = (function () {
     if (kind === "walls") {
       var cnt = {}; T("OPEN").forEach(function (o) { var w = String(o.f.wall || "").split(",")[0].trim(); if (w) cnt[w] = (cnt[w] || 0) + (pn(o.f.count) || 1); });
       var ws = T("WALL").filter(function (w) { return w.f.kind !== "found" && val(w, "len"); }).map(function (w) { return { w: w, lv: w.f.level, out: /ext|knee/.test(w.f.kind), l: val(w, "len"), h: val(w, "ht"), open: cnt[w.i] || 0 }; });
-      levels(ws).forEach(function (l) { [0, 1].forEach(function (o) { var g = ws.filter(function (x) { return x.lv === l && +x.out === o; }); if (g.length < 2) return; var nm = X.all_(o ? "outside walls" : "inside walls", g.length) + ", " + lv(l).toLowerCase(); out.push({ name: nm, all: 1, sub: TL.fmt(g.reduce(function (s, x) { return s + x.l; }, 0)), pieces: [group(nm, g.map(function (x) { return { shape: "wall", l: x.l, h: x.h, open: x.open }; }))] }); }); });
+      levels(ws).forEach(function (l) { [0, 1].forEach(function (o) { var g = ws.filter(function (x) { return x.lv === l && +x.out === o; }); if (g.length < 2) return; var nm = X.all_(o ? "outside walls" : "inside walls", g.length) + ", " + lv(l).toLowerCase(); out.push({ name: nm, all: 1, sub: TL.fmt(g.reduce(function (s, x) { return s + x.l; }, 0)), pieces: [group(nm, g.map(function (x) { return { shape: "wall", l: x.l, h: x.h, open: x.open, n: houseItem(x.w).name }; }))] }); }); });
       ws.forEach(function (x) { var i = houseItem(x.w); out.push({ name: i.name, sub: lv(x.lv) + " \u00b7 " + i.sub, pieces: [{ shape: "wall", name: i.name, l: TL.fmt(x.l), h: x.h ? TL.fmt(x.h) : "", open: String(x.open) }] }); });
       return out;
     }
@@ -2126,7 +2248,7 @@ var TOOLS = (function () {
       });
       T("SLAB").forEach(function (r) { var a = val(r, "area"), t = val(r, "thick"); if (a && t) cs.push({ r: r, k: "slab", p: { shape: "area", sf: a, t: t } }); });
       cs.forEach(function (x) { (by[x.k] = by[x.k] || []).push(x); });
-      Object.keys(by).forEach(function (k) { var g = by[k]; if (g.length < 2) return; var nm = X.all_(k + "s", g.length); out.push({ name: nm, all: 1, sub: TL.n(g.reduce(function (s, x) { return s + TL.yards(x.p); }, 0), 1) + " yd" + (left[k] ? X.left_(left[k]) : ""), pieces: [group(nm, g.map(function (x) { return x.p; }))] }); });
+      Object.keys(by).forEach(function (k) { var g = by[k]; if (g.length < 2) return; var nm = X.all_(k + "s", g.length); out.push({ name: nm, all: 1, sub: TL.n(g.reduce(function (s, x) { return s + TL.yards(x.p); }, 0), 1) + " yd" + (left[k] ? X.left_(left[k]) : ""), pieces: [group(nm, g.map(function (x) { return Object.assign({ n: houseItem(x.r).name }, x.p); }))] }); });
       cs.forEach(function (x) { var i = houseItem(x.r), p = x.p, one = { shape: p.shape, name: i.name }; ["l", "w", "h", "t"].forEach(function (z) { if (p[z] != null) one[z] = TL.fmt(p[z]); }); if (p.sf) one.sf = String(p.sf); out.push({ name: i.name, sub: i.sub + " \u00b7 " + TL.n(TL.yards(p), 1) + " yd", pieces: [p.count > 1 ? group(i.name, [p]) : one] }); });
       return out;
     }
@@ -2202,7 +2324,7 @@ var TOOLS = (function () {
         st.p.forEach(function (p, i) {
           h += '<div class="tl-card">';
           if (p.list) h += '<div class="tl-ph"><b>' + e(p.name) + '</b><span class="tl-each" data-i="' + i + '"></span><button type="button" class="tl-x" data-del="' + i + '" aria-label="' + X.clear + '">\u00d7</button></div>';
-          else h += '<div class="tl-ph">' + (many ? '<select data-shape="' + i + '">' + Object.keys(d.shapes).map(function (k) { return '<option value="' + k + '"' + (k === p.shape ? " selected" : "") + ">" + e(X.shape[k]) + "</option>"; }).join("") + "</select>" : "<b>" + e(p.name || (st.p.length > 1 ? X.shape[p.shape] + " " + (i + 1) : X.shape[p.shape])) + "</b>") + (many && p.name ? '<b class="nm">' + e(p.name) + "</b>" : "") + '<span class="tl-each" data-i="' + i + '"></span>' + (st.p.length > 1 ? '<button type="button" class="tl-x" data-del="' + i + '" aria-label="' + X.clear + '">\u00d7</button>' : "") + '</div><div class="tl-fs">' + d.shapes[p.shape].map(function (f) { return field(p, f, i); }).join("") + "</div>";
+          else h += '<div class="tl-ph">' + (many ? '<select data-shape="' + i + '">' + Object.keys(d.shapes).map(function (k) { return '<option value="' + k + '"' + (k === p.shape ? " selected" : "") + ">" + e(X.shape[k]) + "</option>"; }).join("") + "</select>" : "<b>" + e(st.p.length > 1 ? X.shape[p.shape] + " " + (i + 1) : X.shape[p.shape]) + "</b>") + '<input type="text" class="tl-nm" data-name="' + i + '" value="' + e(p.name || "") + '" placeholder="' + e(X.nameIt) + '" title="' + e(X.nameEx) + '" aria-label="' + e(X.nameIt) + '" autocomplete="off" enterkeyhint="done">' + '<span class="tl-each" data-i="' + i + '"></span>' + (st.p.length > 1 ? '<button type="button" class="tl-x" data-del="' + i + '" aria-label="' + X.clear + '">\u00d7</button>' : "") + '</div><div class="tl-fs">' + d.shapes[p.shape].map(function (f) { return field(p, f, i); }).join("") + "</div>";
           h += "</div>";
         });
         h += '<div class="tl-acts"><button type="button" class="tl-b" data-add="1">' + X.add + "</button>" + (canPlan ? '<button type="button" class="tl-b plan" data-plan="1">' + icon("house") + X.from + "</button>" : "") + "</div>";
@@ -2211,7 +2333,8 @@ var TOOLS = (function () {
       body.className = "tl-body tool";
       body.innerHTML = '<div class="tl-now"></div><div class="tl-left">' + h + '</div><div class="tl-res"></div>';
       wireFields();
-      all("[data-shape]").forEach(function (s) { s.onchange = function () { var p = st.p[+s.getAttribute("data-shape")]; p.shape = s.value; delete p.name; keep(); drawTool(); }; });
+      all("[data-shape]").forEach(function (s) { s.onchange = function () { var p = st.p[+s.getAttribute("data-shape")]; p.shape = s.value; keep(); drawTool(); }; });
+      all("[data-name]").forEach(function (i) { i.onfocus = function () { closePad(); }; i.oninput = function () { st.p[+i.getAttribute("data-name")].name = i.value.slice(0, 60); keep(); }; i.onkeydown = function (x) { if (x.key === "Enter") i.blur(); }; });
       all("[data-del]").forEach(function (b) { b.onclick = function () { st.p.splice(+b.getAttribute("data-del"), 1); keep(); closePad(); drawTool(); }; });
       all("[data-add]").forEach(function (b) { b.onclick = function () { var l = st.p.filter(function (p) { return !p.list; }).pop(), n = { shape: l ? l.shape : first }; if (l) d.shapes[n.shape].forEach(function (f) { if (/^(t|h|rise|run)$/.test(f.k) && l[f.k] != null) n[f.k] = l[f.k]; }); st.p.push(n); keep(); drawTool(); var q = all('input[data-at="' + (st.p.length - 1) + '"]')[0]; if (q) q.focus(); }; });
       all("[data-plan]").forEach(function (b) { b.onclick = function () { closePad(); planSheet(d.plan); }; });
@@ -2230,33 +2353,84 @@ var TOOLS = (function () {
     }
     function nextOf(i) { var a = all("input[data-k]"), n = a[a.indexOf(i) + 1]; if (n) n.focus(); else { i.blur(); closePad(); } }
     function answer() { var d = DEF[view], st = V(view); return d.calc(read(st, d.f), d.shapes ? pieces(d, st) : [], st); }
+    function eachOf(d, p) {                             // how much is in this piece
+      var t = "";
+      if (p.list) { var o = {}, sum = 0, unit = ""; p.list.forEach(function (x) { var q = d.each(x).match(/^([\d,.]+)\s*(.*)$/); if (q && view !== "studs") { sum += +q[1].replace(/,/g, ""); unit = q[2]; } }); t = view === "studs" ? F(p.list.reduce(function (a, x) { return a + (x.l || 0); }, 0)) : TL.n(sum, 1) + " " + unit; o = null; }
+      else { var v = read(p, d.shapes[p.shape]); v.shape = (d.map || {})[p.shape] || p.shape; if (v.minus != null) v.minus = +v.minus; if (v.sides) v.sides = +v.sides; t = d.each(v); }
+      return t;
+    }
     function result() {
       var r = answer(), el = body.querySelector(".tl-res"), now = body.querySelector(".tl-now"), d = DEF[view], st = V(view);
-      all(".tl-each").forEach(function (s) { var p = st.p[+s.getAttribute("data-i")], t = "";
-        if (p.list) { var o = {}, sum = 0, unit = ""; p.list.forEach(function (x) { var q = d.each(x).match(/^([\d,.]+)\s*(.*)$/); if (q && view !== "studs") { sum += +q[1].replace(/,/g, ""); unit = q[2]; } }); t = view === "studs" ? F(p.list.reduce(function (a, x) { return a + (x.l || 0); }, 0)) : TL.n(sum, 1) + " " + unit; o = null; }
-        else { var v = read(p, d.shapes[p.shape]); v.shape = (d.map || {})[p.shape] || p.shape; if (v.minus != null) v.minus = +v.minus; if (v.sides) v.sides = +v.sides; t = d.each(v); }
-        s.textContent = t; });
+      all(".tl-each").forEach(function (s) { s.textContent = eachOf(d, st.p[+s.getAttribute("data-i")]); });
       if (!r || r.big == null) { now.innerHTML = r && r.warn ? '<div class="tl-warn">' + e(r.warn) + "</div>" : '<div class="tl-empty">' + X.fill + "</div>"; el.hidden = !(r && r.tip); el.innerHTML = (r && r.tip ? '<div class="tl-tip">' + e(r.tip) + "</div>" : ""); return; }
       function cell(v) { return host.put && v != null ? '<button type="button" class="tl-put" data-v="' + e(v) + '" title="' + X.toCell + '" aria-label="' + X.toCell + '">\u2192</button>' : ""; }
       now.innerHTML = '<div class="tl-big"><small>' + e(r.cap) + "</small><b>" + e(nb(r.big)) + "</b>" + cell(r.cell) + "</div>" + (r.cost ? '<div class="tl-cost"><small>' + X.cost + "</small><b>" + e(r.cost) + "</b></div>" : ""); el.hidden = false; now.classList.toggle("two", !!r.cost);
       var h = "";
       if (r.warn) h += '<div class="tl-warn">' + e(r.warn) + "</div>"; if (r.good) h += '<div class="tl-good">\u2713 ' + e(r.good) + "</div>";
-      h += (r.draw || "") + '<div class="tl-rows">' + r.rows.map(function (x) { return '<div class="tl-r' + (x[3] ? " tall" : "") + '"><span>' + e(x[0]) + "</span><b>" + e(nb(x[1])) + "</b>" + cell(x[2]) + "</div>"; }).join("") + "</div>";
+      h += (r.draw || "") + '<div class="tl-rows">' + r.rows.map(function (x) { return x.h ? '<div class="tl-h">' + e(x.h) + "</div>" : '<div class="tl-r' + (x[3] ? " tall" : "") + '"><span>' + e(x[0]) + "</span><b>" + e(nb(x[1])) + "</b>" + cell(x[2]) + "</div>"; }).join("") + "</div>";
       if (r.acts) h += '<div class="tl-acts">' + r.acts.map(function (a) { return '<button type="button" class="tl-b" data-act="' + a[0] + '" data-by="' + a[1] + '">' + e(a[2]) + "</button>"; }).join("") + "</div>";
       if (r.tip) h += '<div class="tl-tip">' + e(r.tip) + "</div>";
-      h += '<div class="tl-acts">' + (host.share ? '<button type="button" class="tl-b" data-share="1">' + X.share + "</button>" : "") + '<button type="button" class="tl-b" data-clear="1">' + X.clear + "</button></div>" + (host.put ? '<div class="tl-tip">' + X.toCellHint + "</div>" : "");
+      h += '<div class="tl-acts">' + (d.ask && host.pdf ? '<button type="button" class="tl-b plan" data-paper="1">' + X.send.btn + "</button>" : host.share && host.touch ? '<button type="button" class="tl-b" data-share="1">' + X.share + "</button>" : "") + '<button type="button" class="tl-b" data-clear="1">' + X.clear + "</button></div>" + (host.put ? '<div class="tl-tip">' + X.toCellHint + "</div>" : "");
       el.innerHTML = h;
       all("[data-act]", el).forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-act"); st[k] = String((+st[k] || 0) + +b.getAttribute("data-by")); keep(); result(); }; });
       all("[data-clear]", el).forEach(function (b) { b.onclick = function () { var kept = {}; d.f.forEach(function (f) { if ((f.t === "opt" || f.d || /price|box/.test(f.k)) && st[f.k] != null) kept[f.k] = st[f.k]; }); S.v[view] = kept; keep(); closePad(); drawTool(); }; });
+      all("[data-paper]", el).forEach(function (b) { b.onclick = function () { closePad(); sendSheet(); }; });
       all("[data-share]", el).forEach(function (b) { b.onclick = function () { host.share(asText(r)); }; });
       all(".tl-put").forEach(function (b) { b.onclick = function () { put(b.getAttribute("data-v")); }; });
+    }
+    // ---------- send it to a trade ----------
+    function sizesOf(p) {                             // 20' 0" x 15' 0", 9' 0" high, 1 door, 2 windows
+      var Z = X.sz, a = [], two = [p.l, p.l2, p.w].filter(function (n) { return n > 0; }).map(F).join(" x "); if (two) a.push(two);
+      if (p.sf > 0) a.push(TL.n(p.sf, 1) + " " + X.sqft); if (p.perim > 0) a.push(Z.around(F(p.perim))); if (p.d > 0) a.push(Z.across(F(p.d)));
+      if (p.h > 0) a.push(p.shape === "round" ? Z.deep(F(p.h)) : Z.high(F(p.h))); if (p.t > 0) a.push(/^(hole|digsf|foot)$/.test(p.shape) ? Z.deep(F(p.t)) : Z.thick(F(p.t)));
+      if (p.rise > 0) a.push(Z.steps(p.count || 1, F(p.rise), F(p.run))); else if (p.count > 1) a.push(Z.times(p.count));
+      if (p.doors > 0) a.push(Z.doors(p.doors)); if (p.wins > 0) a.push(Z.wins(p.wins)); if (p.open > 0) a.push(Z.open(p.open)); if (p.sides > 1) a.push(Z.both); if (p.minus) a.push(Z.minus);
+      return a.join(", ");
+    }
+    function paper(o) {                               // what goes on the paper. Asking for a price leaves out every line with money in it
+      var d = DEF[view], st = V(view), r = answer(), g = "", ask = o.mode !== "show", parts = d.parts ? (o.part && d.parts[o.part] ? [o.part] : Object.keys(d.parts)) : null, rows = [], money = [], first = d.parts ? Object.keys(d.parts)[0] : "";
+      if ((!parts || parts.indexOf(first) >= 0) && !r.rows.some(function (x) { return !x.h && !x[4] && x[2] != null && x[2] === r.cell; })) rows.push([r.cap, r.big]);      // not the same number twice
+      r.rows.forEach(function (x) {
+        if (x.h) { g = x.g; return; } if (parts && parts.indexOf(g) < 0) return;
+        var cash = x[4] || /\$/.test(x[0] + x[1]); if (!cash) { if (!(ask && x[5])) rows.push([x[0], x[1]]); } else if (!ask) money.push([(parts && parts.length > 1 ? d.parts[g] + ": " : "") + x[0], x[1]]);
+      });
+      if (!ask && r.cost && money.length > 1 && (!parts || parts.length > 1)) money.push([X.send.total, r.cost]);
+      var areas = []; if (d.shapes) (st.p || []).forEach(function (p, i) {                    // a whole group from the plans is written out, room by room
+        if (p.list && p.list.length > 1 && p.list[0].n) { p.list.forEach(function (x) { areas.push([x.n, sizesOf(x), view === "studs" ? F(x.l) : d.each(x)]); }); areas.push([p.name, "", eachOf(d, p)]); return; }
+        if (!eachOf(d, p)) return; var v = p.list ? p.list[0] : Object.assign(read(p, d.shapes[p.shape]), { shape: p.shape }); if (v.sides) v.sides = +v.sides; if (v.minus != null) v.minus = +v.minus;
+        areas.push([p.name || X.shape[p.shape] + (st.p.length > 1 ? " " + (i + 1) : ""), sizesOf(v), eachOf(d, p)]);
+      }); else areas =
+ [[X.name[view], d.f.filter(function (f) { return f.t !== "opt" && rawOf(st, f) && !/price|waste/.test(f.k) && !(f.when && !f.when(read(st, picks(d)))); }).map(function (f) { return f.l.toLowerCase() + " " + shown(st, f); }).join(", "), ""]];
+      var what = parts ? parts.map(function (k) { return d.parts[k]; }).join(" and ").replace(/ and P/, " and p") : view === "dirt" ? X.o.dirt[read(st, d.f).kind] : X.name[view];
+      return { ask: ask ? 1 : 0, what: what, title: ask ? X.send.pdf_.ask(what) : X.send.pdf_.show(what), house: o.house, to: o.to, note: o.note, date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), areas: areas, rows: rows, money: money, lines: d.ask.map(function (k) { return X.send.line[k]; }), co: D && D.co };
+    }
+    function sendSheet() {
+      var d = DEF[view], Y = X.send, s = S.send = S.send || { mode: "ask", note: {}, to: {} }, here = D && D.project || "";
+      if (s.at !== here) { s.at = here; s.house = here; }
+      function chips(k, o, v) { return '<div class="tl-chips">' + Object.keys(o).map(function (q) { return '<button type="button" data-s="' + k + '" data-v="' + q + '"' + (q === v ? ' class="on"' : "") + ">" + e(o[q]) + "</button>"; }).join("") + "</div>"; }
+      var part = d.parts ? (s.part || "all") : "";
+      sheet.innerHTML = '<div class="tl-send"><h3>' + e(Y.btn) + "</h3>" + chips("mode", Y.mode, s.mode) + '<div class="tl-tip">' + e(s.mode === "show" ? Y.showHint : Y.askHint) + "</div>" +
+        (d.parts ? "<label>" + e(Y.part) + "</label>" + chips("part", Object.assign({}, d.parts, { all: Y.both }), part) : "") +
+        "<label>" + e(Y.house) + '</label><input type="text" data-t="house" list="tl-jobs" value="' + e(s.house || "") + '" placeholder="' + e(Y.houseEx) + '" autocomplete="off"><datalist id="tl-jobs">' + ((D && (D.jobs || D.projects)) || []).map(function (q) { return '<option value="' + e(q) + '">'; }).join("") + "</datalist>" +
+        "<label>" + e(Y.to) + '</label><input type="text" data-t="to" value="' + e(s.to[view] || "") + '" autocomplete="off">' +
+        "<label>" + e(Y.note) + '</label><textarea data-t="note" rows="4" placeholder="' + e(Y.noteEx) + '">' + e(s.note[view] || "") + "</textarea></div>" +
+        '<div class="tl-acts"><button type="button" class="tl-b go" data-go="pdf">' + e(Y.pdfB) + '</button><button type="button" class="tl-b plan" data-go="text">' + e(Y.text) + '</button><button type="button" class="tl-b" data-no="1">' + X.close + "</button></div>";
+      wrap.hidden = false; sheet.querySelector("[data-no]").onclick = shut;
+      all("[data-s]", sheet).forEach(function (b) { b.onclick = function () { s[b.getAttribute("data-s")] = b.getAttribute("data-v"); keep(); sendSheet(); }; });
+      all("[data-t]", sheet).forEach(function (i) { i.oninput = function () { var k = i.getAttribute("data-t"); if (k === "house") s.house = i.value; else s[k][view] = i.value; keep(); }; });
+      all("[data-go]", sheet).forEach(function (b) { b.onclick = function () {
+        var m = paper({ mode: s.mode, part: part, house: (s.house || "").trim(), to: (s.to[view] || "").trim(), note: (s.note[view] || "").trim() });
+        if (b.getAttribute("data-go") === "text") { host.share(sendText(m)); return; }
+        b.disabled = true;
+        host.pdf(function (JS) { return sendPdf(JS, m); }, latin((m.ask ? "Price request " : "My numbers ") + m.what + " " + (m.house || "").split(",")[0]).replace(/[^\w .\-]/g, " ").replace(/\s+/g, " ").trim() + ".pdf").then(function () { b.disabled = false; }, function () { b.disabled = false; host.toast(Y.fail); });
+      }; });
     }
     // the answer as a text message
     function asText(r) {
       var d = DEF[view], st = V(view), a = [X.name[view] + ": " + r.cap + " " + r.big];
       (st.p || []).forEach(function (p) { if (p.list) a.push("\u2022 " + p.name); else { var t = d.shapes[p.shape].filter(function (f) { return f.t !== "opt" && rawOf(p, f); }).map(function (f) { return f.l.toLowerCase() + " " + shown(p, f); }).join(", "); if (t) a.push("\u2022 " + (p.name || X.shape[p.shape]) + ": " + t); } });
       if (!d.shapes) { var t = d.f.filter(function (f) { return f.t !== "opt" && rawOf(st, f) && !(f.when && !f.when(read(st, picks(d)))); }).map(function (f) { return f.l + " " + shown(st, f); }).join(", "); if (t) a.push(t); }
-      r.rows.forEach(function (x) { a.push(x[0] + ": " + x[1]); });
+      r.rows.forEach(function (x) { a.push(x.h ? x.h + ":" : x[0] + ": " + x[1]); });
       return a.join("\n");
     }
     function put(v, force) {
@@ -2397,7 +2571,7 @@ var TOOLS = (function () {
       if (!host.load || loading) return Promise.resolve();
       loading = true; fail = ""; if (!quiet) draw();
       return host.load(project || (D && D.project) || "").then(function (r) {
-        loading = false; D = { projects: r.projects || [], project: r.project || "", items: r.items || [], at: Date.now() }; overlay(); host.set("tl_house", JSON.stringify(D));
+        loading = false; D = { projects: r.projects || [], project: r.project || "", items: r.items || [], co: r.co, jobs: r.jobs, at: Date.now() }; overlay(); host.set("tl_house", JSON.stringify(D));
         if (!quiet || view === "house" && !body.querySelector("input:focus") && !cur) draw(); else top();
       }, function (x) { loading = false; fail = x && x.code === "bad_action" ? X.hs.old : D && D.items ? "" : X.hs.offline; if (!quiet) draw(); });
     }
@@ -2416,7 +2590,7 @@ var TOOLS = (function () {
     function redrawWait() { var w = body.querySelector(".tl-wait"); if (!w) return; if (!Q.length) w.remove(); else { w.outerHTML = waiting(); wireWaiting(); } }
     function pickHouse() {
       closePad();
-      function list() { return '<h3>' + X.hs.pick + "</h3>" + (D && D.projects.length ? D.projects.map(function (p) { return '<button type="button" class="tl-li' + (p === D.project ? " on" : "") + '" data-pr="' + e(p) + '"><b>' + e(p) + "</b></button>"; }).join("") : '<div class="tl-empty">' + (loading ? X.hs.loading : fail || X.hs.none) + "</div>") + '<div class="tl-acts"><button type="button" class="tl-b" data-re="1">' + X.hs.refresh + '</button><button type="button" class="tl-b" data-no="1">' + X.close + "</button></div>"; }
+      function list() { return '<h3>' + X.hs.pick + '</h3><div class="tl-tip" style="margin:-4px 2px 10px">' + X.hs.how + "</div>" + (D && D.projects.length ? D.projects.map(function (p) { return '<button type="button" class="tl-li' + (p === D.project ? " on" : "") + '" data-pr="' + e(p) + '"><b>' + e(p) + "</b></button>"; }).join("") : '<div class="tl-empty">' + (loading ? X.hs.loading : fail || X.hs.none) + "</div>") + '<div class="tl-acts"><button type="button" class="tl-b" data-re="1">' + X.hs.refresh + '</button><button type="button" class="tl-b" data-no="1">' + X.close + "</button></div>"; }
       function wire() {
         all("[data-pr]", sheet).forEach(function (b) { b.onclick = function () { shut(); var p = b.getAttribute("data-pr"); if (p !== D.project) { D.project = p; D.items = null; H.open = ""; } refresh(p); }; });
         sheet.querySelector("[data-no]").onclick = shut; sheet.querySelector("[data-re]").onclick = function () { sheet.querySelector("[data-re]").textContent = X.hs.loading; refresh().then(function () { if (!wrap.hidden) { sheet.innerHTML = list(); wire(); } }); };
@@ -2512,6 +2686,11 @@ const TA=TOOLS.mount($('tools'),{
   share:async text=>{
     try{if(navigator.share){await navigator.share({text});return;}}catch(e){if(e&&e.name==='AbortError')return;}
     try{await navigator.clipboard.writeText(text);toast(t('copied'));}catch(e){}
+  },
+  pdf:async(make,name)=>{                                   // straight to the phone's share menu: Messages, Mail, WhatsApp
+    const file=new File([make(window.jspdf.jsPDF).output('blob')],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});}catch(e){if(!e||e.name!=='AbortError')throw e;}return;}
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
 });
 let toolsAt=0;
