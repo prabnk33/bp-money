@@ -424,7 +424,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -1820,11 +1820,13 @@ var TL = (function () {
 
   // ---------- dirt, gravel, sand ----------
   var LOOSE = { dirt: { swell: 25, ton: 1.1 }, gravel: { swell: 0, ton: 1.4, pack: 10 }, topsoil: { swell: 0, ton: 1.0, pack: 15 }, sand: { swell: 0, ton: 1.35, pack: 10 } };
-  // price is for one truckload, one ton or one (loose) yard
-  function dirt(cy, kind, truck, price, per) {
+  var TRUCK = { yd: { dirt: 14, topsoil: 14, gravel: 10, sand: 10 }, tn: 14, lb: 28000 };      // an ordinary dump truck; stone and sand are heavy, so fewer yards
+  // price is for one truckload, one ton or one (loose) yard. tu: the truck size is in yd, tn (tons) or lb
+  function dirt(cy, kind, truck, price, per, tu) {
     var m = LOOSE[kind] || LOOSE.dirt, loose = cy * (1 + (m.swell || m.pack || 0) / 100);
-    truck = truck > 0 ? truck : 14;
-    var o = { cy: cy, loose: loose, tons: loose * m.ton, loads: up(loose / truck), truck: truck, haul: kind === "dirt", add: m.swell || m.pack || 0 };
+    tu = TRUCK[tu] ? tu : "yd"; if (!(truck > 0)) truck = tu === "yd" ? TRUCK.yd[kind] || 14 : TRUCK[tu];
+    var ty = tu === "yd" ? truck : (tu === "lb" ? truck / 2000 : truck) / m.ton;
+    var o = { cy: cy, loose: loose, tons: loose * m.ton, loads: up(loose / ty), truck: truck, truckYd: ty, truckTons: ty * m.ton, truckLb: ty * m.ton * 2000, haul: kind === "dirt", add: m.swell || m.pack || 0 };
     o.cost = price > 0 ? price * (per === "ton" ? o.tons : per === "yard" ? loose : o.loads) : null;
     return o;
   }
@@ -1874,9 +1876,9 @@ var TOOLS = (function () {
     lv: { L0: "Basement", L1: "First floor", L2: "Second floor", L3: "Third floor", GARAGE: "Garage", ATTIC: "Attic" },
     name: { feet: "Feet & inches", square: "Square check", slope: "Slope", concrete: "Concrete", stairs: "Stairs", studs: "Wall studs", board: "Drywall & paint", area: "Floor area", roof: "Roof", dirt: "Dirt & gravel", space: "Even spacing", convert: "mm to feet", house: "House numbers" },
     f: { len: "Length", wid: "Width", ht: "Height", thick: "Thickness", deep: "Depth", dia: "Across", sf: "Square feet", a: "One side", b: "Other side", d1: "Diagonal 1 (if measured)", d2: "Diagonal 2 (if measured)", dist: "Distance", drop: "Drop", rise: "Height to climb", perFt: "Slope, inches per foot",
-      waste: "Extra for waste, %", yd: "Price per yard", truck: "Yards in a truck", pload: "Price per truckload", pton: "Price per ton", pyard: "Price per yard", per: "The price is for",  stepH: "Step height", stepD: "Step depth", steps: "Steps", floorToFloor: "Floor to floor", tread: "Tread depth", max: "Highest step allowed", fl: "Floor thickness above",
+      waste: "Extra for waste, %", yd: "Price per yard", truck: "Yards in a truck", trucktn: "Tons in a truck", trucklb: "Pounds in a truck", tu: "Truck size in", pload: "Price per truckload", pton: "Price per ton", pyard: "Price per yard", per: "The price is for",  stepH: "Step height", stepD: "Step depth", steps: "Steps", floorToFloor: "Floor to floor", tread: "Tread depth", max: "Highest step allowed", fl: "Floor thickness above",
       open: "Windows and doors", oc: "Stud every", doors: "Doors", wins: "Windows", sides: "Sides", sheet: "Sheet", box: "Sq ft in a box", sfp: "Price per sq ft", side2: "Other long side", oh: "Overhang", pitch: "Pitch (rise in 12)", total: "Total length", pw: "Width of one piece", gap: "Largest space", n: "How many", v1: "Size", v2: "Second size (if any)", unit: "Typed in" },
-    o: { find: { drop: "Find the drop", slope: "Find the slope", len: "Find the length" }, ends: { gap: "Space at both ends", half: "Half a space at the ends", piece: "One at each end" }, kind: { gable: "Gable", hip: "Hip", shed: "Shed" }, dirt: { dirt: "Haul dirt", gravel: "Gravel", topsoil: "Topsoil", sand: "Sand" }, per: { load: "One truckload", ton: "One ton", yard: "One yard" }, sheet: { 8: "4x8", 10: "4x10", 12: "4x12" }, oc: { 12: "12\u2033", 16: "16\u2033", 24: "24\u2033" }, sides: { 1: "One side", 2: "Both sides" }, unit: { mm: "mm", cm: "cm", m: "m", "in": "inches", ft: "feet" }, minus: { 0: "Add", 1: "Take away" } },
+    o: { find: { drop: "Find the drop", slope: "Find the slope", len: "Find the length" }, ends: { gap: "Space at both ends", half: "Half a space at the ends", piece: "One at each end" }, kind: { gable: "Gable", hip: "Hip", shed: "Shed" }, dirt: { dirt: "Haul dirt", gravel: "Gravel", topsoil: "Topsoil", sand: "Sand" }, per: { load: "One truckload", ton: "One ton", yard: "One yard" }, tu: { yd: "Yards", tn: "Tons", lb: "Pounds" }, sheet: { 8: "4x8", 10: "4x10", 12: "4x12" }, oc: { 12: "12\u2033", 16: "16\u2033", 24: "24\u2033" }, sides: { 1: "One side", 2: "Both sides" }, unit: { mm: "mm", cm: "cm", m: "m", "in": "inches", ft: "feet" }, minus: { 0: "Add", 1: "Take away" } },
     shape: { slab: "Slab", area: "Slab by sq ft", wall: "Wall", foot: "Footing", round: "Round pier", steps: "Steps", room: "Room", ceil: "Ceiling only", rect: "Rectangle", tri: "Triangle", trap: "Uneven", circle: "Circle", hole: "Dig or fill" },
     square: { big: "Both diagonals should be", tri: "Quick check with a tape", triV: function (a, b, c) { return "Mark " + a + " on one side and " + b + " on the other. Between the marks: " + c; }, ok: function (d) { return "Square. The diagonals are " + (d ? d + " apart." : "the same."); }, off: function (d, m, l) { return "Out of square. The diagonals are " + d + " apart. Slide one long side about " + m + " so diagonal " + l + " gets shorter."; }, odd: "Both diagonals are off. One of the sides is not the length you typed. Measure the sides again." },
     slope: { drop: "Drop", per: "Slope", len: "Length", inFt: function (n) { return n + "\u2033 per foot"; }, pct: "Percent", deg: "Angle", one: "Ratio", oneV: function (n) { return "1 in " + n; }, tip: "Usual: drain pipe 1/4\u2033 per foot, patio away from the house 1/4\u2033, ground by the house 6\u2033 in the first 10 feet, ramp 1\u2033." },
@@ -1886,7 +1888,7 @@ var TOOLS = (function () {
     bd: { big: "Sheets", sf: "Board", mud: "Joint compound, 4.5 gal", tape: "Tape, 500 ft", screws: "Screws, 5 lb", primer: "Primer", wall: "Wall paint, 2 coats", ceil: "Ceiling paint, 2 coats", gal: "gal", tip: "A door takes off 21 sq ft, a window 15. Same rules as the estimate." },
     ar: { big: "Area", need: function (w) { return "With " + w + "% extra"; }, boxes: "Boxes", yd: "Square yards", cost: "Cost" },
     rf: { big: "Roof area", sq: "Squares", buy: function (w) { return "Shingles with " + w + "% extra"; }, buyV: function (b) { return b + " bundles"; }, raf: "Rafter, with overhang", rafV: function (a, b) { return a + " (" + b + " without overhang)"; }, rise: "Ridge above the wall", ridge: "Ridge length", hip: "Hip, with overhang", deg: "Angle" },
-    dt: { hole: "In the ground", space: "Space to fill", loose: function (p) { return "Loose, about " + p + "% more"; }, order: function (p) { return "To order, about " + p + "% more for packing"; }, tons: "Tons, about", loads: "Truckloads", cost: function (l, p) { return "Cost, " + l + " at " + p; }, un: { load: function (n) { return n === 1 ? "1 load" : TL.n(n) + " loads"; }, ton: function (n) { return TL.n(n, 1) + " tons"; }, yard: function (n) { return TL.n(n, 1) + " yd"; } }, big: "To haul away", bigO: "To order" },
+    dt: { hole: "In the ground", space: "Space to fill", loose: function (p) { return "Loose, about " + p + "% more"; }, order: function (p) { return "To order, about " + p + "% more for packing"; }, tons: "Tons, about", full: "One full truck", fullV: function (y, t, p) { return TL.n(y, 1) + " yd \u00b7 " + TL.n(t, 1) + " tons \u00b7 " + TL.n(p, 0) + " lb"; }, loads: "Truckloads", tip: "An ordinary dump truck carries about 13 to 15 tons, a big one 18 to 25.", tipO: " Stone and sand reach that weight before the bed is full. To check a bill, add up the tons on the tickets.", cost: function (l, p) { return "Cost, " + l + " at " + p; }, un: { load: function (n) { return n === 1 ? "1 load" : TL.n(n) + " loads"; }, ton: function (n) { return TL.n(n, 1) + " tons"; }, yard: function (n) { return TL.n(n, 1) + " yd"; } }, big: "To haul away", bigO: "To order" },
     sp: { big: "Space between", n: "Pieces", oc: "Center to center", marks: "Marks from the left end to each center", bad: "They don\u2019t fit. Use fewer or thinner pieces.", tip: "Railings: a 4\u2033 ball must not fit through, so keep the space under 4\u2033." },
     cv: { ftin: "Feet and inches", inch: "Inches", ft: "Feet", mm: "mm", m: "m", sf: "Square feet", m2: "Square meters" },
     hs: { hint: "Tap a line to see the plan number or type what you measured.", find: "Find a room, wall or window", plan: "Plan", meas: "Measured", save: "Save", saved: "Saved. The estimate uses it now.", queued: "Saved on this phone. It goes to the sheet when there is signal.", undo: "Go back to the plan number", waiting: function (n) { return n + " measurement" + (n === 1 ? "" : "s") + " not sent yet"; }, sendNow: "Send now", failed: "Not sent. It will try again.", none: "No houses yet. Put the plans in with \ud83d\udcd0 Plans \u2192 Project data.", offline: "No signal, and this house was not opened before. Try again with signal.", loading: "Loading\u2026", tryAgain: "Try again", use: "Use it in", pick: "Which house?", refresh: "Get the newest numbers", old: "This needs the newest script in the sheet (8.4).",
@@ -1936,6 +1938,9 @@ var TOOLS = (function () {
   // calc(v, pieces) → { big, cap, cell, rows: [[label, text, number for the cell]], note, warn, good, draw }
   var PRICES = [];
   ["dirt", "gravel", "topsoil", "sand"].forEach(function (k) { ["load", "ton", "yard"].forEach(function (u) { if (k === "dirt" && u !== "load") return; PRICES.push(N("price_" + k + "_" + u, "p" + u, { ph: "$", when: function (v) { return v.kind === k && (k === "dirt" || v.per === u); } })); }); });
+  // the truck size, remembered apart for each way of typing it. Stone and sand get their own yards: they are too heavy to fill the bed
+  var TRUCKS = [N("truck", "truck", { d: "14", when: function (v) { return v.tu === "yd" && !heavy(v.kind); } }), N("truck_g", "truck", { d: "10", when: function (v) { return v.tu === "yd" && heavy(v.kind); } }), N("truck_tn", "trucktn", { d: "14", when: function (v) { return v.tu === "tn"; } }), N("truck_lb", "trucklb", { d: "28,000", when: function (v) { return v.tu === "lb"; } })];
+  function heavy(k) { return k === "gravel" || k === "sand"; }
   var DEF = {
     square: { f: [L("a", "a"), L("b", "b"), L("d1", "d1"), L("d2", "d2")], plan: "rooms1", calc: function (v) {
       var s = TL.square(v.a, v.b, v.d1, v.d2); if (!s) return null;
@@ -1995,12 +2000,12 @@ var TOOLS = (function () {
       var o = { cap: P.big, big: TL.n(r.sf, 0) + " " + X.sqft, cell: TL.r2(r.sf), draw: drawRoof(v, r), rows: [[P.sq, TL.n(r.sq), TL.r2(r.sq)], [P.buy(v.waste || 0), P.buyV(TL.n(r.bundles)), r.bundles], [P.raf, P.rafV(F(r.total), F(r.raf)), r.total / 12], [P.rise, F(r.rise), r.rise / 12]] };
       if (r.ridge) o.rows.push([P.ridge, F(r.ridge), r.ridge / 12]); if (r.hip) o.rows.push([P.hip, F(r.hip), r.hip / 12]); o.rows.push([P.deg, TL.n(r.deg, 1) + "\u00b0", TL.r2(r.deg)]);
       return o; } },
-    dirt: { shapes: { hole: [L("l", "len"), L("w", "wid"), L("t", "deep", "in")] }, f: [O("kind", "", X.o.dirt, "dirt"), Object.assign(O("per", "per", X.o.per, "load"), { when: function (v) { return v.kind !== "dirt"; } }), N("truck", "truck", { d: "14" })].concat(PRICES),
+    dirt: { shapes: { hole: [L("l", "len"), L("w", "wid"), L("t", "deep", "in")] }, f: [O("kind", "", X.o.dirt, "dirt"), Object.assign(O("per", "per", X.o.per, "load"), { when: function (v) { return v.kind !== "dirt"; } }), O("tu", "tu", X.o.tu, "yd")].concat(TRUCKS, PRICES),
       each: function (p) { var y = TL.yards({ shape: "slab", l: p.l, w: p.w, t: p.t }); return y == null ? "" : TL.n(y, 1) + " yd"; },
       calc: function (v, ps) {
         var cy = 0; ps.forEach(function (p) { cy += TL.yards({ shape: "slab", l: p.l, w: p.w, t: p.t }) || 0; }); if (!cy) return null;
-        var d = TL.dirt(cy, v.kind, v.truck, v["price_" + v.kind + "_" + (v.kind === "dirt" ? "load" : v.per)], v.kind === "dirt" ? "load" : v.per), P = X.dt, u = v.kind === "dirt" ? "load" : v.per;
-        var o = { cap: d.haul ? P.big : P.bigO, big: TL.n(d.loose, 1) + " " + X.cuyd, cell: TL.r2(d.loose), rows: [[d.haul ? P.hole : P.space, TL.n(cy, 1) + " yd", TL.r2(cy)], [d.haul ? P.loose(d.add) : P.order(d.add), TL.n(d.loose, 1) + " yd", TL.r2(d.loose)], [P.tons, TL.n(d.tons, 1), TL.r2(d.tons)], [P.loads, TL.n(d.loads), d.loads]] };
+        var P = X.dt, u = v.kind === "dirt" ? "load" : v.per, d = TL.dirt(cy, v.kind, v.tu === "yd" ? (heavy(v.kind) ? v.truck_g : v.truck) : v["truck_" + v.tu], v["price_" + v.kind + "_" + u], u, v.tu);
+        var o = { cap: d.haul ? P.big : P.bigO, big: TL.n(d.loose, 1) + " " + X.cuyd, cell: TL.r2(d.loose), rows: [[d.haul ? P.hole : P.space, TL.n(cy, 1) + " yd", TL.r2(cy)], [d.haul ? P.loose(d.add) : P.order(d.add), TL.n(d.loose, 1) + " yd", TL.r2(d.loose)], [P.tons, TL.n(d.tons, 1), TL.r2(d.tons)], [P.full, P.fullV(d.truckYd, d.truckTons, d.truckLb), null], [P.loads, TL.n(d.loads), d.loads]], tip: P.tip + (heavy(v.kind) ? P.tipO : "") };
         if (d.cost) { o.cost = TL.money(d.cost); o.rows.push([P.cost(P.un[u](u === "load" ? d.loads : u === "ton" ? d.tons : d.loose), TL.money(v["price_" + v.kind + "_" + u])), o.cost, TL.r2(d.cost)]); }
         return o; } },
     space: { f: [O("ends", "", X.o.ends, "gap"), L("len", "total"), L("w", "pw", "in", { ph: "0" }), L("gap", "gap", "in", { d: "3 7/8" }), N("n", "n", { ph: "auto" })], calc: function (v) {
