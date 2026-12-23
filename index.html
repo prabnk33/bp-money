@@ -195,6 +195,24 @@ h3.sec{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--m
 .tl-now{position:sticky;top:-4px;z-index:2;background:var(--tf);border:1px solid #d3e0b4;border-radius:14px;padding:8px 14px 9px;margin-bottom:11px;box-shadow:0 5px 8px -7px rgba(60,60,30,.5)}.tl-now .tl-empty{padding:5px 0}.tl-now .tl-warn{margin:0}.tl-now .tl-put{background:#fff!important}
 .tl-res{margin:14px 0 0}.tl-res>.tl-rows:first-child{border-top:0;margin-top:0}.tl-res>.tl-tip:first-child{margin-top:0}.tl-li span{white-space:nowrap}.tl-li b{min-width:0}
 .tl-acts+.tl-fs{margin-top:13px}
+.tl-now{display:flex;gap:14px;align-items:flex-start}.tl-now>.tl-big,.tl-now>.tl-empty,.tl-now>.tl-warn{flex:1;min-width:0}.tl-cost{text-align:right}.tl-cost small{display:block;color:var(--tm);font-size:14px}.tl-cost b{font-size:25px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;line-height:1.3}
+/* the big square window in the sheet: sizes on the left, the answer on the right */
+@media (min-width:680px){
+.tl:not(.touch){font-size:16px}
+.tl:not(.touch) .tl-top{padding:10px 22px;min-height:60px;gap:12px}.tl:not(.touch) .tl-top h1{font-size:24px}.tl:not(.touch) .tl-back{font-size:17px}.tl:not(.touch) .tl-house{font-size:15px!important;padding:8px 16px}
+.tl:not(.touch) .tl-body{padding:6px 22px 22px}
+.tl:not(.touch) .tl-body.home .tl-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:14px;min-height:100%}
+.tl:not(.touch) .tl-body.home .tl-grid button{flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:10px 8px;font-size:17.5px;min-height:92px;border-radius:18px}.tl:not(.touch) .tl-body.home .tl-grid button.wide{grid-column:span 2}.tl:not(.touch) .tl-body.home .tl-grid svg{width:40px;height:40px}
+.tl:not(.touch) .tl-body.tool{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"l n" "l r";gap:0 22px;overflow:hidden;padding-bottom:0}
+.tl:not(.touch) .tool .tl-left{grid-area:l;overflow:auto;padding:3px 4px 20px;margin:-3px -4px 0;height:100%}.tl:not(.touch) .tool .tl-now{grid-area:n;position:static;margin-bottom:12px;padding:12px 18px 13px;box-shadow:none}.tl:not(.touch) .tool .tl-res{grid-area:r;align-self:start;max-height:calc(100% - 18px);overflow:auto;margin:0;padding:12px 18px 14px}
+.tl:not(.touch) .tl-big b{font-size:34px}.tl:not(.touch) .two .tl-big b{font-size:28px}.tl:not(.touch) .tl-cost b{font-size:25px}.tl:not(.touch) .tl-r{padding:9px 0}.tl:not(.touch) .tl-r span,.tl:not(.touch) .tl-r b{font-size:16px}.tl:not(.touch) .tl-draw{max-height:140px}
+.tl:not(.touch) input[type=text],.tl:not(.touch) .tl-find{min-height:44px;font-size:17px!important}.tl:not(.touch) .tl-f label{font-size:14.5px}.tl:not(.touch) .tl-fs{gap:12px 14px}.tl:not(.touch) .tl-card{padding:12px 16px 16px;margin-bottom:13px}.tl:not(.touch) .tl-b{min-height:43px;font-size:15.5px!important}.tl:not(.touch) .tl-chips button{min-height:41px;font-size:15px}
+.tl:not(.touch) .tl-body.feet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"d u" "d f" "d k" "c k";gap:0 20px;padding-bottom:20px}
+.tl:not(.touch) .feet .tl-disp{grid-area:d;padding:14px 18px;border-radius:18px}.tl:not(.touch) .feet .tl-cells{grid-area:c}.tl:not(.touch) .feet .tl-units{grid-area:u;margin:0 0 9px}.tl:not(.touch) .feet .tl-frs{grid-area:f}.tl:not(.touch) .feet .tl-keys{grid-area:k;grid-auto-rows:1fr;gap:9px;margin-top:9px}
+.tl:not(.touch) .feet .tl-units button,.tl:not(.touch) .feet .tl-frs button{min-height:46px;font-size:15.5px}.tl:not(.touch) .tl-body.feet .tl-keys button{font-size:26px;border-radius:15px}.tl:not(.touch) .tl-body.feet .tl-keys .u{font-size:21px}.tl:not(.touch) .tl-tape{font-size:18px;line-height:1.55}.tl:not(.touch) .tl-cur{font-size:38px;min-height:52px}.tl:not(.touch) .tl-sub{font-size:15.5px}.tl:not(.touch) .tl-cells button{padding:8px 13px;font-size:15px}
+.tl:not(.touch) .house .tl-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tl:not(.touch) .house .tl-li{margin:0}.tl:not(.touch) .house .tl-card{max-width:600px}.tl:not(.touch) .house .tl-list .tl-empty{grid-column:1/-1}
+.tl:not(.touch) .tl-wrap{align-items:center;justify-content:center}.tl:not(.touch) .tl-sheet{max-width:620px;border-radius:18px;padding:8px 20px 18px}
+}
 
 /*TOOLSCSS-END*/
 /* overlays */
@@ -406,7 +424,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '1.7';
+const APP_VERSION = '1.8';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -1802,10 +1820,13 @@ var TL = (function () {
 
   // ---------- dirt, gravel, sand ----------
   var LOOSE = { dirt: { swell: 25, ton: 1.1 }, gravel: { swell: 0, ton: 1.4, pack: 10 }, topsoil: { swell: 0, ton: 1.0, pack: 15 }, sand: { swell: 0, ton: 1.35, pack: 10 } };
-  function dirt(cy, kind, truck) {
+  // price is for one truckload, one ton or one (loose) yard
+  function dirt(cy, kind, truck, price, per) {
     var m = LOOSE[kind] || LOOSE.dirt, loose = cy * (1 + (m.swell || m.pack || 0) / 100);
     truck = truck > 0 ? truck : 14;
-    return { cy: cy, loose: loose, tons: loose * m.ton, loads: up(loose / truck), truck: truck, haul: kind === "dirt", add: m.swell || m.pack || 0 };
+    var o = { cy: cy, loose: loose, tons: loose * m.ton, loads: up(loose / truck), truck: truck, haul: kind === "dirt", add: m.swell || m.pack || 0 };
+    o.cost = price > 0 ? price * (per === "ton" ? o.tons : per === "yard" ? loose : o.loads) : null;
+    return o;
   }
 
   // ---------- even spacing ----------
@@ -1845,27 +1866,27 @@ var TOOLS = (function () {
   "use strict";
   // ---------- all text ----------
   var X = {
-    title: "Tools", all: "Tools", noHouse: "Pick a house", clear: "Clear", share: "Share", copied: "Copied", next: "Next", done: "Done", add: "+ Add another", from: "From the plans", close: "Close", count: "How many",
+    title: "Tools", all: "Tools", noHouse: "Pick a house", clear: "Clear", cost: "Cost", share: "Share", copied: "Copied", next: "Next", done: "Done", add: "+ Add another", from: "From the plans", close: "Close", count: "How many",
     toCell: "Put in the cell", toCellHint: "Click a cell in the sheet, then the arrow next to a number.", putOk: function (a) { return "Put in " + a; }, putAsk: function (a, w) { return a + " has \u201c" + w + "\u201d in it. Replace it?"; }, replace: "Replace", cancel: "Cancel",
     fill: "Fill in the sizes to see the answer.", bad: "I can\u2019t read that size.", nothing: "The plans have nothing for this.",
     calc: { mix: "Feet and square feet can\u2019t be added. Use Floor area to add rooms.", big: "That is more than length \u00d7 width \u00d7 height.", zero: "Can\u2019t divide by zero.", div: "Can\u2019t divide that way around." },
     sqft: "sq ft", cuyd: "cu yd", cuft: "cu ft",
     lv: { L0: "Basement", L1: "First floor", L2: "Second floor", L3: "Third floor", GARAGE: "Garage", ATTIC: "Attic" },
     name: { feet: "Feet & inches", square: "Square check", slope: "Slope", concrete: "Concrete", stairs: "Stairs", studs: "Wall studs", board: "Drywall & paint", area: "Floor area", roof: "Roof", dirt: "Dirt & gravel", space: "Even spacing", convert: "mm to feet", house: "House numbers" },
-    f: { len: "Length", wid: "Width", ht: "Height", thick: "Thickness", deep: "Depth", dia: "Across", sf: "Square feet", a: "One side", b: "Other side", d1: "Diagonal 1 (if measured)", d2: "Diagonal 2 (if measured)", dist: "Distance", drop: "Drop", rise: "Height to climb", per: "Slope, inches per foot",
-      waste: "Extra for waste, %", yd: "Price per yard", truck: "Yards in a truck", stepH: "Step height", stepD: "Step depth", steps: "Steps", floorToFloor: "Floor to floor", tread: "Tread depth", max: "Highest step allowed", fl: "Floor thickness above",
+    f: { len: "Length", wid: "Width", ht: "Height", thick: "Thickness", deep: "Depth", dia: "Across", sf: "Square feet", a: "One side", b: "Other side", d1: "Diagonal 1 (if measured)", d2: "Diagonal 2 (if measured)", dist: "Distance", drop: "Drop", rise: "Height to climb", perFt: "Slope, inches per foot",
+      waste: "Extra for waste, %", yd: "Price per yard", truck: "Yards in a truck", pload: "Price per truckload", pton: "Price per ton", pyard: "Price per yard", per: "The price is for",  stepH: "Step height", stepD: "Step depth", steps: "Steps", floorToFloor: "Floor to floor", tread: "Tread depth", max: "Highest step allowed", fl: "Floor thickness above",
       open: "Windows and doors", oc: "Stud every", doors: "Doors", wins: "Windows", sides: "Sides", sheet: "Sheet", box: "Sq ft in a box", sfp: "Price per sq ft", side2: "Other long side", oh: "Overhang", pitch: "Pitch (rise in 12)", total: "Total length", pw: "Width of one piece", gap: "Largest space", n: "How many", v1: "Size", v2: "Second size (if any)", unit: "Typed in" },
-    o: { find: { drop: "Find the drop", slope: "Find the slope", len: "Find the length" }, ends: { gap: "Space at both ends", half: "Half a space at the ends", piece: "One at each end" }, kind: { gable: "Gable", hip: "Hip", shed: "Shed" }, dirt: { dirt: "Dirt to haul away", gravel: "Gravel", topsoil: "Topsoil", sand: "Sand" }, sheet: { 8: "4x8", 10: "4x10", 12: "4x12" }, oc: { 12: "12\u2033", 16: "16\u2033", 24: "24\u2033" }, sides: { 1: "One side", 2: "Both sides" }, unit: { mm: "mm", cm: "cm", m: "m", "in": "inches", ft: "feet" }, minus: { 0: "Add", 1: "Take away" } },
+    o: { find: { drop: "Find the drop", slope: "Find the slope", len: "Find the length" }, ends: { gap: "Space at both ends", half: "Half a space at the ends", piece: "One at each end" }, kind: { gable: "Gable", hip: "Hip", shed: "Shed" }, dirt: { dirt: "Haul dirt", gravel: "Gravel", topsoil: "Topsoil", sand: "Sand" }, per: { load: "One truckload", ton: "One ton", yard: "One yard" }, sheet: { 8: "4x8", 10: "4x10", 12: "4x12" }, oc: { 12: "12\u2033", 16: "16\u2033", 24: "24\u2033" }, sides: { 1: "One side", 2: "Both sides" }, unit: { mm: "mm", cm: "cm", m: "m", "in": "inches", ft: "feet" }, minus: { 0: "Add", 1: "Take away" } },
     shape: { slab: "Slab", area: "Slab by sq ft", wall: "Wall", foot: "Footing", round: "Round pier", steps: "Steps", room: "Room", ceil: "Ceiling only", rect: "Rectangle", tri: "Triangle", trap: "Uneven", circle: "Circle", hole: "Dig or fill" },
     square: { big: "Both diagonals should be", tri: "Quick check with a tape", triV: function (a, b, c) { return "Mark " + a + " on one side and " + b + " on the other. Between the marks: " + c; }, ok: function (d) { return "Square. The diagonals are " + (d ? d + " apart." : "the same."); }, off: function (d, m, l) { return "Out of square. The diagonals are " + d + " apart. Slide one long side about " + m + " so diagonal " + l + " gets shorter."; }, odd: "Both diagonals are off. One of the sides is not the length you typed. Measure the sides again." },
     slope: { drop: "Drop", per: "Slope", len: "Length", inFt: function (n) { return n + "\u2033 per foot"; }, pct: "Percent", deg: "Angle", one: "Ratio", oneV: function (n) { return "1 in " + n; }, tip: "Usual: drain pipe 1/4\u2033 per foot, patio away from the house 1/4\u2033, ground by the house 6\u2033 in the first 10 feet, ramp 1\u2033." },
     con: { big: "Order", exact: "Exact", need: function (w) { return "With " + w + "% extra"; }, trucks: "Trucks", trV: function (n, t, last) { return n === 1 ? "1 truck" : n + " trucks: " + (n - 1) + " full (" + t + " yd), last one " + last + " yd"; }, bags: "Or bags, 80 lb", cost: "Cost", small: function (l) { return "The last truck is only " + l + " yd. Ask about the short-load fee, or pour it together with something else."; }, tip: "Order the last truck when you see how much is left to fill." },
-    st: { big: function (n) { return n + " steps up, each"; }, treads: "Treads", trV: function (n, d) { return n + " at " + d; }, run: "Total run", buy: "Board for each side", buyV: function (n) { return "2x12, " + n + " ft"; }, first: "First step on the board", firstV: function (a, t) { return a + " (shorter by the " + t + " tread)"; }, open: "Opening for 6\u2019 8\u2033 of headroom", feel: "Two steps up plus a tread", feelV: function (n, ok) { return n + (ok ? ", comfortable" : ", 24\u2033 to 25\u2033 feels best"); }, more: "One more step", less: "One less step", bad: "Too steep for the usual code: steps up to 7-3/4\u2033 high and treads at least 10\u2033 deep. Check the village." },
+    st: { big: function (n) { return n + " steps up, each"; }, treads: "Treads", trV: function (n, d) { return n + " at " + d; }, run: "Total run", buy: "Board for each side", buyV: function (n) { return "2x12, " + n + " ft"; }, first: "First step on the board", firstV: function (a, t) { return a + " (" + t + " shorter)"; }, open: "Opening for 6\u2019 8\u2033 of headroom", feel: "Two steps up plus a tread", feelV: function (n, ok) { return n + (ok ? ", comfortable" : ", 24\u2033 to 25\u2033 feels best"); }, more: "One more step", less: "One less step", bad: "Too steep for the usual code: steps up to 7-3/4\u2033 high and treads at least 10\u2033 deep. Check the village." },
     stud: { big: "Studs to buy", exact: "Studs without extra", plates: "Plates, 16 ft", osb: "OSB, 4x8, one side", len: "Stud length", pre: " (precut)", mark: "First mark", markV: function (a, b) { return a + " from the end, then every " + b; }, tip: "1 stud per space, 1 more for each wall, 4 more for each window or door. Plates: 1 bottom, 2 top." },
     bd: { big: "Sheets", sf: "Board", mud: "Joint compound, 4.5 gal", tape: "Tape, 500 ft", screws: "Screws, 5 lb", primer: "Primer", wall: "Wall paint, 2 coats", ceil: "Ceiling paint, 2 coats", gal: "gal", tip: "A door takes off 21 sq ft, a window 15. Same rules as the estimate." },
     ar: { big: "Area", need: function (w) { return "With " + w + "% extra"; }, boxes: "Boxes", yd: "Square yards", cost: "Cost" },
     rf: { big: "Roof area", sq: "Squares", buy: function (w) { return "Shingles with " + w + "% extra"; }, buyV: function (b) { return b + " bundles"; }, raf: "Rafter, with overhang", rafV: function (a, b) { return a + " (" + b + " without overhang)"; }, rise: "Ridge above the wall", ridge: "Ridge length", hip: "Hip, with overhang", deg: "Angle" },
-    dt: { hole: "In the ground", loose: function (p) { return "Loose, about " + p + "% more"; }, order: function (p) { return "To order, about " + p + "% more for packing"; }, tons: "Tons, about", loads: "Truckloads", big: "To haul away", bigO: "To order" },
+    dt: { hole: "In the ground", space: "Space to fill", loose: function (p) { return "Loose, about " + p + "% more"; }, order: function (p) { return "To order, about " + p + "% more for packing"; }, tons: "Tons, about", loads: "Truckloads", cost: function (l, p) { return "Cost, " + l + " at " + p; }, un: { load: function (n) { return n === 1 ? "1 load" : TL.n(n) + " loads"; }, ton: function (n) { return TL.n(n, 1) + " tons"; }, yard: function (n) { return TL.n(n, 1) + " yd"; } }, big: "To haul away", bigO: "To order" },
     sp: { big: "Space between", n: "Pieces", oc: "Center to center", marks: "Marks from the left end to each center", bad: "They don\u2019t fit. Use fewer or thinner pieces.", tip: "Railings: a 4\u2033 ball must not fit through, so keep the space under 4\u2033." },
     cv: { ftin: "Feet and inches", inch: "Inches", ft: "Feet", mm: "mm", m: "m", sf: "Square feet", m2: "Square meters" },
     hs: { hint: "Tap a line to see the plan number or type what you measured.", find: "Find a room, wall or window", plan: "Plan", meas: "Measured", save: "Save", saved: "Saved. The estimate uses it now.", queued: "Saved on this phone. It goes to the sheet when there is signal.", undo: "Go back to the plan number", waiting: function (n) { return n + " measurement" + (n === 1 ? "" : "s") + " not sent yet"; }, sendNow: "Send now", failed: "Not sent. It will try again.", none: "No houses yet. Put the plans in with \ud83d\udcd0 Plans \u2192 Project data.", offline: "No signal, and this house was not opened before. Try again with signal.", loading: "Loading\u2026", tryAgain: "Try again", use: "Use it in", pick: "Which house?", refresh: "Get the newest numbers", old: "This needs the newest script in the sheet (8.4).",
@@ -1898,9 +1919,9 @@ var TOOLS = (function () {
   function tx(x, y, s, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || "middle") + '">' + e(s) + "</text>"; }
   function drawSquare(a, b, d) { var W = 170, H = Math.max(46, Math.min(90, W * Math.min(a, b) / Math.max(a, b))), x = 75, y = 12; return svg(320, H + 34, '<rect class="f" x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '"/><path class="g" d="M' + x + " " + (y + H) + "L" + (x + W) + " " + y + '"/><path class="d" d="M' + x + " " + y + "L" + (x + W) + " " + (y + H) + '"/>' + tx(x + W / 2, y + H + 16, F(Math.max(a, b))) + tx(x - 6, y + H / 2 + 4, F(Math.min(a, b)), "end") + tx(x + W + 6, y + 10, F(d), "start")); }
   function drawStairs(s) {
-    var n = Math.min(s.treads, 18), W = 190, H = 84, tw = W / Math.max(1, n), th = H / (n + 1), p = "M60 " + (H + 10), x = 60, y = H + 10;
+    var n = Math.min(s.treads, 18), W = 190, H = 84, tw = W / Math.max(1, n), th = H / (n + 1), p = "M34 " + (H + 10), x = 34, y = H + 10;
     for (var i = 0; i <= n; i++) { y -= th; p += "V" + y.toFixed(1); if (i < n) { x += tw; p += "H" + x.toFixed(1); } }
-    return svg(320, H + 34, '<path class="f" d="' + p + "H" + (x + 14) + "V" + (H + 10) + 'Z"/>' + tx(60 + W / 2, H + 26, F(s.run)) + tx(x + 20, H / 2 + 12, F(s.riser * s.risers), "start"));
+    return svg(320, H + 34, '<path class="f" d="' + p + "H" + (x + 14) + "V" + (H + 10) + 'Z"/>' + tx(34 + W / 2, H + 26, F(s.run)) + tx(x + 20, H / 2 + 12, F(s.riser * s.risers), "start"));
   }
   function drawSlope(s) { return svg(320, 74, '<path class="f" d="M40 14H260L260 44Z"/><path class="d" d="M40 14H260"/>' + tx(150, 9, F(s.run)) + tx(266, 34, F(s.drop), "start") + tx(130, 52, TL.n(s.pct, 1) + "%")); }
   function drawRoof(o, r) { var h = Math.min(74, Math.max(8, 95 * o.p / 12)); return o.kind === "shed" ? svg(320, h + 30, '<path class="f" d="M65 ' + (h + 10) + "H255V10Z\"/>" + tx(160, h + 26, F(o.w)) + tx(262, h / 2 + 14, F(r.rise), "start")) : svg(320, h + 30, '<path class="f" d="M65 ' + (h + 10) + "L160 10L255 " + (h + 10) + 'Z"/><path class="d" d="M160 10V' + (h + 10) + '"/>' + tx(160, h + 26, F(o.w)) + tx(166, h / 2 + 16, F(r.rise), "start")); }
@@ -1913,6 +1934,8 @@ var TOOLS = (function () {
 
   // ---------- the tools ----------
   // calc(v, pieces) → { big, cap, cell, rows: [[label, text, number for the cell]], note, warn, good, draw }
+  var PRICES = [];
+  ["dirt", "gravel", "topsoil", "sand"].forEach(function (k) { ["load", "ton", "yard"].forEach(function (u) { if (k === "dirt" && u !== "load") return; PRICES.push(N("price_" + k + "_" + u, "p" + u, { ph: "$", when: function (v) { return v.kind === k && (k === "dirt" || v.per === u); } })); }); });
   var DEF = {
     square: { f: [L("a", "a"), L("b", "b"), L("d1", "d1"), L("d2", "d2")], plan: "rooms1", calc: function (v) {
       var s = TL.square(v.a, v.b, v.d1, v.d2); if (!s) return null;
@@ -1920,7 +1943,7 @@ var TOOLS = (function () {
       if (s.tri) r.rows.push([X.square.tri, X.square.triV(s.tri[0] + "'", s.tri[1] + "'", s.tri[2] + "'"), null, 1]);
       if (s.diff != null) { if (s.odd) r.warn = X.square.odd; else if (s.ok) r.good = X.square.ok(s.diff > 0.03 ? F(s.diff) : ""); else r.warn = X.square.off(F(s.diff), F(s.move), s.long); }
       return r; } },
-    slope: { f: [O("find", "", X.o.find, "drop"), L("run", "dist", "ft", { when: function (v) { return v.find !== "len"; } }), L("drop", "drop", "in", { when: function (v) { return v.find !== "drop"; } }), L("per", "per", "in", { d: "1/4", when: function (v) { return v.find !== "slope"; }, chips: ["1/8", "1/4", "1/2", "1"] })], calc: function (v) {
+    slope: { f: [O("find", "", X.o.find, "drop"), L("run", "dist", "ft", { when: function (v) { return v.find !== "len"; } }), L("drop", "drop", "in", { when: function (v) { return v.find !== "drop"; } }), L("per", "perFt", "in", { d: "1/4", when: function (v) { return v.find !== "slope"; }, chips: ["1/8", "1/4", "1/2", "1"] })], calc: function (v) {
       var s = v.find === "drop" ? TL.slope(v.run, null, v.per) : v.find === "slope" ? TL.slope(v.run, v.drop) : TL.slope(null, v.drop, v.per); if (!s) return { tip: X.slope.tip };
       var P = X.slope, per = P.inFt(TL.n(s.perFt, 3)), r = { rows: [], tip: P.tip, draw: s.drop > 0 ? drawSlope(s) : "" };
       if (v.find === "drop") { r.cap = P.drop; r.big = F(s.drop); r.cell = s.drop; } else if (v.find === "slope") { r.cap = P.per; r.big = per; r.cell = s.perFt; } else { r.cap = P.len; r.big = F(s.run); r.cell = s.run / 12; }
@@ -1933,7 +1956,7 @@ var TOOLS = (function () {
       calc: function (v, ps) {
         var cy = 0, any = false; ps.forEach(function (p) { var y = TL.yards(p); if (y != null) { cy += y; any = true; } }); if (!any) return null;
         var c = TL.concrete(cy, v.waste, v.price, v.truck), P = X.con, r = { cap: P.big, big: fr(c.order) + " " + X.cuyd, cell: c.order, rows: [[P.exact, TL.n(cy) + " yd", TL.r2(cy)], [P.need(v.waste || 0), TL.n(c.need) + " yd", TL.r2(c.need)], [P.trucks, P.trV(c.trucks, TL.n(c.truck), fr(c.last)), c.trucks]] };
-        if (c.bags) r.rows.push([P.bags, TL.n(c.bags), c.bags]); if (c.cost) r.rows.push([P.cost, TL.money(c.cost), TL.r2(c.cost)]);
+        if (c.bags) r.rows.push([P.bags, TL.n(c.bags), c.bags]); if (c.cost) { r.cost = TL.money(c.cost); r.rows.push([P.cost, r.cost, TL.r2(c.cost)]); }
         if (c.small && !c.bags) r.warn = P.small(fr(c.last)); else if (c.trucks > 1) r.tip = P.tip;
         return r; } },
     stairs: { f: [L("rise", "floorToFloor", "in"), L("tread", "tread", "in", { d: "10" }), L("fl", "fl", "in", { d: "12" })], plan: "stairs", calc: function (v, ps, raw) {
@@ -1964,7 +1987,7 @@ var TOOLS = (function () {
         var a = 0, any = false; ps.forEach(function (p) { var x = TL.area(p); if (x != null) { a += x; any = true; } }); if (!any) return null;
         var P = X.ar, k = 1 + (v.waste || 0) / 100, r = { cap: P.big, big: TL.n(a, 1) + " " + X.sqft, cell: TL.r2(a), rows: [[P.need(v.waste || 0), TL.n(a * k, 1) + " " + X.sqft, TL.r2(a * k)]] };
         if (v.box > 0) r.rows.push([P.boxes, TL.n(TL.up(a * k / v.box)), TL.up(a * k / v.box)]);
-        if (v.price > 0) r.rows.push([P.cost, TL.money((v.box > 0 ? TL.up(a * k / v.box) * v.box : a * k) * v.price), TL.r2((v.box > 0 ? TL.up(a * k / v.box) * v.box : a * k) * v.price)]);
+        if (v.price > 0) { var c = (v.box > 0 ? TL.up(a * k / v.box) * v.box : a * k) * v.price; r.cost = TL.money(c); r.rows.push([P.cost, r.cost, TL.r2(c)]); }
         r.rows.push([P.yd, TL.n(a / 9, 1), TL.r2(a / 9)]);
         return r; } },
     roof: { f: [O("kind", "", X.o.kind, "gable"), L("l", "len"), L("w", "wid"), N("p", "pitch", { d: "6", chips: ["4", "6", "8", "10", "12"] }), L("oh", "oh", "in", { d: "12" }), N("waste", "waste", { d: "12" })], calc: function (v) {
@@ -1972,12 +1995,14 @@ var TOOLS = (function () {
       var o = { cap: P.big, big: TL.n(r.sf, 0) + " " + X.sqft, cell: TL.r2(r.sf), draw: drawRoof(v, r), rows: [[P.sq, TL.n(r.sq), TL.r2(r.sq)], [P.buy(v.waste || 0), P.buyV(TL.n(r.bundles)), r.bundles], [P.raf, P.rafV(F(r.total), F(r.raf)), r.total / 12], [P.rise, F(r.rise), r.rise / 12]] };
       if (r.ridge) o.rows.push([P.ridge, F(r.ridge), r.ridge / 12]); if (r.hip) o.rows.push([P.hip, F(r.hip), r.hip / 12]); o.rows.push([P.deg, TL.n(r.deg, 1) + "\u00b0", TL.r2(r.deg)]);
       return o; } },
-    dirt: { shapes: { hole: [L("l", "len"), L("w", "wid"), L("t", "deep", "in")] }, f: [O("kind", "", X.o.dirt, "dirt"), N("truck", "truck", { d: "14" })],
+    dirt: { shapes: { hole: [L("l", "len"), L("w", "wid"), L("t", "deep", "in")] }, f: [O("kind", "", X.o.dirt, "dirt"), Object.assign(O("per", "per", X.o.per, "load"), { when: function (v) { return v.kind !== "dirt"; } }), N("truck", "truck", { d: "14" })].concat(PRICES),
       each: function (p) { var y = TL.yards({ shape: "slab", l: p.l, w: p.w, t: p.t }); return y == null ? "" : TL.n(y, 1) + " yd"; },
       calc: function (v, ps) {
         var cy = 0; ps.forEach(function (p) { cy += TL.yards({ shape: "slab", l: p.l, w: p.w, t: p.t }) || 0; }); if (!cy) return null;
-        var d = TL.dirt(cy, v.kind, v.truck), P = X.dt;
-        return { cap: d.haul ? P.big : P.bigO, big: TL.n(d.loose, 1) + " " + X.cuyd, cell: TL.r2(d.loose), rows: [[P.hole, TL.n(cy, 1) + " yd", TL.r2(cy)], [d.haul ? P.loose(d.add) : P.order(d.add), TL.n(d.loose, 1) + " yd", TL.r2(d.loose)], [P.tons, TL.n(d.tons, 1), TL.r2(d.tons)], [P.loads, TL.n(d.loads), d.loads]] }; } },
+        var d = TL.dirt(cy, v.kind, v.truck, v["price_" + v.kind + "_" + (v.kind === "dirt" ? "load" : v.per)], v.kind === "dirt" ? "load" : v.per), P = X.dt, u = v.kind === "dirt" ? "load" : v.per;
+        var o = { cap: d.haul ? P.big : P.bigO, big: TL.n(d.loose, 1) + " " + X.cuyd, cell: TL.r2(d.loose), rows: [[d.haul ? P.hole : P.space, TL.n(cy, 1) + " yd", TL.r2(cy)], [d.haul ? P.loose(d.add) : P.order(d.add), TL.n(d.loose, 1) + " yd", TL.r2(d.loose)], [P.tons, TL.n(d.tons, 1), TL.r2(d.tons)], [P.loads, TL.n(d.loads), d.loads]] };
+        if (d.cost) { o.cost = TL.money(d.cost); o.rows.push([P.cost(P.un[u](u === "load" ? d.loads : u === "ton" ? d.tons : d.loose), TL.money(v["price_" + v.kind + "_" + u])), o.cost, TL.r2(d.cost)]); }
+        return o; } },
     space: { f: [O("ends", "", X.o.ends, "gap"), L("len", "total"), L("w", "pw", "in", { ph: "0" }), L("gap", "gap", "in", { d: "3 7/8" }), N("n", "n", { ph: "auto" })], calc: function (v) {
       var r = TL.spacing({ len: v.len, w: v.w, gap: v.gap, n: v.n, ends: v.ends }), P = X.sp; if (!r) return { tip: P.tip }; if (r.bad) return { warn: P.bad };
       var o = { cap: P.big, big: F(r.gap), cell: TL.r2(r.gap), draw: drawSpace(v, r), tip: v.ends === "gap" ? P.tip : "", rows: [[P.n, TL.n(r.n), r.n], [P.oc, F(r.oc), TL.r2(r.oc)]] };
@@ -2137,7 +2162,7 @@ var TOOLS = (function () {
       drawTool();
     }
     function drawHome() {
-      body.className = "tl-body";
+      body.className = "tl-body home";
       body.innerHTML = '<div class="tl-grid">' + ORDER.map(function (k) { return '<button type="button" data-g="' + k + '"' + (k === "feet" || k === "house" || k === "convert" ? ' class="wide"' : "") + ">" + icon(k) + "<span>" + e(X.name[k]) + "</span></button>"; }).join("") + "</div>" + (Q.length ? waiting() : "");
       all("[data-g]").forEach(function (b) { b.onclick = function () { go(b.getAttribute("data-g")); }; });
       wireWaiting();
@@ -2156,8 +2181,9 @@ var TOOLS = (function () {
       return out;
     }
     function shown(o, f) { var s = rawOf(o, f); if (f.t !== "len" || !s) return s; var n = TL.len(s, f.u); return n == null ? s : f.u === "in" && n < 36 ? TL.fmtIn(n) : F(n); }
+    function picks(d) { return d.f.filter(function (f) { return f.t === "opt"; }); }
     function field(o, f, at) {
-      if (f.when && !f.when(read(o, [DEF[view].f[0]]))) return "";
+      if (f.when && !f.when(read(o, picks(DEF[view])))) return "";
       if (f.t === "opt") return '<div class="tl-f opt">' + (f.l ? "<label>" + e(f.l) + "</label>" : "") + '<div class="tl-chips">' + Object.keys(f.o).sort(function (a, b) { return /^\d+$/.test(a) ? a - b : 0; }).map(function (k) { return '<button type="button" data-opt="' + k + '" data-at="' + at + '" data-k="' + f.k + '"' + (String(rawOf(o, f)) === k ? ' class="on"' : "") + ">" + e(f.o[k]) + "</button>"; }).join("") + "</div></div>";
       var ph = f.ph != null ? f.ph : f.t === "len" ? (f.u === "in" ? '0"' : "0' 0\"") : "";
       return '<div class="tl-f"><label>' + e(f.l) + '</label><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-at="' + at + '" data-k="' + f.k + '" value="' + e(shown(o, f)) + '" placeholder="' + e(ph) + '" aria-label="' + e(f.l) + '"' + (host.touch ? ' readonly inputmode="none"' : "") + ">" + (f.chips ? '<div class="tl-mini">' + f.chips.map(function (c) { return '<button type="button" data-set="' + e(c) + '" data-at="' + at + '" data-k="' + f.k + '">' + e(f.t === "len" ? c + "\u2033" : c) + "</button>"; }).join("") + "</div>" : "") + "</div>";
@@ -2178,7 +2204,7 @@ var TOOLS = (function () {
       } else if (canPlan) h += '<div class="tl-acts"><button type="button" class="tl-b plan" data-plan="1">' + icon("house") + X.from + "</button></div>";
       h += '<div class="tl-fs' + (d.shapes ? " set" : "") + '">' + d.f.map(function (f) { return field(st, f, "f"); }).join("") + "</div>";
       body.className = "tl-body tool";
-      body.innerHTML = '<div class="tl-now"></div>' + h + '<div class="tl-res"></div>';
+      body.innerHTML = '<div class="tl-now"></div><div class="tl-left">' + h + '</div><div class="tl-res"></div>';
       wireFields();
       all("[data-shape]").forEach(function (s) { s.onchange = function () { var p = st.p[+s.getAttribute("data-shape")]; p.shape = s.value; delete p.name; keep(); drawTool(); }; });
       all("[data-del]").forEach(function (b) { b.onclick = function () { st.p.splice(+b.getAttribute("data-del"), 1); keep(); closePad(); drawTool(); }; });
@@ -2207,7 +2233,7 @@ var TOOLS = (function () {
         s.textContent = t; });
       if (!r || r.big == null) { now.innerHTML = r && r.warn ? '<div class="tl-warn">' + e(r.warn) + "</div>" : '<div class="tl-empty">' + X.fill + "</div>"; el.hidden = !(r && r.tip); el.innerHTML = (r && r.tip ? '<div class="tl-tip">' + e(r.tip) + "</div>" : ""); return; }
       function cell(v) { return host.put && v != null ? '<button type="button" class="tl-put" data-v="' + e(v) + '" title="' + X.toCell + '" aria-label="' + X.toCell + '">\u2192</button>' : ""; }
-      now.innerHTML = '<div class="tl-big"><small>' + e(r.cap) + "</small><b>" + e(nb(r.big)) + "</b>" + cell(r.cell) + "</div>"; el.hidden = false;
+      now.innerHTML = '<div class="tl-big"><small>' + e(r.cap) + "</small><b>" + e(nb(r.big)) + "</b>" + cell(r.cell) + "</div>" + (r.cost ? '<div class="tl-cost"><small>' + X.cost + "</small><b>" + e(r.cost) + "</b></div>" : ""); el.hidden = false; now.classList.toggle("two", !!r.cost);
       var h = "";
       if (r.warn) h += '<div class="tl-warn">' + e(r.warn) + "</div>"; if (r.good) h += '<div class="tl-good">\u2713 ' + e(r.good) + "</div>";
       h += (r.draw || "") + '<div class="tl-rows">' + r.rows.map(function (x) { return '<div class="tl-r' + (x[3] ? " tall" : "") + '"><span>' + e(x[0]) + "</span><b>" + e(nb(x[1])) + "</b>" + cell(x[2]) + "</div>"; }).join("") + "</div>";
@@ -2224,7 +2250,7 @@ var TOOLS = (function () {
     function asText(r) {
       var d = DEF[view], st = V(view), a = [X.name[view] + ": " + r.cap + " " + r.big];
       (st.p || []).forEach(function (p) { if (p.list) a.push("\u2022 " + p.name); else { var t = d.shapes[p.shape].filter(function (f) { return f.t !== "opt" && rawOf(p, f); }).map(function (f) { return f.l.toLowerCase() + " " + shown(p, f); }).join(", "); if (t) a.push("\u2022 " + (p.name || X.shape[p.shape]) + ": " + t); } });
-      if (!d.shapes) { var t = d.f.filter(function (f) { return f.t !== "opt" && rawOf(st, f) && !(f.when && !f.when(read(st, [d.f[0]]))); }).map(function (f) { return f.l + " " + shown(st, f); }).join(", "); if (t) a.push(t); }
+      if (!d.shapes) { var t = d.f.filter(function (f) { return f.t !== "opt" && rawOf(st, f) && !(f.when && !f.when(read(st, picks(d)))); }).map(function (f) { return f.l + " " + shown(st, f); }).join(", "); if (t) a.push(t); }
       r.rows.forEach(function (x) { a.push(x[0] + ": " + x[1]); });
       return a.join("\n");
     }
@@ -2320,7 +2346,7 @@ var TOOLS = (function () {
     function drawFeetNow() {
       var tp = body.querySelector(".tl-tape"); if (!tp) return;
       var SG = { "*": "\u00d7 ", "/": "\u00f7 ", "-": "\u2212 ", "+": "+ ", "=": "= ", "": "" }, a = C.cur ? parseCur() : C.res || C.acc, plain = C.res ? C.resN : times();
-      tp.innerHTML = C.tape.slice(-6).map(function (r) { return "<div>" + SG[r.op] + e(say(r.a, r.n && plain)) + "</div>"; }).join("") + (C.op && !C.cur ? "<div>" + SG[C.op] + "</div>" : "");
+      tp.innerHTML = C.tape.slice(host.touch ? -6 : -14).map(function (r) { return "<div>" + SG[r.op] + e(say(r.a, r.n && plain)) + "</div>"; }).join("") + (C.op && !C.cur ? "<div>" + SG[C.op] + "</div>" : "");
       body.querySelector(".tl-cur").textContent = (C.cur && C.op ? SG[C.op] : "") + (C.cur ? C.cur.replace(/'/g, "\u2032 ").replace(/"/g, "\u2033 ").trim() : a ? say(a, plain) : '0"');
       var s = "";
       if (C.err) s = C.err;
