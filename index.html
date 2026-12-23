@@ -138,26 +138,65 @@ h3.sec{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--m
 #viewBody{display:flex;flex-direction:column;gap:12px}
 #viewBody img{width:100%;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.18);background:#fff}
 #viewBody iframe{width:100%;flex:1;min-height:70vh;border:0;background:#fff;border-radius:6px}
-/* calculator */
-#calc .body{display:flex;flex-direction:column;padding-bottom:8px}
-.cdisp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-height:150px;flex:1;justify-content:flex-end;overflow:hidden}
-.ctape{font-size:15px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.ctape div{white-space:nowrap}
-.ccur{font-size:34px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;min-height:44px}
-.csub{font-size:15px;color:var(--muted);text-align:right;min-height:21px;font-variant-numeric:tabular-nums}
-.cunits{display:flex;gap:8px;margin:10px 0 0}
-.cunits button{flex:1;min-height:42px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:16px}
-.cunits button.on{background:var(--green);color:#fff;border-color:var(--green)}
-.cfr{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:10px}
-.cfr button{min-height:44px;border-radius:10px;background:#f1ecdf;font-weight:700;font-size:14px;padding:0}
-.cfr button.tog{background:var(--accent-soft);color:var(--green-dk)}
-.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-.ckeys button{min-height:58px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:24px;font-weight:600}
-.ckeys button:active{background:var(--line)}
-.ckeys .u{background:var(--accent-soft);color:var(--green-dk);font-size:20px;font-weight:800}
-.ckeys .op{background:#f1ecdf;font-size:28px}
-.ckeys .eq{background:var(--green);color:#fff;grid-row:span 2;font-size:30px}
-.ckeys .c{color:var(--danger)}
+/* tools */
+#tools{flex:1;min-height:0}
+/*TOOLSCSS-START*/
+.tl{--tg:#5f8a1f;--tgd:#4c6f18;--tf:#eef4df;--tb:#fefbf3;--tc:#fffefa;--ti:#2b2929;--tm:#6b6557;--tln:#e5decc;--tk:#f1ecdf;position:relative;display:flex;flex-direction:column;height:100%;min-height:0;background:var(--tb);color:var(--ti);font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}
+.tl *{box-sizing:border-box}.tl [hidden]{display:none!important}
+.tl button,.tl input,.tl select{font:inherit;color:inherit}.tl button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+.tl button:focus-visible,.tl select:focus-visible{outline:2px solid var(--tg);outline-offset:1px}
+.tl-top{display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:52px;flex:none}
+.tl-top h1{font-size:20px;font-weight:800;letter-spacing:-.2px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-back{color:var(--tgd)!important;font-weight:700!important;padding:10px 6px 10px 0;white-space:nowrap}
+.tl-house{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--tln)!important;background:var(--tc)!important;border-radius:999px;padding:7px 13px;font-size:14px!important;font-weight:600!important}
+.tl-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 18px}
+.tl-body.feet{display:flex;flex-direction:column;padding-bottom:8px;overflow:hidden}
+.tl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tl-grid button{display:flex;align-items:center;gap:11px;text-align:left;background:var(--tc);border:1px solid var(--tln);border-radius:14px;padding:0 13px;min-height:62px;font-weight:650;line-height:1.2}
+.tl-grid button.wide{grid-column:1/-1;background:var(--tf);border-color:#d3e0b4}.tl-grid button:active{background:var(--tln)}
+.tl svg{width:25px;height:25px;flex:none;color:var(--tgd)}
+.tl-res{background:var(--tc);border:1px solid var(--tln);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.tl-big{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.tl-big small{flex-basis:100%;color:var(--tm);font-size:14px}.tl-big b{font-size:29px;font-weight:800;letter-spacing:-.5px;color:var(--tgd);line-height:1.15}
+.tl-rows{margin-top:8px;border-top:1px solid var(--tln)}.tl-r{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #efe9da}.tl-r:last-child{border:0}.tl-r span{flex:1;color:var(--tm);font-size:15px}.tl-r b{text-align:right;font-weight:650;max-width:64%}
+.tl-r.tall{display:block}.tl-r.tall b{display:block;text-align:left;max-width:none;font-weight:500;margin-top:2px}
+.tl-empty{color:var(--tm);padding:10px 2px;text-align:center}.tl-tip{color:var(--tm);font-size:13.5px;margin-top:8px}
+.tl-warn,.tl-good{border-radius:10px;padding:8px 11px;font-size:14.5px;margin-top:8px;background:#fff2db;color:#7d4300;border:1px solid #f0d29a}.tl-good{background:var(--tf);color:#3f5d13;border-color:#cfe0ab}
+.tl-draw{width:100%!important;height:auto!important;max-height:130px;margin-top:8px}.tl-draw .f{fill:var(--tf);stroke:var(--tg);stroke-width:1.6}.tl-draw .d{fill:none;stroke:var(--tgd);stroke-width:1.5;stroke-dasharray:5 4}.tl-draw .g{fill:none;stroke:#c9c1ab;stroke-width:1.2;stroke-dasharray:5 4}.tl-draw .b{fill:var(--tg)}.tl-draw text{font-size:11.5px;fill:var(--ti);font-weight:600}
+.tl-fs{display:grid;grid-template-columns:repeat(2,1fr);gap:9px 10px}.tl-fs.set{margin-top:14px}
+.tl-f{min-width:0}.tl-f.opt{grid-column:1/-1}.tl-f label{display:block;font-size:13.5px;color:var(--tm);margin:0 0 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl input[type=text],.tl-find,.tl select{width:100%;min-height:46px;border:1.5px solid #d9d1bd;border-radius:11px;background:#fff;padding:0 12px;font-size:17px!important;-webkit-appearance:none;appearance:none}
+.tl input::placeholder{color:#b9b19e}.tl input:focus,.tl input.cur{outline:0;border-color:var(--tg);box-shadow:0 0 0 2.5px #dbe8bd}.tl input.bad{border-color:#c62828;box-shadow:0 0 0 2.5px #f6d6d3}
+.tl select{padding-right:28px;font-weight:700;width:auto;min-height:40px;background:#fff linear-gradient(45deg,transparent 50%,var(--tm) 50%) right 15px center/6px 6px no-repeat;font-size:16px!important}
+.tl-chips{display:flex;gap:7px;flex-wrap:wrap}.tl-chips button{min-height:42px;padding:0 13px;border-radius:11px;border:1.5px solid #d9d1bd;background:#fff;font-weight:600;font-size:15px;flex:1 1 auto}.tl-chips button.on{background:var(--tg);border-color:var(--tg);color:#fff}
+.tl-chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 8px;padding:0 14px 4px;scrollbar-width:none}.tl-chips.scroll button{white-space:nowrap;flex:none}.tl-chips.sm{margin-bottom:8px}.tl-chips.sm button{min-height:36px;font-size:14px}
+.tl-mini{display:flex;gap:5px;margin-top:5px}.tl-mini button{flex:1;min-height:34px;border-radius:8px;background:var(--tk);font-size:14px;font-weight:650;padding:0}
+.tl-card{background:var(--tc);border:1px solid var(--tln);border-radius:14px;padding:10px 12px 12px;margin-bottom:10px}.tl-ph{display:flex;align-items:center;gap:9px;min-height:40px;margin-bottom:7px}.tl-ph b{flex:1}.tl-ph select{flex:none;max-width:60%}.tl-ph .nm{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl-each{margin-left:auto;font-weight:700;color:var(--tgd);white-space:nowrap}
+.tl-x{width:40px;height:40px;font-size:24px!important;color:var(--tm)!important;margin-right:-8px}
+.tl-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tl-b{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 13px;border-radius:12px;border:1.5px solid #d9d1bd!important;background:var(--tc)!important;font-weight:650!important;font-size:15.5px!important}.tl-b.plan{border-color:#cddca9!important;background:var(--tf)!important}.tl-b.go{background:var(--tg)!important;border-color:var(--tg)!important;color:#fff!important}.tl-b[disabled]{opacity:.5}
+.tl-put{width:34px;height:30px;border-radius:8px;background:var(--tf)!important;color:var(--tgd)!important;font-weight:800!important;flex:none}
+.tl-pad{flex:none;background:#f6f1e4;border-top:1px solid var(--tln);padding:8px 10px 10px}
+.tl-frs{display:flex;gap:5px}.tl-frs button{flex:1;min-width:0;min-height:40px;border-radius:9px;background:var(--tk);font-weight:700;font-size:13.5px;padding:0;white-space:nowrap}.tl-pad .tl-frs button{background:#e9e2d0}.tl-frs .tog{background:var(--tf)!important;color:var(--tgd)!important}
+.tl-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:7px}.tl-keys button{min-height:48px;border-radius:12px;background:var(--tc);border:1px solid var(--tln);font-size:21px;font-weight:600}.tl-keys button:active,.tl-frs button:active{background:#ddd5c0}
+.tl-keys .u{background:var(--tf);color:var(--tgd);font-size:18px;font-weight:800}.tl-keys .op{background:var(--tk);font-size:23px}.tl-keys .eq{background:var(--tg);color:#fff;font-size:21px}.tl-pad .tl-keys .eq{font-size:17px;font-weight:700}
+.tl-body.feet .tl-keys button{min-height:54px;font-size:24px}.tl-body.feet .tl-keys .u{font-size:19px}.tl-body.feet .tl-keys .op,.tl-body.feet .tl-keys .eq{font-size:27px}
+.tl-disp{background:var(--tc);border:1px solid var(--tln);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;justify-content:flex-end;flex:1;min-height:120px;overflow:hidden;text-align:right}
+.tl-tape{font-size:15px;color:var(--tm);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}.tl-tape div{white-space:nowrap}.tl-cur{font-size:33px;font-weight:750;white-space:nowrap;overflow-x:auto;min-height:44px}.tl-sub{font-size:14.5px;color:var(--tm);min-height:21px}.tl-sub.err{color:#b3261e}
+.tl-units{display:flex;gap:7px;margin:9px 0 8px}.tl-units button{flex:1;min-height:40px;border-radius:11px;background:var(--tc);border:1.5px solid var(--tln);font-weight:700}.tl-units button.on{background:var(--tg);border-color:var(--tg);color:#fff}.tl-units .c{color:#c62828}
+.tl-cells{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;min-height:32px}.tl-cells small{color:var(--tm)}.tl-cells button{background:var(--tf);color:var(--tgd);font-weight:700;border-radius:8px;padding:5px 10px;font-size:14px}
+.tl-find{margin-bottom:2px}.tl-list{margin-top:6px}.tl-li{display:flex;width:100%;gap:10px;align-items:center;text-align:left;padding:11px 12px!important;border:1px solid var(--tln)!important;background:var(--tc)!important;border-radius:12px;margin-bottom:7px;min-height:50px}.tl-li b{flex:1;font-weight:650}.tl-li span{color:var(--tm);font-size:14.5px;text-align:right}.tl-li.all,.tl-li.on{background:var(--tf)!important;border-color:#cddca9!important}
+.tl-m{font-style:normal;font-size:12px;background:var(--tg);color:#fff;border-radius:7px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.tl-m3{display:grid;grid-template-columns:1fr auto 44%;gap:8px 12px;align-items:center}.tl-m3 small{color:var(--tm);font-size:13px}.tl-m3 label{color:var(--tm);font-size:15px}
+.tl-wait{display:flex;gap:10px;align-items:center;background:#fff2db;border:1px solid #f0d29a;border-radius:12px;padding:8px 8px 8px 12px;margin:10px 0}.tl-wait span{flex:1;font-size:14.5px;color:#7d4300}.tl-wait .tl-b{flex:none;min-height:38px}
+.tl h3{font-size:16px;margin:14px 2px 8px}
+.tl-wrap{position:absolute;inset:0;background:rgba(43,41,41,.45);display:flex;align-items:flex-end;z-index:5}.tl-sheet{background:var(--tb);width:100%;max-height:86%;border-radius:18px 18px 0 0;padding:6px 14px 14px;display:flex;flex-direction:column}.tl-sheet .tl-list{overflow:auto;min-height:0}.tl-sheet>.tl-acts{flex:none}
+/* the window in the sheet: a keyboard and a mouse */
+.tl:not(.touch){font-size:14.5px}.tl:not(.touch) .tl-grid button{min-height:50px}.tl:not(.touch) input[type=text],.tl:not(.touch) .tl-find{min-height:36px;font-size:15px!important}.tl:not(.touch) .tl-b{min-height:36px;font-size:14px!important}.tl:not(.touch) .tl-chips button{min-height:33px;font-size:13.5px}.tl:not(.touch) .tl-body.feet .tl-keys button{min-height:40px;font-size:19px}.tl:not(.touch) .tl-li{min-height:40px;padding:8px 11px!important}.tl:not(.touch) .tl-big b{font-size:25px}.tl:not(.touch) button:hover{filter:brightness(.97)}
+@media (max-height:740px){.touch .tl-body.feet .tl-keys button{min-height:46px}.touch .tl-disp{min-height:96px}}
+.tl-now{position:sticky;top:-4px;z-index:2;background:var(--tf);border:1px solid #d3e0b4;border-radius:14px;padding:8px 14px 9px;margin-bottom:11px;box-shadow:0 5px 8px -7px rgba(60,60,30,.5)}.tl-now .tl-empty{padding:5px 0}.tl-now .tl-warn{margin:0}.tl-now .tl-put{background:#fff!important}
+.tl-res{margin:14px 0 0}.tl-res>.tl-rows:first-child{border-top:0;margin-top:0}.tl-res>.tl-tip:first-child{margin-top:0}.tl-li span{white-space:nowrap}.tl-li b{min-width:0}
+.tl-acts+.tl-fs{margin-top:13px}
+
+/*TOOLSCSS-END*/
 /* overlays */
 #busy{position:fixed;inset:0;background:rgba(43,41,41,.55);display:none;align-items:center;justify-content:center;z-index:50}
 #busy.on{display:flex}
@@ -255,23 +294,7 @@ input[type=file]{display:none}
 
 <!-- CALCULATOR -->
 <section id="calc" class="screen tabbed">
-  <div class="top"><h1 data-t="calcTitle"></h1></div>
-  <div class="body">
-    <div class="cdisp">
-      <div class="ctape" id="cTape"></div>
-      <div class="ccur" id="cCur"></div>
-      <div class="csub" id="cSub"></div>
-    </div>
-    <div class="cunits" id="cUnits"><button data-u="mm">mm</button><button data-u="cm">cm</button><button data-u="m">m</button></div>
-    <div class="cfr" id="cFr"></div>
-    <div class="ckeys" id="cKeys">
-      <button class="u" data-k="'">ft ′</button><button class="u" data-k='"'>in ″</button><button class="u" data-k="/">/</button><button class="op" data-k="bk">⌫</button>
-      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="-">−</button>
-      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="+">+</button>
-      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="eq" data-k="=">=</button>
-      <button class="c" data-k="C">C</button><button data-k="0">0</button><button data-k=".">.</button>
-    </div>
-  </div>
+  <div id="tools"></div>
 </section>
 
 <!-- CROP -->
@@ -383,7 +406,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '1.6';
+const APP_VERSION = '1.7';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -399,7 +422,7 @@ const STR = {en:{
   locked:'Too many wrong tries. Try again in an hour.', pairClosed:'The phone code only works for 15 minutes. In the sheet, open 💵 BP Money → 📱 Phone code, then try again.', reconnect:'Please connect this phone again.', unknownUser:'That name is not set up in the BP sheet.',
   scan:'Scan receipt', paste:'Paste screenshot', pickFile:'Upload from phone', fromMail:'From Mail', waiting:'Waiting to send', recent:'Recent entries',
   noRecent:'Nothing yet. Scan your first receipt.', finish:'Finish', fix:'Fix', sending:'Sending…', notSent:'Not sent yet', fromWho:n=>'from '+n,
-  tabReceipts:'Receipts', tabCalc:'Calculator', calcTitle:'Feet & inches',
+  tabReceipts:'Receipts', tabCalc:'Tools',
   cropTitle:'Drag the corners to the receipt edges', retake:'Retake', fullPhoto:'Whole photo', useThis:'Next',
   camPoint:'Point the camera at the receipt', camHold:'Hold still…', camBlank:'This page looks blank',
   blankRemoved:n=>n===1?'Removed a blank page':'Removed '+n+' blank pages', blankOnly:'This page looks blank. Retake it?', camNext:'Got it. Next page, or tap Done', camTap:'Tap the button to take the page',
@@ -1614,110 +1637,868 @@ $('meChip').onclick=()=>{
   const v=document.createElement('div');v.className='small muted center';v.textContent=t('version')+' '+APP_VERSION;s.appendChild(v);
   $('sheetWrap').classList.add('on');
 };
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='home')goHome();else{show('calc');renderCalc();}});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='home')goHome();else openTools();});
 
 /* =========================================================
-   FEET & INCHES CALCULATOR
-   Type: 8 ft 4 in 1/2  → 8′ 4-1/2″ · a plain number is inches · fractions to 1/16″
+   TOOLS: calculators, house numbers, measuring (the same code runs in the BP sheet, made from script/tools)
    ========================================================= */
-const C={tape:[],cur:'',acc:null,op:null,result:null,unit:ls('bpm_unit')||'',sixteenths:false};
-function parseLen(s){
-  s=String(s||'').trim();if(!s)return null;
-  let feet=0,rest=s;
-  const fm=s.match(/^(\d*\.?\d*)'(.*)$/);
-  if(fm){if(fm[1]===''||fm[1]==='.')return null;feet=parseFloat(fm[1]);rest=fm[2];}
-  let inches=0;
-  if(rest!==''){
-    let m;
-    if((m=rest.match(/^(\d+(?:\.\d+)?)?"?$/))){inches=m[1]?parseFloat(m[1]):0;}
-    else if((m=rest.match(/^(?:(\d+(?:\.\d+)?)")?(\d+)\/(\d+)"?$/))){const den=parseInt(m[3],10);if(!den)return null;inches=(m[1]?parseFloat(m[1]):0)+parseInt(m[2],10)/den;}
+/*TOOLS-START*/
+/* BreezePoint calculators: the math. No screen, no Google calls. Lengths are in inches inside, areas sq ft, volumes cu yd. */
+var TL = (function () {
+  "use strict";
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function up(n) { return Math.ceil(n - 1e-6); }
+  function r2(n) { return Math.round(n * 100) / 100; }
+
+  // "8'4 1/2" · 8-4-1/2 · 8 4 1/2 · 8.5' · 100" · 2400mm · 2.4m · 240 cm. A bare number uses the field's own unit (ft or in).
+  function len(s, unit) {
+    if (s == null) return null;
+    s = String(s).trim().toLowerCase().replace(/[′’‘`]/g, "'").replace(/[″”“]|''/g, '"').replace(/(\d),(\d{3})(?!\d)/g, "$1$2").replace(/feet|foot|ft\.?/g, "'").replace(/inches|inch|in\.?/g, '"').replace(/\s+/g, " ");
+    if (!s) return null;
+    var m = s.match(/^(\d+(?:\.\d+)?|\.\d+)\s*(mm|cm|m)$/);
+    if (m) return +m[1] * { mm: 1, cm: 10, m: 1000 }[m[2]] / 25.4;
+    var feet = 0, hasFt = false;
+    m = s.match(/^(\d*\.?\d+|\d+\.)\s*'\s*-?\s*(.*)$/);
+    if (m) { feet = parseFloat(m[1]); hasFt = true; s = m[2]; }
+    else {
+      m = s.match(/^(\d+)[\s-]+(\d+(?:\.\d+)?)(?:"?[\s-]+(\d+)\/(\d+))?\s*"?$/);      // 8 4 1/2 = feet inches fraction (4 1/2 is caught below)
+      if (m && +m[2] < 12 && (!m[3] || +m[4])) return +m[1] * 12 + +m[2] + (m[3] ? m[3] / m[4] : 0);
+    }
+    s = s.trim();
+    if (!s) return hasFt ? feet * 12 : null;
+    var inch;
+    if ((m = s.match(/^(\d*\.?\d+|\d+\.)\s*("?)$/))) { inch = parseFloat(m[1]); if (!hasFt && !m[2] && unit === "ft") inch *= 12; }
+    else if ((m = s.match(/^(?:(\d+)(?:\s*"[\s-]*|[\s-]+))?(\d+)\/(\d+)\s*"?$/)) && +m[3]) {
+      inch = (+m[1] || 0) + m[2] / m[3];
+    } else return null;
+    return feet * 12 + inch;
+  }
+  function num(s) { if (s == null) return null; s = String(s).replace(/[$,%\s]/g, ""); if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return null; return parseFloat(s); }
+
+  // inches → 8' 4-1/2"  (to 1/16)
+  function parts(inches, den) {
+    den = den || 16;
+    var n = Math.round(Math.abs(inches) * den), ft = Math.floor(n / (12 * den)); n -= ft * 12 * den;
+    var w = Math.floor(n / den), f = n - w * den, g = f ? gcd(f, den) : 1;
+    return { neg: inches < 0 && Math.round(Math.abs(inches) * den) > 0, ft: ft, w: w, fr: f ? f / g + "/" + den / g : "" };
+  }
+  function fmt(inches, den) {
+    if (inches == null || !isFinite(inches)) return "";
+    var p = parts(inches, den), i = p.w && p.fr ? p.w + "-" + p.fr + '"' : p.fr ? p.fr + '"' : p.w + '"';
+    return (p.neg ? "−" : "") + (p.ft ? p.ft + "' " + i : i);
+  }
+  function fmtIn(inches, den) {
+    var p = parts(inches, den), w = p.ft * 12 + p.w;
+    return (p.neg ? "−" : "") + (p.fr ? (w ? w + "-" : "") + p.fr : w) + '"';
+  }
+  function n(x, d) { return Number(x).toLocaleString("en-US", { maximumFractionDigits: d == null ? 2 : d }); }
+  function money(x) { return "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: x < 100 ? 2 : 0, maximumFractionDigits: x < 100 ? 2 : 0 }); }
+
+  // ---------- square: sides a and b, and what the two diagonals measure ----------
+  function square(a, b, d1, d2) {
+    if (!(a > 0 && b > 0)) return null;
+    var o = { d: Math.sqrt(a * a + b * b) }, lo = Math.min(a, b), hi = Math.max(a, b), k = Math.floor(Math.min(lo / 36, hi / 48));
+    if (k >= 1) o.tri = [k * 3, k * 4, k * 5];                    // the largest 3-4-5 (feet) that fits
+    if (d1 > 0 && d2 > 0) { o.diff = Math.abs(d1 - d2); o.ok = o.diff <= 0.126; o.move = Math.abs(d1 * d1 - d2 * d2) / (4 * hi); o.long = d1 > d2 ? 1 : 2; o.odd = Math.abs((d1 * d1 + d2 * d2) / 2 - (a * a + b * b)) / (2 * o.d) > 1; }
+    return o;
+  }
+
+  // ---------- slope: two of run, drop, inches per foot → the third ----------
+  function slope(run, drop, perFt) {
+    if (run > 0 && drop != null && drop >= 0) perFt = drop / (run / 12);
+    else if (run > 0 && perFt >= 0 && perFt != null) drop = run / 12 * perFt;
+    else if (drop > 0 && perFt > 0) run = drop / perFt * 12;
     else return null;
+    var t = perFt / 12;
+    return { run: run, drop: drop, perFt: perFt, pct: t * 100, deg: Math.atan(t) * 180 / Math.PI, one: t > 0 ? 1 / t : null, len: Math.sqrt(run * run + drop * drop) };
   }
-  return feet*12+inches;
-}
-function gcd(a,b){return b?gcd(b,a%b):a;}
-function fmtLen(inches){
-  if(inches==null||!isFinite(inches))return '';
-  const neg=inches<0;let n=Math.round(Math.abs(inches)*16);
-  const ft=Math.floor(n/192);n-=ft*192;const whole=Math.floor(n/16),six=n-whole*16;
-  let fr='';if(six){const g=gcd(six,16);fr=`${six/g}/${16/g}`;}
-  const inPart=whole&&fr?`${whole}-${fr}"`:fr?`${fr}"`:`${whole}"`;
-  const s=ft?`${ft}' ${inPart}`:inPart;
-  return (neg?'−':'')+s;
-}
-function fmtInches(inches){
-  const neg=inches<0,n=Math.round(Math.abs(inches)*16),whole=Math.floor(n/16),six=n-whole*16;
-  let fr='';if(six){const g=gcd(six,16);fr=` ${six/g}/${16/g}`;}
-  return (neg?'−':'')+whole+fr+'"';
-}
-function fmtMetric(inches,u){
-  const mm=inches*25.4;
-  if(u==='mm')return mm.toLocaleString('en-US',{maximumFractionDigits:1})+' mm';
-  if(u==='cm')return (mm/10).toLocaleString('en-US',{maximumFractionDigits:2})+' cm';
-  if(u==='m')return (mm/1000).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' m';
-  return '';
-}
-function prettyCur(s){return s.replace(/'/g,'′ ').replace(/"/g,'″ ').trim();}
-function calcKey(k){
-  if(k==='C'){C.tape=[];C.cur='';C.acc=null;C.op=null;C.result=null;return renderCalc();}
-  if(k==='bk'){if(C.cur)C.cur=C.cur.slice(0,-1);else if(C.result!==null){C.result=null;}return renderCalc();}
-  if(k==='+'||k==='-'){
-    if(C.cur){const v=parseLen(C.cur);if(v===null){toast('?');return;}
-      if(C.acc===null){C.acc=v;C.tape.push({op:'',v});}else{C.acc=C.op==='-'?C.acc-v:C.acc+v;C.tape.push({op:C.op,v});}
-      C.cur='';}
-    else if(C.acc===null&&C.result!==null){C.acc=C.result;C.tape=[{op:'',v:C.result}];}
-    else if(C.acc===null)return;
-    C.result=null;C.op=k;return renderCalc();
+
+  // ---------- concrete: cu yd of one piece (all sizes in inches) ----------
+  function yards(p) {
+    var c = p.count > 0 ? p.count : 1, v = null;                     // cu in
+    if (p.shape === "slab" && p.l > 0 && p.w > 0 && p.t > 0) v = p.l * p.w * p.t;
+    else if (p.shape === "area" && p.sf > 0 && p.t > 0) v = p.sf * 144 * p.t;
+    else if (p.shape === "wall" && p.l > 0 && p.h > 0 && p.t > 0) v = p.l * p.h * p.t;
+    else if (p.shape === "foot" && p.l > 0 && p.w > 0 && p.t > 0) v = p.l * p.w * p.t;
+    else if (p.shape === "round" && p.d > 0 && p.h > 0) v = Math.PI * p.d * p.d / 4 * p.h;
+    else if (p.shape === "steps" && p.w > 0 && p.rise > 0 && p.run > 0 && p.count > 0) { v = p.w * p.run * p.rise * p.count * (p.count + 1) / 2; c = 1; }
+    else if (p.shape === "vol" && p.cy > 0) { v = p.cy * 46656; }
+    return v == null ? null : v * c / 46656;
   }
-  if(k==='='){
-    if(C.cur){const v=parseLen(C.cur);if(v===null){toast('?');return;}
-      if(C.acc===null){C.acc=v;C.tape=[{op:'',v}];}else{C.acc=C.op==='-'?C.acc-v:C.acc+v;C.tape.push({op:C.op,v});}C.cur='';}
-    if(C.acc===null)return;
-    C.result=C.acc;C.tape.push({op:'=',v:C.acc});C.acc=null;C.op=null;return renderCalc();
+  function concrete(cy, waste, price, truck) {
+    truck = truck > 0 ? truck : 10;
+    var need = cy * (1 + (waste || 0) / 100), order = Math.ceil(need * 4 - 1e-6) / 4, t = up(order / truck), last = order - truck * (t - 1);
+    return { exact: cy, need: need, order: order, trucks: t, last: last, truck: truck, small: last < 5, bags: order < 1.01 ? up(need * 27 / 0.6) : null, cost: price > 0 ? order * price : null };
   }
-  if(C.result!==null&&C.acc===null&&!C.cur){C.tape=[];C.result=null;}   // new number after "=" starts a new sum
-  if(k==="'"){if(!C.cur||/['"/]/.test(C.cur))return;C.cur+="'";}
-  else if(k==='"'){const inPart=C.cur.split("'").pop();if(!inPart||/["/]/.test(inPart))return;C.cur+='"';}
-  else if(k==='/'){const inPart=C.cur.split("'").pop().split('"').pop();if(!inPart||/[/.]/.test(inPart))return;C.cur+='/';}
-  else if(k==='.'){const seg=C.cur.split(/['"/]/).pop();if(seg.includes('.')||/\//.test(C.cur.split("'").pop()))return;C.cur+=(seg?'':'0')+'.';}
-  else if(/^\d$/.test(k)){if(C.cur.length>18)return;C.cur+=k;}
-  else if(/^\d+\/\d+$/.test(k)){   // quick fraction button
-    const inPart=C.cur.split("'").pop();
-    if(/\//.test(inPart))return;
-    if(inPart&&!inPart.endsWith('"'))C.cur+='"';
-    C.cur+=k;
+
+  // ---------- stairs ----------
+  // o: rise (floor to floor), tread, max riser, more (one more or fewer risers), floor (thickness of the floor above), head (headroom)
+  function stairs(o) {
+    if (!(o.rise > 0)) return null;
+    var tread = o.tread > 0 ? o.tread : 10, max = o.max > 0 ? o.max : 7.75, r = Math.max(1, up(o.rise / max) + (o.more || 0)), h = o.rise / r, tr = r - 1, run = tr * tread;
+    var out = { risers: r, riser: h, treads: tr, tread: tread, run: run, str: Math.sqrt(run * run + (h * tr) * (h * tr)), deg: Math.atan(h / tread) * 180 / Math.PI, ok: h <= 7.75 + 1e-6 && tread >= 10 - 1e-6, step: 2 * h + tread, thick: o.thick > 0 ? o.thick : 1 };
+    out.buy = 2 * up((out.str + 12) / 24);                                    // the top step is the floor itself; plus a foot to cut the ends
+    out.first = h - out.thick;
+    // open the floor above until 6'8" is clear over the nosing line
+    out.open = ((o.head > 0 ? o.head : 80) + (o.floor > 0 ? o.floor : 12)) / h * tread;
+    return out;
   }
-  renderCalc();
+
+  // ---------- wall studs. His rule: 1 per space, 1 more per wall, 4 more per opening ----------
+  function studs(walls, oc, waste) {
+    var o = { studs: 0, plates: 0, sheets: 0, sf: 0, len: 0, n: 0 };
+    walls.forEach(function (w) {
+      if (!(w.l > 0)) return;
+      var c = w.count > 0 ? w.count : 1;
+      o.n += c; o.len += w.l * c; o.studs += (up(w.l / oc) + 1 + 4 * (w.open || 0)) * c; o.plates += w.l * 3 * c;
+      if (w.h > 0) o.sf += w.l * w.h / 144 * c;
+    });
+    if (!o.n) return null;
+    var k = 1 + (waste || 0) / 100;
+    o.buy = up(o.studs * k); o.p16 = up(o.plates / 192 * k); o.sheets = up(o.sf / 32 * k);
+    return o;
+  }
+  // the precut stud for a wall height (3 plates = 4 1/2")
+  function stud(h) { if (!(h > 0)) return null; var l = h - 4.5, P = [[92.625, '92-5/8"'], [104.625, '104-5/8"'], [116.625, '116-5/8"']]; for (var i = 0; i < P.length; i++) if (Math.abs(P[i][0] - l) <= 0.51) return { len: P[i][0], pre: P[i][1] }; return { len: l, pre: "" }; }
+
+  // ---------- drywall and paint: same rules as the estimate ----------
+  // room: l, w, h (inches), doors, wins, ceil (1/0), walls (1/0)
+  function board(rooms, o) {
+    var W = 0, C = 0, n = 0;
+    rooms.forEach(function (r) {
+      var c = r.count > 0 ? r.count : 1;
+      if (r.shape === "wall") { if (r.l > 0 && r.h > 0) { W += Math.max(0, r.l * r.h / 144 * (r.sides > 0 ? r.sides : 1) - ((r.doors || 0) * 21 + (r.wins || 0) * 15) * (r.sides > 0 ? r.sides : 1)) * c; n += c; } return; }
+      if (r.shape === "ceil") { if (r.l > 0 && r.w > 0) { C += r.l * r.w / 144 * c; n += c; } return; }
+      if (r.shape === "pa") { if (r.sf > 0 && r.perim > 0 && r.h > 0) { W += Math.max(0, r.perim * r.h / 144 - (r.doors || 0) * 21 - (r.wins || 0) * 15); C += r.sf; n++; } return; }      // an odd shape: its area and wall length
+      if (!(r.l > 0 && r.w > 0 && r.h > 0)) return;
+      n += c; W += Math.max(0, 2 * (r.l + r.w) * r.h / 144 - (r.doors || 0) * 21 - (r.wins || 0) * 15) * c; C += r.l * r.w / 144 * c;
+    });
+    if (!n) return null;
+    var sf = W + C, k = 1 + (o.waste || 0) / 100, one = o.sheet === "8" ? 32 : o.sheet === "10" ? 40 : 48;
+    return { walls: W, ceil: C, sf: sf, sheets: up(sf * k / one), mud: up(sf / 450), tape: up(sf / 1200), screws: up(sf / 1000), primer: up(sf / 300), wallp: up(W * 2 / 375), ceilp: up(C * 2 / 375) };
+  }
+
+  // ---------- areas ----------
+  function area(p) {
+    var c = p.count > 0 ? p.count : 1, a = null;
+    if (p.shape === "rect" && p.l > 0 && p.w > 0) a = p.l * p.w / 144;
+    else if (p.shape === "tri" && p.l > 0 && p.w > 0) a = p.l * p.w / 288;
+    else if (p.shape === "round" && p.d > 0) a = Math.PI * p.d * p.d / 576;
+    else if (p.shape === "trap" && p.l > 0 && p.l2 > 0 && p.w > 0) a = (p.l + p.l2) / 2 * p.w / 144;
+    else if (p.shape === "sf" && p.sf > 0) a = p.sf;
+    return a == null ? null : a * c * (p.minus ? -1 : 1);
+  }
+
+  // ---------- roof over a rectangle ----------
+  function roof(o) {
+    if (!(o.l > 0 && o.w > 0 && o.p >= 0)) return null;
+    var oh = o.oh || 0, f = Math.sqrt(1 + o.p * o.p / 144), sf = (o.l + 2 * oh) * (o.w + 2 * oh) / 144 * f, half = o.kind === "shed" ? o.w : o.w / 2, k = 1 + (o.waste || 0) / 100;
+    var r = { factor: f, sf: sf, sq: sf / 100, buy: Math.ceil(sf / 100 * k * 3 - 1e-6) / 3, bundles: up(sf / 100 * k * 3), deg: Math.atan(o.p / 12) * 180 / Math.PI, rise: half * o.p / 12, raf: half * f, tail: oh * f };
+    r.total = r.raf + r.tail * (o.kind === "shed" ? 2 : 1);
+    r.ridge = o.kind === "shed" ? 0 : o.kind === "hip" ? Math.max(0, o.l - o.w) : o.l + 2 * oh;
+    if (o.kind === "hip") r.hip = Math.sqrt(2 * half * half + r.rise * r.rise) * (half ? (half + oh) / half : 1);
+    return r;
+  }
+
+  // ---------- dirt, gravel, sand ----------
+  var LOOSE = { dirt: { swell: 25, ton: 1.1 }, gravel: { swell: 0, ton: 1.4, pack: 10 }, topsoil: { swell: 0, ton: 1.0, pack: 15 }, sand: { swell: 0, ton: 1.35, pack: 10 } };
+  function dirt(cy, kind, truck) {
+    var m = LOOSE[kind] || LOOSE.dirt, loose = cy * (1 + (m.swell || m.pack || 0) / 100);
+    truck = truck > 0 ? truck : 14;
+    return { cy: cy, loose: loose, tons: loose * m.ton, loads: up(loose / truck), truck: truck, haul: kind === "dirt", add: m.swell || m.pack || 0 };
+  }
+
+  // ---------- even spacing ----------
+  // total length, width of one piece, largest gap allowed or the number of pieces. ends: gap (space at both ends), half, piece (one at each end)
+  function spacing(o) {
+    var L = o.len, w = o.w > 0 ? o.w : 0, c = o.n > 0 ? Math.round(o.n) : null, g = o.gap > 0 ? o.gap : null, gaps;
+    if (!(L > 0) || (!c && !g)) return null;
+    function G(k) { return o.ends === "piece" ? k - 1 : o.ends === "half" ? k : k + 1; }
+    if (!c) { c = o.ends === "gap" ? 0 : o.ends === "half" ? 1 : 2; while (c < 5000 && (L - c * w) / G(c) > g + 1e-6) c++; if (c === 0) return { n: 0, gap: L, marks: [] }; }
+    gaps = G(c);
+    var s = gaps > 0 ? (L - c * w) / gaps : 0;
+    if (s < 0) return { bad: 1 };
+    var at = o.ends === "piece" ? w / 2 : o.ends === "half" ? s / 2 + w / 2 : s + w / 2, marks = [];
+    for (var i = 0; i < c; i++) marks.push(at + i * (s + w));
+    return { n: c, gap: s, oc: s + w, marks: marks };
+  }
+
+  // ---------- the feet-and-inches calculator ----------
+  // a value: { v, d }  d = 0 number, 1 length (in), 2 area (sq in), 3 volume (cu in)
+  function op(a, o, b) {
+    if (o === "+" || o === "-") {
+      var d = a.d;
+      if (a.d !== b.d) { if (a.d + b.d === 1) d = 1; else return { err: "mix" }; }     // 8' + 6 → 6 inches
+      return { v: o === "+" ? a.v + b.v : a.v - b.v, d: d };
+    }
+    if (o === "*") return a.d + b.d > 3 ? { err: "big" } : { v: a.v * b.v, d: a.d + b.d };
+    if (!b.v) return { err: "zero" };
+    return a.d - b.d < 0 ? { err: "div" } : { v: a.v / b.v, d: a.d - b.d };
+  }
+
+  return { len: len, num: num, fmt: fmt, fmtIn: fmtIn, n: n, money: money, square: square, slope: slope, yards: yards, concrete: concrete, stairs: stairs, studs: studs, stud: stud, board: board, area: area, roof: roof, dirt: dirt, spacing: spacing, op: op, LOOSE: LOOSE, up: up, r2: r2 };
+})();
+
+/* BreezePoint calculators: the screens. The same file runs in the phone app and in the sheet window.
+   TOOLS.mount(root, host)   host: { touch, get(k), set(k,v), load(project), measure(project,items), put(value,force), share(text), toast(msg) } */
+var TOOLS = (function () {
+  "use strict";
+  // ---------- all text ----------
+  var X = {
+    title: "Tools", all: "Tools", noHouse: "Pick a house", clear: "Clear", share: "Share", copied: "Copied", next: "Next", done: "Done", add: "+ Add another", from: "From the plans", close: "Close", count: "How many",
+    toCell: "Put in the cell", toCellHint: "Click a cell in the sheet, then the arrow next to a number.", putOk: function (a) { return "Put in " + a; }, putAsk: function (a, w) { return a + " has \u201c" + w + "\u201d in it. Replace it?"; }, replace: "Replace", cancel: "Cancel",
+    fill: "Fill in the sizes to see the answer.", bad: "I can\u2019t read that size.", nothing: "The plans have nothing for this.",
+    calc: { mix: "Feet and square feet can\u2019t be added. Use Floor area to add rooms.", big: "That is more than length \u00d7 width \u00d7 height.", zero: "Can\u2019t divide by zero.", div: "Can\u2019t divide that way around." },
+    sqft: "sq ft", cuyd: "cu yd", cuft: "cu ft",
+    lv: { L0: "Basement", L1: "First floor", L2: "Second floor", L3: "Third floor", GARAGE: "Garage", ATTIC: "Attic" },
+    name: { feet: "Feet & inches", square: "Square check", slope: "Slope", concrete: "Concrete", stairs: "Stairs", studs: "Wall studs", board: "Drywall & paint", area: "Floor area", roof: "Roof", dirt: "Dirt & gravel", space: "Even spacing", convert: "mm to feet", house: "House numbers" },
+    f: { len: "Length", wid: "Width", ht: "Height", thick: "Thickness", deep: "Depth", dia: "Across", sf: "Square feet", a: "One side", b: "Other side", d1: "Diagonal 1 (if measured)", d2: "Diagonal 2 (if measured)", dist: "Distance", drop: "Drop", rise: "Height to climb", per: "Slope, inches per foot",
+      waste: "Extra for waste, %", yd: "Price per yard", truck: "Yards in a truck", stepH: "Step height", stepD: "Step depth", steps: "Steps", floorToFloor: "Floor to floor", tread: "Tread depth", max: "Highest step allowed", fl: "Floor thickness above",
+      open: "Windows and doors", oc: "Stud every", doors: "Doors", wins: "Windows", sides: "Sides", sheet: "Sheet", box: "Sq ft in a box", sfp: "Price per sq ft", side2: "Other long side", oh: "Overhang", pitch: "Pitch (rise in 12)", total: "Total length", pw: "Width of one piece", gap: "Largest space", n: "How many", v1: "Size", v2: "Second size (if any)", unit: "Typed in" },
+    o: { find: { drop: "Find the drop", slope: "Find the slope", len: "Find the length" }, ends: { gap: "Space at both ends", half: "Half a space at the ends", piece: "One at each end" }, kind: { gable: "Gable", hip: "Hip", shed: "Shed" }, dirt: { dirt: "Dirt to haul away", gravel: "Gravel", topsoil: "Topsoil", sand: "Sand" }, sheet: { 8: "4x8", 10: "4x10", 12: "4x12" }, oc: { 12: "12\u2033", 16: "16\u2033", 24: "24\u2033" }, sides: { 1: "One side", 2: "Both sides" }, unit: { mm: "mm", cm: "cm", m: "m", "in": "inches", ft: "feet" }, minus: { 0: "Add", 1: "Take away" } },
+    shape: { slab: "Slab", area: "Slab by sq ft", wall: "Wall", foot: "Footing", round: "Round pier", steps: "Steps", room: "Room", ceil: "Ceiling only", rect: "Rectangle", tri: "Triangle", trap: "Uneven", circle: "Circle", hole: "Dig or fill" },
+    square: { big: "Both diagonals should be", tri: "Quick check with a tape", triV: function (a, b, c) { return "Mark " + a + " on one side and " + b + " on the other. Between the marks: " + c; }, ok: function (d) { return "Square. The diagonals are " + (d ? d + " apart." : "the same."); }, off: function (d, m, l) { return "Out of square. The diagonals are " + d + " apart. Slide one long side about " + m + " so diagonal " + l + " gets shorter."; }, odd: "Both diagonals are off. One of the sides is not the length you typed. Measure the sides again." },
+    slope: { drop: "Drop", per: "Slope", len: "Length", inFt: function (n) { return n + "\u2033 per foot"; }, pct: "Percent", deg: "Angle", one: "Ratio", oneV: function (n) { return "1 in " + n; }, tip: "Usual: drain pipe 1/4\u2033 per foot, patio away from the house 1/4\u2033, ground by the house 6\u2033 in the first 10 feet, ramp 1\u2033." },
+    con: { big: "Order", exact: "Exact", need: function (w) { return "With " + w + "% extra"; }, trucks: "Trucks", trV: function (n, t, last) { return n === 1 ? "1 truck" : n + " trucks: " + (n - 1) + " full (" + t + " yd), last one " + last + " yd"; }, bags: "Or bags, 80 lb", cost: "Cost", small: function (l) { return "The last truck is only " + l + " yd. Ask about the short-load fee, or pour it together with something else."; }, tip: "Order the last truck when you see how much is left to fill." },
+    st: { big: function (n) { return n + " steps up, each"; }, treads: "Treads", trV: function (n, d) { return n + " at " + d; }, run: "Total run", buy: "Board for each side", buyV: function (n) { return "2x12, " + n + " ft"; }, first: "First step on the board", firstV: function (a, t) { return a + " (shorter by the " + t + " tread)"; }, open: "Opening for 6\u2019 8\u2033 of headroom", feel: "Two steps up plus a tread", feelV: function (n, ok) { return n + (ok ? ", comfortable" : ", 24\u2033 to 25\u2033 feels best"); }, more: "One more step", less: "One less step", bad: "Too steep for the usual code: steps up to 7-3/4\u2033 high and treads at least 10\u2033 deep. Check the village." },
+    stud: { big: "Studs to buy", exact: "Studs without extra", plates: "Plates, 16 ft", osb: "OSB, 4x8, one side", len: "Stud length", pre: " (precut)", mark: "First mark", markV: function (a, b) { return a + " from the end, then every " + b; }, tip: "1 stud per space, 1 more for each wall, 4 more for each window or door. Plates: 1 bottom, 2 top." },
+    bd: { big: "Sheets", sf: "Board", mud: "Joint compound, 4.5 gal", tape: "Tape, 500 ft", screws: "Screws, 5 lb", primer: "Primer", wall: "Wall paint, 2 coats", ceil: "Ceiling paint, 2 coats", gal: "gal", tip: "A door takes off 21 sq ft, a window 15. Same rules as the estimate." },
+    ar: { big: "Area", need: function (w) { return "With " + w + "% extra"; }, boxes: "Boxes", yd: "Square yards", cost: "Cost" },
+    rf: { big: "Roof area", sq: "Squares", buy: function (w) { return "Shingles with " + w + "% extra"; }, buyV: function (b) { return b + " bundles"; }, raf: "Rafter, with overhang", rafV: function (a, b) { return a + " (" + b + " without overhang)"; }, rise: "Ridge above the wall", ridge: "Ridge length", hip: "Hip, with overhang", deg: "Angle" },
+    dt: { hole: "In the ground", loose: function (p) { return "Loose, about " + p + "% more"; }, order: function (p) { return "To order, about " + p + "% more for packing"; }, tons: "Tons, about", loads: "Truckloads", big: "To haul away", bigO: "To order" },
+    sp: { big: "Space between", n: "Pieces", oc: "Center to center", marks: "Marks from the left end to each center", bad: "They don\u2019t fit. Use fewer or thinner pieces.", tip: "Railings: a 4\u2033 ball must not fit through, so keep the space under 4\u2033." },
+    cv: { ftin: "Feet and inches", inch: "Inches", ft: "Feet", mm: "mm", m: "m", sf: "Square feet", m2: "Square meters" },
+    hs: { hint: "Tap a line to see the plan number or type what you measured.", find: "Find a room, wall or window", plan: "Plan", meas: "Measured", save: "Save", saved: "Saved. The estimate uses it now.", queued: "Saved on this phone. It goes to the sheet when there is signal.", undo: "Go back to the plan number", waiting: function (n) { return n + " measurement" + (n === 1 ? "" : "s") + " not sent yet"; }, sendNow: "Send now", failed: "Not sent. It will try again.", none: "No houses yet. Put the plans in with \ud83d\udcd0 Plans \u2192 Project data.", offline: "No signal, and this house was not opened before. Try again with signal.", loading: "Loading\u2026", tryAgain: "Try again", use: "Use it in", pick: "Which house?", refresh: "Get the newest numbers", old: "This needs the newest script in the sheet (8.4).",
+      kinds: { ROOM: "Rooms", WALL: "Walls", OPEN: "Windows & doors", FOUND: "Foundation", SLAB: "Slabs", STAIR: "Stairs", CEIL: "Ceilings", ROOF: "Roof" },
+      f: { l: "Length", w2: "Width", ceil_ht: "Ceiling height", len: "Length", ht: "Height", w: "Width", h: "Height", thick: "Thickness", width: "Width", area: "Square feet", risers: "Steps up", riser_ht: "Step height", tread: "Tread depth", opening_len: "Opening length", opening_w: "Opening width", drop: "Drop", pitch: "Pitch", slope_area: "Roof area" } },
+    all_: function (what, n) { return "All " + what + " (" + n + ")"; },
+    left_: function (n) { return ", " + n + " more with a size missing"; }
+  };
+  // ---------- small helpers ----------
+  function e(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function L(k, l, u, o) { return Object.assign({ k: k, l: X.f[l], t: "len", u: u || "ft" }, o); }
+  function N(k, l, o) { return Object.assign({ k: k, l: X.f[l], t: "num" }, o); }
+  function O(k, l, opts, d) { return { k: k, l: l ? X.f[l] : "", t: "opt", o: opts, d: d }; }
+  var CNT = { k: "count", l: X.count, t: "num", ph: "1" };
+  function lv(s) { return X.lv[s] || s || ""; }
+  function low(s) { s = String(s || "").replace(/_/g, " "); if (s && s === s.toUpperCase() && /[A-Z]{3}/.test(s)) s = s.toLowerCase().replace(/\b(wc|tv|hvac)\b/g, function (w) { return w.toUpperCase(); }); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function fr(n) { var q = Math.round(n * 4), w = Math.floor(q / 4), f = ["", "1/4", "1/2", "3/4"][q % 4]; return w && f ? w + "-" + f : f || String(w); }     // 12.75 → 12-3/4
+  function nb(s) { return String(s).replace(/(\d)-(\d)/g, "$1\u2011$2").replace(/(\d') (\d)/g, "$1\u00a0$2"); }      // a size never breaks over two lines
+  var F = TL.fmt;
+
+  var IC = {
+    feet: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>', square: '<rect x="4" y="5" width="16" height="14"/><path d="M4 19 20 5"/>', slope: '<path d="M3 18h18L3 8z"/>', concrete: '<path d="M3 15h18v4H3zM6 15l2-7h8l2 7M10 8V5h4v3"/>',
+    stairs: '<path d="M3 20h5v-5h5v-5h5V5h3"/>', studs: '<path d="M3 4h18M3 20h18M5 4v16M10 4v16M14 4v16M19 4v16"/>', board: '<rect x="4" y="3" width="16" height="6" rx="1"/><path d="M12 9v4M10 13h4v8h-4z"/>', area: '<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>', roof: '<path d="M2 13 12 5l10 8M5 11v8h14v-8"/>',
+    dirt: '<path d="M2 19h20L15 9l-3 4-3-3z"/>', space: '<path d="M4 4v16M9.3 4v16M14.6 4v16M20 4v16"/>', convert: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>', house: '<path d="M4 20V10l8-6 8 6v10zM10 20v-6h4v6"/>'
+  };
+  function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + "</svg>"; }
+
+  // ---------- drawings ----------
+  function svg(w, h, s) { return '<svg class="tl-draw" viewBox="0 0 ' + w + " " + h + '" role="img" aria-hidden="true">' + s + "</svg>"; }
+  function tx(x, y, s, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || "middle") + '">' + e(s) + "</text>"; }
+  function drawSquare(a, b, d) { var W = 170, H = Math.max(46, Math.min(90, W * Math.min(a, b) / Math.max(a, b))), x = 75, y = 12; return svg(320, H + 34, '<rect class="f" x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '"/><path class="g" d="M' + x + " " + (y + H) + "L" + (x + W) + " " + y + '"/><path class="d" d="M' + x + " " + y + "L" + (x + W) + " " + (y + H) + '"/>' + tx(x + W / 2, y + H + 16, F(Math.max(a, b))) + tx(x - 6, y + H / 2 + 4, F(Math.min(a, b)), "end") + tx(x + W + 6, y + 10, F(d), "start")); }
+  function drawStairs(s) {
+    var n = Math.min(s.treads, 18), W = 190, H = 84, tw = W / Math.max(1, n), th = H / (n + 1), p = "M60 " + (H + 10), x = 60, y = H + 10;
+    for (var i = 0; i <= n; i++) { y -= th; p += "V" + y.toFixed(1); if (i < n) { x += tw; p += "H" + x.toFixed(1); } }
+    return svg(320, H + 34, '<path class="f" d="' + p + "H" + (x + 14) + "V" + (H + 10) + 'Z"/>' + tx(60 + W / 2, H + 26, F(s.run)) + tx(x + 20, H / 2 + 12, F(s.riser * s.risers), "start"));
+  }
+  function drawSlope(s) { return svg(320, 74, '<path class="f" d="M40 14H260L260 44Z"/><path class="d" d="M40 14H260"/>' + tx(150, 9, F(s.run)) + tx(266, 34, F(s.drop), "start") + tx(130, 52, TL.n(s.pct, 1) + "%")); }
+  function drawRoof(o, r) { var h = Math.min(74, Math.max(8, 95 * o.p / 12)); return o.kind === "shed" ? svg(320, h + 30, '<path class="f" d="M65 ' + (h + 10) + "H255V10Z\"/>" + tx(160, h + 26, F(o.w)) + tx(262, h / 2 + 14, F(r.rise), "start")) : svg(320, h + 30, '<path class="f" d="M65 ' + (h + 10) + "L160 10L255 " + (h + 10) + 'Z"/><path class="d" d="M160 10V' + (h + 10) + '"/>' + tx(160, h + 26, F(o.w)) + tx(166, h / 2 + 16, F(r.rise), "start")); }
+  function drawSpace(o, r) {
+    var W = 280, k = W / o.len, w = Math.max(2, (o.w || 0) * k), s = '<path class="d" d="M20 40H300"/>';
+    if (r.n > 60) return "";
+    r.marks.forEach(function (m) { s += '<rect class="b" x="' + (20 + m * k - w / 2).toFixed(1) + '" y="10" width="' + w.toFixed(1) + '" height="30"/>'; });
+    return svg(320, 60, s + tx(160, 56, F(o.len)));
+  }
+
+  // ---------- the tools ----------
+  // calc(v, pieces) → { big, cap, cell, rows: [[label, text, number for the cell]], note, warn, good, draw }
+  var DEF = {
+    square: { f: [L("a", "a"), L("b", "b"), L("d1", "d1"), L("d2", "d2")], plan: "rooms1", calc: function (v) {
+      var s = TL.square(v.a, v.b, v.d1, v.d2); if (!s) return null;
+      var r = { cap: X.square.big, big: F(s.d), cell: s.d / 12, rows: [], draw: drawSquare(v.a, v.b, s.d) };
+      if (s.tri) r.rows.push([X.square.tri, X.square.triV(s.tri[0] + "'", s.tri[1] + "'", s.tri[2] + "'"), null, 1]);
+      if (s.diff != null) { if (s.odd) r.warn = X.square.odd; else if (s.ok) r.good = X.square.ok(s.diff > 0.03 ? F(s.diff) : ""); else r.warn = X.square.off(F(s.diff), F(s.move), s.long); }
+      return r; } },
+    slope: { f: [O("find", "", X.o.find, "drop"), L("run", "dist", "ft", { when: function (v) { return v.find !== "len"; } }), L("drop", "drop", "in", { when: function (v) { return v.find !== "drop"; } }), L("per", "per", "in", { d: "1/4", when: function (v) { return v.find !== "slope"; }, chips: ["1/8", "1/4", "1/2", "1"] })], calc: function (v) {
+      var s = v.find === "drop" ? TL.slope(v.run, null, v.per) : v.find === "slope" ? TL.slope(v.run, v.drop) : TL.slope(null, v.drop, v.per); if (!s) return { tip: X.slope.tip };
+      var P = X.slope, per = P.inFt(TL.n(s.perFt, 3)), r = { rows: [], tip: P.tip, draw: s.drop > 0 ? drawSlope(s) : "" };
+      if (v.find === "drop") { r.cap = P.drop; r.big = F(s.drop); r.cell = s.drop; } else if (v.find === "slope") { r.cap = P.per; r.big = per; r.cell = s.perFt; } else { r.cap = P.len; r.big = F(s.run); r.cell = s.run / 12; }
+      if (v.find !== "slope") r.rows.push([P.per, per, s.perFt]);
+      r.rows.push([P.pct, TL.n(s.pct, 2) + "%", TL.r2(s.pct)], [P.deg, TL.n(s.deg, 1) + "\u00b0", TL.r2(s.deg)]); if (s.one) r.rows.push([P.one, P.oneV(TL.n(s.one, 1)), TL.r2(s.one)]);
+      return r; } },
+    concrete: { shapes: { slab: [L("l", "len"), L("w", "wid"), L("t", "thick", "in", { d: "4" })], wall: [L("l", "len"), L("h", "ht"), L("t", "thick", "in", { d: "10" })], foot: [L("l", "len"), L("w", "wid", "in"), L("t", "deep", "in")], round: [L("d", "dia", "in"), L("h", "deep"), CNT], steps: [L("w", "wid"), L("rise", "stepH", "in", { d: "7" }), L("run", "stepD", "in", { d: "11" }), N("count", "steps")], area: [N("sf", "sf"), L("t", "thick", "in", { d: "4" })] },
+      f: [N("waste", "waste", { d: "5" }), N("price", "yd", { ph: "$" }), N("truck", "truck", { d: "10" })], plan: "concrete",
+      each: function (p) { var y = TL.yards(p); return y == null ? "" : TL.n(y) + " yd"; },
+      calc: function (v, ps) {
+        var cy = 0, any = false; ps.forEach(function (p) { var y = TL.yards(p); if (y != null) { cy += y; any = true; } }); if (!any) return null;
+        var c = TL.concrete(cy, v.waste, v.price, v.truck), P = X.con, r = { cap: P.big, big: fr(c.order) + " " + X.cuyd, cell: c.order, rows: [[P.exact, TL.n(cy) + " yd", TL.r2(cy)], [P.need(v.waste || 0), TL.n(c.need) + " yd", TL.r2(c.need)], [P.trucks, P.trV(c.trucks, TL.n(c.truck), fr(c.last)), c.trucks]] };
+        if (c.bags) r.rows.push([P.bags, TL.n(c.bags), c.bags]); if (c.cost) r.rows.push([P.cost, TL.money(c.cost), TL.r2(c.cost)]);
+        if (c.small && !c.bags) r.warn = P.small(fr(c.last)); else if (c.trucks > 1) r.tip = P.tip;
+        return r; } },
+    stairs: { f: [L("rise", "floorToFloor", "in"), L("tread", "tread", "in", { d: "10" }), L("fl", "fl", "in", { d: "12" })], plan: "stairs", calc: function (v, ps, raw) {
+      var s = TL.stairs({ rise: v.rise, tread: v.tread, floor: v.fl, more: +raw.more || 0 }), P = X.st; if (!s) return null;
+      var ok = s.step >= 23.9 && s.step <= 25.6;
+      return { cap: P.big(s.risers), big: F(s.riser), cell: TL.r2(s.riser), draw: drawStairs(s), warn: s.ok ? "" : P.bad, acts: [["more", 1, P.more], ["more", -1, P.less]],
+        rows: [[P.treads, P.trV(s.treads, F(s.tread)), s.treads], [P.run, F(s.run), s.run / 12], [P.buy, P.buyV(s.buy), s.buy], [P.first, P.firstV(F(s.first), F(s.thick)), TL.r2(s.first)], [P.open, F(s.open), s.open / 12], [P.feel, P.feelV(TL.fmtIn(s.step), ok), TL.r2(s.step)]] }; } },
+    studs: { shapes: { wall: [L("l", "len"), L("h", "ht", "ft", { d: "9' 1-1/8\"" }), N("open", "open", { ph: "0" })] }, f: [O("oc", "oc", X.o.oc, "16"), N("waste", "waste", { d: "10" })], plan: "walls",
+      each: function (p) { return p.l > 0 ? F(p.l) : ""; },
+      calc: function (v, ps) {
+        var s = TL.studs(ps, +v.oc, v.waste), P = X.stud; if (!s) return null;
+        var hs = {}; ps.forEach(function (p) { if (p.l > 0 && p.h > 0) hs[p.h] = 1; }); hs = Object.keys(hs).map(Number);
+        var r = { cap: P.big, big: TL.n(s.buy), cell: s.buy, rows: [[P.exact, TL.n(s.studs), s.studs], [P.plates, TL.n(s.p16), s.p16]], tip: P.tip };
+        if (s.sf) r.rows.push([P.osb, TL.n(s.sheets), s.sheets]);
+        if (hs.length === 1) { var q = TL.stud(hs[0]); r.rows.push([P.len, q.pre ? q.pre + P.pre : F(q.len), TL.r2(q.len)]); }
+        r.rows.push([P.mark, P.markV(F(+v.oc - 0.75), F(+v.oc)), null, 1]);
+        return r; } },
+    board: { shapes: { room: [L("l", "len"), L("w", "wid"), L("h", "ht", "ft", { d: "9'" }), N("doors", "doors", { ph: "0" }), N("wins", "wins", { ph: "0" })], wall: [L("l", "len"), L("h", "ht", "ft", { d: "9'" }), N("doors", "doors", { ph: "0" }), N("wins", "wins", { ph: "0" }), O("sides", "sides", X.o.sides, "1")], ceil: [L("l", "len"), L("w", "wid")] },
+      f: [O("sheet", "sheet", X.o.sheet, "12"), N("waste", "waste", { d: "12" })], plan: "rooms",
+      each: function (p) { var b = TL.board([p], {}); return b ? TL.n(b.sf, 0) + " sq ft" : ""; },
+      calc: function (v, ps) {
+        var b = TL.board(ps, { waste: v.waste, sheet: v.sheet }), P = X.bd; if (!b) return null;
+        return { cap: P.big + ", " + X.o.sheet[v.sheet], big: TL.n(b.sheets), cell: b.sheets, tip: P.tip, rows: [[P.sf, TL.n(b.sf, 0) + " " + X.sqft, TL.r2(b.sf)], [P.mud, TL.n(b.mud), b.mud], [P.tape, TL.n(b.tape), b.tape], [P.screws, TL.n(b.screws), b.screws], [P.primer, b.primer + " " + P.gal, b.primer]].concat(b.wallp ? [[P.wall, b.wallp + " " + P.gal, b.wallp]] : [], b.ceilp ? [[P.ceil, b.ceilp + " " + P.gal, b.ceilp]] : []) }; } },
+    area: { shapes: { rect: [L("l", "len"), L("w", "wid"), O("minus", "", X.o.minus, "0")], tri: [L("l", "len"), L("w", "ht"), O("minus", "", X.o.minus, "0")], trap: [L("l", "len"), L("l2", "side2"), L("w", "wid"), O("minus", "", X.o.minus, "0")], circle: [L("d", "dia"), O("minus", "", X.o.minus, "0")] }, map: { circle: "round" },
+      f: [N("waste", "waste", { d: "10" }), N("box", "box", { ph: "" }), N("price", "sfp", { ph: "$" })], plan: "areas",
+      each: function (p) { var a = TL.area(p); return a == null ? "" : TL.n(a, 1) + " sq ft"; },
+      calc: function (v, ps) {
+        var a = 0, any = false; ps.forEach(function (p) { var x = TL.area(p); if (x != null) { a += x; any = true; } }); if (!any) return null;
+        var P = X.ar, k = 1 + (v.waste || 0) / 100, r = { cap: P.big, big: TL.n(a, 1) + " " + X.sqft, cell: TL.r2(a), rows: [[P.need(v.waste || 0), TL.n(a * k, 1) + " " + X.sqft, TL.r2(a * k)]] };
+        if (v.box > 0) r.rows.push([P.boxes, TL.n(TL.up(a * k / v.box)), TL.up(a * k / v.box)]);
+        if (v.price > 0) r.rows.push([P.cost, TL.money((v.box > 0 ? TL.up(a * k / v.box) * v.box : a * k) * v.price), TL.r2((v.box > 0 ? TL.up(a * k / v.box) * v.box : a * k) * v.price)]);
+        r.rows.push([P.yd, TL.n(a / 9, 1), TL.r2(a / 9)]);
+        return r; } },
+    roof: { f: [O("kind", "", X.o.kind, "gable"), L("l", "len"), L("w", "wid"), N("p", "pitch", { d: "6", chips: ["4", "6", "8", "10", "12"] }), L("oh", "oh", "in", { d: "12" }), N("waste", "waste", { d: "12" })], calc: function (v) {
+      var r = TL.roof({ l: v.l, w: v.w, p: v.p, oh: v.oh, kind: v.kind, waste: v.waste }), P = X.rf; if (!r) return null;
+      var o = { cap: P.big, big: TL.n(r.sf, 0) + " " + X.sqft, cell: TL.r2(r.sf), draw: drawRoof(v, r), rows: [[P.sq, TL.n(r.sq), TL.r2(r.sq)], [P.buy(v.waste || 0), P.buyV(TL.n(r.bundles)), r.bundles], [P.raf, P.rafV(F(r.total), F(r.raf)), r.total / 12], [P.rise, F(r.rise), r.rise / 12]] };
+      if (r.ridge) o.rows.push([P.ridge, F(r.ridge), r.ridge / 12]); if (r.hip) o.rows.push([P.hip, F(r.hip), r.hip / 12]); o.rows.push([P.deg, TL.n(r.deg, 1) + "\u00b0", TL.r2(r.deg)]);
+      return o; } },
+    dirt: { shapes: { hole: [L("l", "len"), L("w", "wid"), L("t", "deep", "in")] }, f: [O("kind", "", X.o.dirt, "dirt"), N("truck", "truck", { d: "14" })],
+      each: function (p) { var y = TL.yards({ shape: "slab", l: p.l, w: p.w, t: p.t }); return y == null ? "" : TL.n(y, 1) + " yd"; },
+      calc: function (v, ps) {
+        var cy = 0; ps.forEach(function (p) { cy += TL.yards({ shape: "slab", l: p.l, w: p.w, t: p.t }) || 0; }); if (!cy) return null;
+        var d = TL.dirt(cy, v.kind, v.truck), P = X.dt;
+        return { cap: d.haul ? P.big : P.bigO, big: TL.n(d.loose, 1) + " " + X.cuyd, cell: TL.r2(d.loose), rows: [[P.hole, TL.n(cy, 1) + " yd", TL.r2(cy)], [d.haul ? P.loose(d.add) : P.order(d.add), TL.n(d.loose, 1) + " yd", TL.r2(d.loose)], [P.tons, TL.n(d.tons, 1), TL.r2(d.tons)], [P.loads, TL.n(d.loads), d.loads]] }; } },
+    space: { f: [O("ends", "", X.o.ends, "gap"), L("len", "total"), L("w", "pw", "in", { ph: "0" }), L("gap", "gap", "in", { d: "3 7/8" }), N("n", "n", { ph: "auto" })], calc: function (v) {
+      var r = TL.spacing({ len: v.len, w: v.w, gap: v.gap, n: v.n, ends: v.ends }), P = X.sp; if (!r) return { tip: P.tip }; if (r.bad) return { warn: P.bad };
+      var o = { cap: P.big, big: F(r.gap), cell: TL.r2(r.gap), draw: drawSpace(v, r), tip: v.ends === "gap" ? P.tip : "", rows: [[P.n, TL.n(r.n), r.n], [P.oc, F(r.oc), TL.r2(r.oc)]] };
+      if (r.marks.length) o.rows.push([P.marks, r.marks.slice(0, 80).map(function (m) { return F(m); }).join(" \u00b7 ") + (r.marks.length > 80 ? " \u2026" : ""), null, 1]);
+      return o; } },
+    convert: { f: [O("unit", "unit", X.o.unit, "mm"), { k: "v1", l: X.f.v1, t: "raw" }, { k: "v2", l: X.f.v2, t: "raw" }], calc: function (v, ps, raw) {
+      function g(s) { if (!s) return null; var n = TL.num(s); return n != null ? n * { mm: 1 / 25.4, cm: 1 / 2.54, m: 1000 / 25.4, "in": 1, ft: 12 }[v.unit] : TL.len(s, v.unit === "ft" ? "ft" : "in"); }
+      var a = g(raw.v1), b = g(raw.v2), P = X.cv; if (!(a > 0)) return null;
+      function two(f) { return f(a) + (b > 0 ? "  \u00d7  " + f(b) : ""); }
+      var r = { cap: P.ftin, big: two(function (x) { return F(x); }), cell: b > 0 ? null : a / 12, rows: [[P.inch, two(function (x) { return TL.fmtIn(x); }), b > 0 ? null : TL.r2(a)], [P.ft, two(function (x) { return TL.n(x / 12, 3); }), b > 0 ? null : Math.round(a / 12 * 1e4) / 1e4], [P.mm, two(function (x) { return TL.n(x * 25.4, 1); }), b > 0 ? null : Math.round(a * 254) / 10], [P.m, two(function (x) { return TL.n(x * 0.0254, 3); }), b > 0 ? null : Math.round(a * 25.4) / 1000]] };
+      if (b > 0) r.rows.push([P.sf, TL.n(a * b / 144), TL.r2(a * b / 144)], [P.m2, TL.n(a * b * 0.00064516, 3), TL.r2(a * b * 0.00064516)]);
+      return r; } }
+  };
+  var ORDER = ["feet", "house", "square", "slope", "concrete", "stairs", "studs", "board", "area", "roof", "dirt", "space", "convert"];
+
+  // ---------- a house from the plans ----------
+  // item: { i: id, t: type, f: {field: value}, o: {field: the plan's number, when a measured one replaced it} }
+  var MF = { ROOM: ["l", "w2", "area", "ceil_ht"], WALL: ["len", "ht"], OPEN: ["w", "h"], FOUND: ["len", "ht", "thick", "width"], SLAB: ["area", "thick"], STAIR: ["risers", "riser_ht", "tread", "width", "opening_len", "opening_w"], CEIL: ["len", "width", "drop"], ROOF: [] };
+  var NUMF = { area: 1, risers: 1 }, KINDS = ["ROOM", "WALL", "OPEN", "FOUND", "SLAB", "STAIR", "CEIL", "ROOF"];
+  function pf(inches) { var p = TL.fmt(inches).split("' "); return p.length > 1 ? p[0] + "'-" + p[1].replace(/(\d)-(\d+\/)/, "$1 $2") : p[0].replace(/(\d)-(\d+\/)/, "$1 $2"); }      // 15'-4 1/2" like the plans
+  function pl(s) { return s == null || /^\s*(\?|ASK)/.test(s) ? null : TL.len(String(s).replace(/\s*lf$/i, "'"), "ft"); }
+  function pn(s) { var m = String(s == null ? "" : s).replace(/(\d),(\d{3})/g, "$1$2").match(/\d+(\.\d+)?/); return m ? +m[0] : null; }
+  function dims(s) {                                         // "15'-4"x11'-4"" → [184, 136], "5'-0"x?" → [60, null], odd shapes → null
+    var a = String(s || "").split(/x/i); if (a.length !== 2) return null;
+    var r = a.map(pl); for (var i = 0; i < 2; i++) if (r[i] == null && !/^\s*\?\s*$/.test(a[i])) return null;
+    return r;
+  }
+  function val(it, k, plan) {                                 // number of a field (inches, or plain for sq ft and steps)
+    var s = plan && it.o && it.o[k] != null ? it.o[k] : it.f[k];
+    if (k === "l" || k === "w2") { var d = dims(plan && it.o && it.o.dims != null ? it.o.dims : it.f.dims); return d ? d[k === "l" ? 0 : 1] : null; }
+    return NUMF[k] ? pn(s) : pl(s);
+  }
+  function say2(k, n) { return n == null ? "?" : k === "area" ? TL.n(n, 1) + " sq ft" : k === "risers" ? String(n) : TL.fmt(n); }
+  function fields(it) { var d = it.t === "ROOM" ? dims(it.f.dims) : 1; return (MF[it.t] || []).filter(function (k) { if (it.t === "ROOM") return d ? k !== "area" : k !== "l" && k !== "w2"; if (it.t === "FOUND") return it.f[k] != null || k === "len"; return it.t !== "STAIR" || it.f[k] != null || /risers|riser_ht|tread/.test(k); }); }
+  function wasMeasured(it, k) { return !!(it.o && it.o[k === "l" || k === "w2" ? "dims" : k] != null); }
+  function nice(s) { return low(String(s || "").replace(/\s*\(not labeled\)/i, "")); }
+  function houseItem(it) {
+    var f = it.f, n = "", lvl = f.level || (it.t === "STAIR" ? f.from : it.t === "FOUND" || it.t === "SLAB" ? "L0" : ""), s;
+    if (it.t === "ROOM") n = nice(f.name);
+    else if (it.t === "WALL") n = nice(f.side_a) + " \u2194 " + nice(f.side_b) + (f.face ? ", " + f.face : "");
+    else if (it.t === "OPEN") n = low(f.kind) + (f.mark && !/^\?/.test(f.mark) ? " " + f.mark.replace(/\s*\(no mark\)/i, "") : "") + (f.room ? ", " + nice(f.room).toLowerCase() : "");
+    else if (it.t === "FOUND") n = low(f.kind) + " " + (+String(it.i).replace(/^.*?(\d+)$/, "$1") || "") + (+f.count > 1 ? " \u00d7 " + f.count : "");
+    else if (it.t === "SLAB") n = low(f.kind) + " slab";
+    else if (it.t === "STAIR") n = lv(f.from) + " to " + lv(f.to).toLowerCase();
+    else if (it.t === "CEIL") n = low(f.kind) + ", " + nice(f.room).toLowerCase();
+    else if (it.t === "ROOF") n = low(f.plane);
+    if (it.t === "ROOF") s = [f.pitch, f.slope_area].filter(Boolean).join(" \u00b7 ");
+    else if (it.t === "ROOM" && !dims(f.dims)) s = f.area || "?";
+    else if (it.t === "FOUND" && /x/i.test(f.len || "")) s = f.len + (f.thick ? " \u00d7 " + f.thick : "");
+    else s = fields(it).filter(function (k) { return !/opening|ceil_ht/.test(k) && !(it.t === "STAIR" && k === "width"); }).map(function (k) { return say2(k, val(it, k)); }).join(" \u00d7 ");
+    var any = (MF[it.t] || []).some(function (k) { return wasMeasured(it, k); });
+    return { name: n, sub: s, lv: /^L\d/.test(lvl) ? lvl.split(",")[0] : lvl === "GARAGE" ? "L1" : "", meas: any };
+  }
+  // what he measured → the values to save, in the plans' own format. v: { field: inches or number }
+  function saveItems(it, v) {
+    var out = [], d, n;
+    function add(k, s) { out.push({ i: it.i, k: k, v: s }); }
+    if (it.t === "ROOM" && (v.l != null || v.w2 != null)) {
+      d = dims(it.f.dims) || [null, null]; n = [v.l != null ? v.l : d[0], v.w2 != null ? v.w2 : d[1]];
+      add("dims", (n[0] == null ? "?" : pf(n[0])) + "x" + (n[1] == null ? "?" : pf(n[1])));
+      if (n[0] != null && n[1] != null) {                    // the plan's area and wall length move by the same difference (closets and jogs stay in)
+        var a = pn(it.f.area), p = pn(it.f.perim), was = d[0] != null && d[1] != null;
+        add("area", TL.n(a != null && was ? a + (n[0] * n[1] - d[0] * d[1]) / 144 : n[0] * n[1] / 144, 1) + " sf");
+        add("perim", TL.n(p != null && was ? p + (n[0] + n[1] - d[0] - d[1]) / 6 : (n[0] + n[1]) / 6, 1) + " lf");
+      }
+    }
+    Object.keys(v).forEach(function (k) { if (k === "l" || k === "w2" || v[k] == null) return; add(k, k === "area" ? TL.n(v[k], 1) + " sf" : k === "risers" ? String(Math.round(v[k])) : pf(v[k])); });
+    return out;
+  }
+  function undoItems(it, k) { return (k === "l" || k === "w2" ? ["dims", "area", "perim"] : [k]).filter(function (x) { return it.o && it.o[x] != null; }).map(function (x) { return { i: it.i, k: x, undo: 1 }; }); }
+
+  // ---------- filling a calculator from the plans ----------
+  function planList(kind, items, st) {
+    var out = [], by = {};
+    function T(t) { return items.filter(function (x) { return x.t === t; }); }
+    function lvOf(x) { return houseItem(x).lv; }
+    function group(name, list) { return { shape: "group", name: name, list: list }; }
+    function levels(list) { var a = []; list.forEach(function (x) { if (a.indexOf(x.lv) < 0) a.push(x.lv); }); return a.sort(); }
+    if (kind === "rooms1" || kind === "rooms" || kind === "areas") {
+      var opens = T("OPEN"), rooms = T("ROOM").map(function (r) {
+        var d = dims(r.f.dims) || [], q = String(r.f.name || "").toUpperCase(), h = val(r, "ceil_ht"), L0 = T("LEVEL").filter(function (l) { return String(l.f.name || "").indexOf(r.f.level) >= 0 || l.f.id === r.f.level; })[0];
+        var doors = 0, wins = 0; opens.forEach(function (o) { if (String(o.f.room || "").toUpperCase() !== q || o.f.level !== r.f.level) return; var c = pn(o.f.count) || 1; if (/window/.test(o.f.kind)) wins += c; else doors += c; });
+        return { r: r, name: nice(r.f.name), lv: r.f.level, l: d[0], w: d[1], a: val(r, "area"), per: pn(r.f.perim) * 12, h: h || (L0 && pl(L0.f.ceil_ht)) || 108, doors: doors, wins: wins, out: /porch|patio/.test(r.f.kind), un: /^N/i.test(r.f.finished || "") };
+      });
+      if (kind === "rooms1") return rooms.filter(function (x) { return x.l && x.w; }).map(function (x) { return { name: x.name, sub: lv(x.lv) + " \u00b7 " + TL.fmt(x.l) + " \u00d7 " + TL.fmt(x.w), fill: { a: TL.fmt(x.l), b: TL.fmt(x.w), d1: "", d2: "" } }; });
+      rooms = rooms.filter(function (x) { return !x.out && (kind === "areas" ? x.a : x.l && x.w || x.a && x.per); });
+      function piece(x) { return x.l && x.w ? { shape: "room", l: x.l, w: x.w, h: x.h, doors: x.doors, wins: x.wins } : { shape: "pa", sf: x.a, perim: x.per, h: x.h, doors: x.doors, wins: x.wins }; }
+      levels(rooms).forEach(function (l) {
+        var g = rooms.filter(function (x) { return x.lv === l && !x.un && x.r.f.kind !== "garage"; }); if (g.length < 2) return;
+        var nm = X.all_(X.hs.kinds.ROOM.toLowerCase(), g.length) + ", " + lv(l).toLowerCase();
+        out.push({ name: nm, all: 1, sub: TL.n(g.reduce(function (s, x) { return s + (x.a || 0); }, 0), 0) + " sq ft of floor", pieces: [group(nm, g.map(function (x) { return kind === "areas" ? { shape: "sf", sf: x.a } : piece(x); }))] });
+      });
+      rooms.forEach(function (x) {
+        var box = x.l && x.w && Math.abs(x.l * x.w / 144 - x.a) / x.a < 0.03, sub = lv(x.lv) + " \u00b7 " + (x.l && x.w ? TL.fmt(x.l) + " \u00d7 " + TL.fmt(x.w) : TL.n(x.a, 1) + " sq ft");
+        if (kind === "rooms") out.push({ name: x.name, sub: sub, pieces: [!(x.l && x.w) ? group(x.name, [piece(x)]) : { shape: "room", name: x.name, l: TL.fmt(x.l), w: TL.fmt(x.w), h: TL.fmt(x.h), doors: String(x.doors), wins: String(x.wins) }] });
+        else out.push({ name: x.name, sub: sub, pieces: [box ? { shape: "rect", name: x.name, l: TL.fmt(x.l), w: TL.fmt(x.w) } : group(x.name, [{ shape: "sf", sf: x.a }])] });
+      });
+      return out;
+    }
+    if (kind === "walls") {
+      var cnt = {}; T("OPEN").forEach(function (o) { var w = String(o.f.wall || "").split(",")[0].trim(); if (w) cnt[w] = (cnt[w] || 0) + (pn(o.f.count) || 1); });
+      var ws = T("WALL").filter(function (w) { return w.f.kind !== "found" && val(w, "len"); }).map(function (w) { return { w: w, lv: w.f.level, out: /ext|knee/.test(w.f.kind), l: val(w, "len"), h: val(w, "ht"), open: cnt[w.i] || 0 }; });
+      levels(ws).forEach(function (l) { [0, 1].forEach(function (o) { var g = ws.filter(function (x) { return x.lv === l && +x.out === o; }); if (g.length < 2) return; var nm = X.all_(o ? "outside walls" : "inside walls", g.length) + ", " + lv(l).toLowerCase(); out.push({ name: nm, all: 1, sub: TL.fmt(g.reduce(function (s, x) { return s + x.l; }, 0)), pieces: [group(nm, g.map(function (x) { return { shape: "wall", l: x.l, h: x.h, open: x.open }; }))] }); }); });
+      ws.forEach(function (x) { var i = houseItem(x.w); out.push({ name: i.name, sub: lv(x.lv) + " \u00b7 " + i.sub, pieces: [{ shape: "wall", name: i.name, l: TL.fmt(x.l), h: x.h ? TL.fmt(x.h) : "", open: String(x.open) }] }); });
+      return out;
+    }
+    if (kind === "concrete") {
+      var cs = [], left = {};
+      T("FOUND").forEach(function (r) {
+        var k = r.f.kind, c = pn(r.f.count) || 1, L = val(r, "len"), t = val(r, "thick"), h = val(r, "ht"), w = val(r, "width"), p = null;
+        if (/wall/.test(k) && L && h && t) p = { shape: "wall", l: L, h: h, t: t, count: c };
+        else if (k === "footing" && L && w && t) p = { shape: "foot", l: L, w: w, t: t, count: c };
+        else if (k === "pad") { var d = dims(r.f.len); if (d && d[0] && d[1] && t) p = { shape: "slab", l: d[0], w: d[1], t: t, count: c }; }
+        var nk = k === "frost_wall" ? "frost wall" : k === "wall" ? "foundation wall" : k === "pad" ? "pad footing" : k;
+        if (p) cs.push({ r: r, k: nk, p: p }); else left[nk] = (left[nk] || 0) + 1;
+      });
+      T("SLAB").forEach(function (r) { var a = val(r, "area"), t = val(r, "thick"); if (a && t) cs.push({ r: r, k: "slab", p: { shape: "area", sf: a, t: t } }); });
+      cs.forEach(function (x) { (by[x.k] = by[x.k] || []).push(x); });
+      Object.keys(by).forEach(function (k) { var g = by[k]; if (g.length < 2) return; var nm = X.all_(k + "s", g.length); out.push({ name: nm, all: 1, sub: TL.n(g.reduce(function (s, x) { return s + TL.yards(x.p); }, 0), 1) + " yd" + (left[k] ? X.left_(left[k]) : ""), pieces: [group(nm, g.map(function (x) { return x.p; }))] }); });
+      cs.forEach(function (x) { var i = houseItem(x.r), p = x.p, one = { shape: p.shape, name: i.name }; ["l", "w", "h", "t"].forEach(function (z) { if (p[z] != null) one[z] = TL.fmt(p[z]); }); if (p.sf) one.sf = String(p.sf); out.push({ name: i.name, sub: i.sub + " \u00b7 " + TL.n(TL.yards(p), 1) + " yd", pieces: [p.count > 1 ? group(i.name, [p]) : one] }); });
+      return out;
+    }
+    if (kind === "stairs") return T("STAIR").map(function (r) { var n = val(r, "risers"), h = val(r, "riser_ht"), t = val(r, "tread"), i = houseItem(r); return n && h ? { name: i.name, sub: n + " steps at " + TL.fmt(h), fill: { rise: TL.fmt(n * h), tread: t ? TL.fmtIn(t) : "10\"", more: "0" } } : null; }).filter(Boolean);
+    return out;
+  }
+
+
+  // ---------- one calculator on the page ----------
+  function mount(root, host) {
+    var S = {}, view = "", D = null, Q = [], cur = null, H = { kind: "ROOM", find: "", lv: "", open: "" }, loading = false, fail = "";
+    try { S = JSON.parse(host.get("tl_state") || "{}") || {}; } catch (x) { S = {}; }
+    S.v = S.v || {};
+    try { Q = JSON.parse(host.get("tl_q") || "[]") || []; } catch (x) { Q = []; }
+    try { D = JSON.parse(host.get("tl_house") || "null"); } catch (x) { D = null; }
+    function keep() { host.set("tl_state", JSON.stringify(S)); }
+    function V(id) { return S.v[id] = S.v[id] || {}; }
+
+    root.innerHTML = '<div class="tl' + (host.touch ? " touch" : "") + '"><div class="tl-top"><button type="button" class="tl-back"></button><h1></h1><button type="button" class="tl-house"></button></div><div class="tl-body"></div><div class="tl-pad" hidden></div><div class="tl-wrap" hidden><div class="tl-sheet"></div></div></div>';
+    var box = root.firstChild, body = box.querySelector(".tl-body"), pad = box.querySelector(".tl-pad"), wrap = box.querySelector(".tl-wrap"), sheet = box.querySelector(".tl-sheet");
+    box.querySelector(".tl-back").onclick = function () { if (view === "house" && H.open) { H.open = ""; draw(); } else go(""); };
+    box.querySelector(".tl-house").onclick = pickHouse;
+    wrap.onclick = function (x) { if (x.target === wrap) shut(); };
+    function shut() { wrap.hidden = true; sheet.innerHTML = ""; }
+    function all(sel, el) { return [].slice.call((el || body).querySelectorAll(sel)); }
+
+    function go(id) { view = id; S.last = id; H.open = ""; keep(); closePad(); draw(); body.scrollTop = 0; }
+    function top() {
+      box.querySelector("h1").textContent = view === "house" && H.open ? "" : view ? X.name[view] : X.title;
+      var b = box.querySelector(".tl-back"); b.hidden = !view; b.innerHTML = "\u2039 " + e(view === "house" && H.open ? X.name.house : X.all);
+      var h = box.querySelector(".tl-house"), n = D && D.project ? D.project.split(",")[0] : X.noHouse; h.textContent = n; h.hidden = !host.load || view === "feet" || view === "convert";
+    }
+    function draw() {
+      top();
+      if (!view) return drawHome();
+      if (view === "feet") return drawFeet();
+      if (view === "house") return drawHouse();
+      drawTool();
+    }
+    function drawHome() {
+      body.className = "tl-body";
+      body.innerHTML = '<div class="tl-grid">' + ORDER.map(function (k) { return '<button type="button" data-g="' + k + '"' + (k === "feet" || k === "house" || k === "convert" ? ' class="wide"' : "") + ">" + icon(k) + "<span>" + e(X.name[k]) + "</span></button>"; }).join("") + "</div>" + (Q.length ? waiting() : "");
+      all("[data-g]").forEach(function (b) { b.onclick = function () { go(b.getAttribute("data-g")); }; });
+      wireWaiting();
+    }
+
+    // ---------- a tool ----------
+    function dflt(f) { return f.t === "opt" ? f.d : f.d || ""; }
+    function rawOf(o, f) { return o[f.k] != null ? o[f.k] : dflt(f); }
+    function read(o, fs) { var v = {}; fs.forEach(function (f) { var s = rawOf(o, f); v[f.k] = f.t === "len" ? TL.len(s, f.u) : f.t === "num" ? TL.num(s) : s; }); return v; }
+    function pieces(d, st) {                        // what is on the screen → numbers; a group from the plans is many pieces
+      var out = [];
+      (st.p || []).forEach(function (p) {
+        if (p.list) { p.list.forEach(function (x) { out.push(x); }); return; }
+        var v = read(p, d.shapes[p.shape]); v.shape = (d.map || {})[p.shape] || p.shape; if (v.minus != null) v.minus = +v.minus; if (v.sides) v.sides = +v.sides; out.push(v);
+      });
+      return out;
+    }
+    function shown(o, f) { var s = rawOf(o, f); if (f.t !== "len" || !s) return s; var n = TL.len(s, f.u); return n == null ? s : f.u === "in" && n < 36 ? TL.fmtIn(n) : F(n); }
+    function field(o, f, at) {
+      if (f.when && !f.when(read(o, [DEF[view].f[0]]))) return "";
+      if (f.t === "opt") return '<div class="tl-f opt">' + (f.l ? "<label>" + e(f.l) + "</label>" : "") + '<div class="tl-chips">' + Object.keys(f.o).sort(function (a, b) { return /^\d+$/.test(a) ? a - b : 0; }).map(function (k) { return '<button type="button" data-opt="' + k + '" data-at="' + at + '" data-k="' + f.k + '"' + (String(rawOf(o, f)) === k ? ' class="on"' : "") + ">" + e(f.o[k]) + "</button>"; }).join("") + "</div></div>";
+      var ph = f.ph != null ? f.ph : f.t === "len" ? (f.u === "in" ? '0"' : "0' 0\"") : "";
+      return '<div class="tl-f"><label>' + e(f.l) + '</label><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-at="' + at + '" data-k="' + f.k + '" value="' + e(shown(o, f)) + '" placeholder="' + e(ph) + '" aria-label="' + e(f.l) + '"' + (host.touch ? ' readonly inputmode="none"' : "") + ">" + (f.chips ? '<div class="tl-mini">' + f.chips.map(function (c) { return '<button type="button" data-set="' + e(c) + '" data-at="' + at + '" data-k="' + f.k + '">' + e(f.t === "len" ? c + "\u2033" : c) + "</button>"; }).join("") + "</div>" : "") + "</div>";
+    }
+    function specOf(at, k) { var d = DEF[view], st = V(view), o = at === "f" ? st : st.p[+at], fs = at === "f" ? d.f : d.shapes[o.shape]; return { o: o, f: fs.filter(function (x) { return x.k === k; })[0] }; }
+    function drawTool() {
+      var d = DEF[view], st = V(view), h = "", canPlan = d.plan && D && D.items && planList(d.plan, D.items, st).length;
+      if (d.shapes) {
+        var first = Object.keys(d.shapes)[0], many = Object.keys(d.shapes).length > 1;
+        if (!st.p || !st.p.length) st.p = [{ shape: first }];
+        st.p.forEach(function (p, i) {
+          h += '<div class="tl-card">';
+          if (p.list) h += '<div class="tl-ph"><b>' + e(p.name) + '</b><span class="tl-each" data-i="' + i + '"></span><button type="button" class="tl-x" data-del="' + i + '" aria-label="' + X.clear + '">\u00d7</button></div>';
+          else h += '<div class="tl-ph">' + (many ? '<select data-shape="' + i + '">' + Object.keys(d.shapes).map(function (k) { return '<option value="' + k + '"' + (k === p.shape ? " selected" : "") + ">" + e(X.shape[k]) + "</option>"; }).join("") + "</select>" : "<b>" + e(p.name || (st.p.length > 1 ? X.shape[p.shape] + " " + (i + 1) : X.shape[p.shape])) + "</b>") + (many && p.name ? '<b class="nm">' + e(p.name) + "</b>" : "") + '<span class="tl-each" data-i="' + i + '"></span>' + (st.p.length > 1 ? '<button type="button" class="tl-x" data-del="' + i + '" aria-label="' + X.clear + '">\u00d7</button>' : "") + '</div><div class="tl-fs">' + d.shapes[p.shape].map(function (f) { return field(p, f, i); }).join("") + "</div>";
+          h += "</div>";
+        });
+        h += '<div class="tl-acts"><button type="button" class="tl-b" data-add="1">' + X.add + "</button>" + (canPlan ? '<button type="button" class="tl-b plan" data-plan="1">' + icon("house") + X.from + "</button>" : "") + "</div>";
+      } else if (canPlan) h += '<div class="tl-acts"><button type="button" class="tl-b plan" data-plan="1">' + icon("house") + X.from + "</button></div>";
+      h += '<div class="tl-fs' + (d.shapes ? " set" : "") + '">' + d.f.map(function (f) { return field(st, f, "f"); }).join("") + "</div>";
+      body.className = "tl-body tool";
+      body.innerHTML = '<div class="tl-now"></div>' + h + '<div class="tl-res"></div>';
+      wireFields();
+      all("[data-shape]").forEach(function (s) { s.onchange = function () { var p = st.p[+s.getAttribute("data-shape")]; p.shape = s.value; delete p.name; keep(); drawTool(); }; });
+      all("[data-del]").forEach(function (b) { b.onclick = function () { st.p.splice(+b.getAttribute("data-del"), 1); keep(); closePad(); drawTool(); }; });
+      all("[data-add]").forEach(function (b) { b.onclick = function () { var l = st.p.filter(function (p) { return !p.list; }).pop(), n = { shape: l ? l.shape : first }; if (l) d.shapes[n.shape].forEach(function (f) { if (/^(t|h|rise|run)$/.test(f.k) && l[f.k] != null) n[f.k] = l[f.k]; }); st.p.push(n); keep(); drawTool(); var q = all('input[data-at="' + (st.p.length - 1) + '"]')[0]; if (q) q.focus(); }; });
+      all("[data-plan]").forEach(function (b) { b.onclick = function () { closePad(); planSheet(d.plan); }; });
+      result();
+    }
+    function wireFields() {
+      all("input[data-k]").forEach(function (i) {
+        var q = specOf(i.getAttribute("data-at"), i.getAttribute("data-k"));
+        i.oninput = function () { q.o[q.f.k] = i.value; i.classList.toggle("bad", !!i.value && (q.f.t === "len" ? TL.len(i.value, q.f.u) == null : q.f.t === "num" ? TL.num(i.value) == null : false)); keep(); result(); };
+        i.onfocus = function () { if (host.touch) openPad(i, q.f); else i.select(); };
+        i.onblur = function () { if (!i.classList.contains("bad")) i.value = shown(q.o, q.f); };
+        i.onkeydown = function (x) { if (x.key === "Enter") { x.preventDefault(); nextOf(i); } };
+      });
+      all("[data-opt]").forEach(function (b) { b.onclick = function () { var q = specOf(b.getAttribute("data-at"), b.getAttribute("data-k")); q.o[q.f.k] = b.getAttribute("data-opt"); keep(); closePad(); drawTool(); }; });
+      all("[data-set]").forEach(function (b) { b.onclick = function () { var q = specOf(b.getAttribute("data-at"), b.getAttribute("data-k")), i = b.parentNode.parentNode.querySelector("input"); q.o[q.f.k] = b.getAttribute("data-set"); i.value = shown(q.o, q.f); keep(); result(); }; });
+    }
+    function nextOf(i) { var a = all("input[data-k]"), n = a[a.indexOf(i) + 1]; if (n) n.focus(); else { i.blur(); closePad(); } }
+    function answer() { var d = DEF[view], st = V(view); return d.calc(read(st, d.f), d.shapes ? pieces(d, st) : [], st); }
+    function result() {
+      var r = answer(), el = body.querySelector(".tl-res"), now = body.querySelector(".tl-now"), d = DEF[view], st = V(view);
+      all(".tl-each").forEach(function (s) { var p = st.p[+s.getAttribute("data-i")], t = "";
+        if (p.list) { var o = {}, sum = 0, unit = ""; p.list.forEach(function (x) { var q = d.each(x).match(/^([\d,.]+)\s*(.*)$/); if (q && view !== "studs") { sum += +q[1].replace(/,/g, ""); unit = q[2]; } }); t = view === "studs" ? F(p.list.reduce(function (a, x) { return a + (x.l || 0); }, 0)) : TL.n(sum, 1) + " " + unit; o = null; }
+        else { var v = read(p, d.shapes[p.shape]); v.shape = (d.map || {})[p.shape] || p.shape; if (v.minus != null) v.minus = +v.minus; if (v.sides) v.sides = +v.sides; t = d.each(v); }
+        s.textContent = t; });
+      if (!r || r.big == null) { now.innerHTML = r && r.warn ? '<div class="tl-warn">' + e(r.warn) + "</div>" : '<div class="tl-empty">' + X.fill + "</div>"; el.hidden = !(r && r.tip); el.innerHTML = (r && r.tip ? '<div class="tl-tip">' + e(r.tip) + "</div>" : ""); return; }
+      function cell(v) { return host.put && v != null ? '<button type="button" class="tl-put" data-v="' + e(v) + '" title="' + X.toCell + '" aria-label="' + X.toCell + '">\u2192</button>' : ""; }
+      now.innerHTML = '<div class="tl-big"><small>' + e(r.cap) + "</small><b>" + e(nb(r.big)) + "</b>" + cell(r.cell) + "</div>"; el.hidden = false;
+      var h = "";
+      if (r.warn) h += '<div class="tl-warn">' + e(r.warn) + "</div>"; if (r.good) h += '<div class="tl-good">\u2713 ' + e(r.good) + "</div>";
+      h += (r.draw || "") + '<div class="tl-rows">' + r.rows.map(function (x) { return '<div class="tl-r' + (x[3] ? " tall" : "") + '"><span>' + e(x[0]) + "</span><b>" + e(nb(x[1])) + "</b>" + cell(x[2]) + "</div>"; }).join("") + "</div>";
+      if (r.acts) h += '<div class="tl-acts">' + r.acts.map(function (a) { return '<button type="button" class="tl-b" data-act="' + a[0] + '" data-by="' + a[1] + '">' + e(a[2]) + "</button>"; }).join("") + "</div>";
+      if (r.tip) h += '<div class="tl-tip">' + e(r.tip) + "</div>";
+      h += '<div class="tl-acts">' + (host.share ? '<button type="button" class="tl-b" data-share="1">' + X.share + "</button>" : "") + '<button type="button" class="tl-b" data-clear="1">' + X.clear + "</button></div>" + (host.put ? '<div class="tl-tip">' + X.toCellHint + "</div>" : "");
+      el.innerHTML = h;
+      all("[data-act]", el).forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-act"); st[k] = String((+st[k] || 0) + +b.getAttribute("data-by")); keep(); result(); }; });
+      all("[data-clear]", el).forEach(function (b) { b.onclick = function () { var kept = {}; d.f.forEach(function (f) { if ((f.t === "opt" || f.d || /price|box/.test(f.k)) && st[f.k] != null) kept[f.k] = st[f.k]; }); S.v[view] = kept; keep(); closePad(); drawTool(); }; });
+      all("[data-share]", el).forEach(function (b) { b.onclick = function () { host.share(asText(r)); }; });
+      all(".tl-put").forEach(function (b) { b.onclick = function () { put(b.getAttribute("data-v")); }; });
+    }
+    // the answer as a text message
+    function asText(r) {
+      var d = DEF[view], st = V(view), a = [X.name[view] + ": " + r.cap + " " + r.big];
+      (st.p || []).forEach(function (p) { if (p.list) a.push("\u2022 " + p.name); else { var t = d.shapes[p.shape].filter(function (f) { return f.t !== "opt" && rawOf(p, f); }).map(function (f) { return f.l.toLowerCase() + " " + shown(p, f); }).join(", "); if (t) a.push("\u2022 " + (p.name || X.shape[p.shape]) + ": " + t); } });
+      if (!d.shapes) { var t = d.f.filter(function (f) { return f.t !== "opt" && rawOf(st, f) && !(f.when && !f.when(read(st, [d.f[0]]))); }).map(function (f) { return f.l + " " + shown(st, f); }).join(", "); if (t) a.push(t); }
+      r.rows.forEach(function (x) { a.push(x[0] + ": " + x[1]); });
+      return a.join("\n");
+    }
+    function put(v, force) {
+      var n = Number(v);
+      host.put(isNaN(n) || v === "" ? v : Math.round(n * 1e6) / 1e6, !!force).then(function (r) {
+        if (r.full != null) { sheet.innerHTML = "<p>" + e(X.putAsk(r.a1, r.full)) + '</p><div class="tl-acts"><button type="button" class="tl-b go">' + X.replace + '</button><button type="button" class="tl-b no">' + X.cancel + "</button></div>"; wrap.hidden = false; sheet.querySelector(".go").onclick = function () { shut(); put(v, true); }; sheet.querySelector(".no").onclick = shut; return; }
+        host.toast(X.putOk(r.a1));
+      }, function () { host.toast(X.hs.failed); });
+    }
+
+    // ---------- the number pad on the phone ----------
+    function closePad() { pad.hidden = true; pad.innerHTML = ""; if (cur) { cur.classList.remove("cur"); cur = null; } box.classList.remove("padded"); }
+    function openPad(i, f) {
+      if (cur) cur.classList.remove("cur");
+      cur = i; i.classList.add("cur"); i.dataset.fresh = "1";
+      var len = f.t === "len" || (f.t === "raw"), six = pad.dataset.six === "1";
+      var frs = six ? ["1/16", "3/16", "5/16", "7/16", "9/16", "11/16", "13/16", "15/16"] : ["1/8", "1/4", "3/8", "1/2", "5/8", "3/4", "7/8"];
+      pad.innerHTML = (len ? '<div class="tl-frs">' + frs.map(function (x) { return '<button type="button" data-p="' + x + '">' + x + "</button>"; }).join("") + '<button type="button" class="tog" data-p="tog">' + (six ? "8ths" : "16ths") + "</button></div>" : "") +
+        '<div class="tl-keys">' + [["7", "8", "9", "bk"], ["4", "5", "6", len ? "'" : "C"], ["1", "2", "3", len ? '"' : ""], ["0", ".", len ? "/" : "", "next"]].map(function (r) { return r.map(function (k) { return k ? '<button type="button" data-p="' + e(k) + '"' + (k === "next" ? ' class="eq"' : /['"]/.test(k) ? ' class="u"' : /\d|\./.test(k) ? "" : ' class="op"') + ">" + (k === "bk" ? "\u232b" : k === "next" ? X.next : k === "'" ? "ft \u2032" : k === '"' ? "in \u2033" : k) + "</button>" : "<span></span>"; }).join(""); }).join("") + "</div>";
+      pad.hidden = false; box.classList.add("padded");
+      all("[data-p]", pad).forEach(function (b) { b.onclick = function () { key(b.getAttribute("data-p"), f); }; });
+      setTimeout(function () { if (cur === i) i.scrollIntoView({ block: "center" }); }, 30);
+    }
+    function key(k, f) {
+      var i = cur; if (!i) return;
+      if (k === "tog") { pad.dataset.six = pad.dataset.six === "1" ? "" : "1"; var fresh = i.dataset.fresh; openPad(i, f); i.dataset.fresh = fresh; return; }
+      if (k === "next") { if (!i.classList.contains("bad")) { var o = specAt(i); if (o) i.value = shown(o.o, o.f); } nextOf(i); return; }
+      var s = i.dataset.fresh === "1" && k !== "bk" ? "" : i.value; i.dataset.fresh = "";
+      if (k === "bk") s = s.slice(0, -1); else if (k === "C") s = "";
+      else if (/\//.test(k) && k.length > 1) { if (/\/\d/.test(s)) return; s += (/\d$/.test(s) ? " " : /'$/.test(s) ? " " : "") + k; }
+      else if (k === "'" || k === '"') { if (!/\d$/.test(s) || s.indexOf(k) >= 0) return; s += k + (k === "'" ? " " : ""); }
+      else s += k;
+      if (s.length > 22) return;
+      i.value = s; i.oninput();
+    }
+    function specAt(i) { return i.getAttribute("data-at") == null || view === "house" ? null : specOf(i.getAttribute("data-at"), i.getAttribute("data-k")); }
+
+    // ---------- feet and inches ----------
+    var C = { tape: [], cur: "", acc: null, op: "", res: null, unit: S.unit || "", six: false, err: "" };
+    function parseCur() {                                    // what is being typed → a value. A bare number is a number (it becomes inches when added to a length)
+      var s = C.cur; if (!s) return null;
+      if (/(mm|cm|m)$/.test(s)) return { v: TL.len(s), d: 1 };
+      if (/^\d*\.?\d*$/.test(s)) return s === "." ? null : { v: parseFloat(s), d: 0 };
+      var n = TL.len(s, "in"); return n == null ? null : { v: n, d: 1 };
+    }
+    function times() { return C.op === "*" || C.op === "/" || C.tape.some(function (t) { return t.op === "*" || t.op === "/"; }); }
+    function say(a, plain) {                                // a value as he would write it
+      if (!a) return ""; if (a.d === 0) return plain ? TL.n(a.v, 4) : F(a.v);
+      if (a.d === 1) return F(a.v); if (a.d === 2) return TL.n(a.v / 144) + " " + X.sqft; return TL.n(a.v / 1728) + " " + X.cuft;
+    }
+    function apply() {
+      var b = parseCur(); if (C.cur && (!b || !isFinite(b.v))) { C.err = X.bad; return false; }
+      if (!C.cur) return true;
+      if (C.acc == null) { C.acc = b; C.tape.push({ op: "", a: b, n: b.d === 0 }); }
+      else { var r = TL.op(C.acc, C.op, b); if (r.err) { C.err = X.calc[r.err]; return false; } C.tape.push({ op: C.op, a: b, n: b.d === 0 && (C.op === "*" || C.op === "/" || C.acc.d === 0) }); C.acc = r; }
+      C.cur = ""; return true;
+    }
+    function feetKey(k) {
+      C.err = "";
+      if (k === "C") { C.tape = []; C.cur = ""; C.acc = C.res = null; C.op = ""; }
+      else if (k === "bk") { if (C.cur) C.cur = /(mm|cm|m)$/.test(C.cur) ? C.cur.replace(/\s*(mm|cm|m)$/, "") : C.cur.slice(0, -1); else if (!C.op) C.res = null; }
+      else if (/^[-+*\/]$/.test(k) && k !== "/" || k === "div") {
+        k = k === "div" ? "/" : k;
+        if (!C.cur && C.acc == null && C.res) { C.acc = C.res; C.tape = [{ op: "", a: C.res, n: C.res.d === 0 }]; }
+        else if (!C.cur && C.acc == null) return drawFeetNow(); else if (!apply()) return drawFeetNow();
+        C.res = null; C.op = k;
+      } else if (k === "=") { if (!apply()) return drawFeetNow(); if (C.acc == null) return drawFeetNow(); C.res = C.acc; C.resN = times(); C.tape.push({ op: "=", a: C.acc, n: C.resN }); C.acc = null; C.op = ""; }
+      else {
+        if (C.res && C.acc == null && !C.cur) { C.tape = []; C.res = null; }
+        var s = C.cur, inPart = s.split("'").pop();
+        if (/(mm|cm|m)$/.test(s)) return drawFeetNow();
+        if (k === "'") { if (!s || /['"\/]/.test(s)) return; s += "'"; }
+        else if (k === '"') { if (!inPart || /["\/]/.test(inPart)) return; s += '"'; }
+        else if (k === "/") { var q = inPart.split('"').pop(); if (!q || /[\/.]/.test(q)) return; s += "/"; }
+        else if (k === ".") { var g = s.split(/['"\/]/).pop(); if (g.indexOf(".") >= 0 || /\//.test(inPart)) return; s += (g ? "" : "0") + "."; }
+        else if (/^\d$/.test(k)) { if (s.length > 18) return; s += k; }
+        else if (/^\d+\/\d+$/.test(k)) { if (/\//.test(inPart)) return; if (inPart && !/"$/.test(inPart)) s += '"'; s += k; }
+        C.cur = s;
+      }
+      drawFeetNow();
+    }
+    function unitKey(u) { if (/^\d*\.?\d+$/.test(C.cur)) { C.cur += " " + u; return drawFeetNow(); } C.unit = C.unit === u ? "" : u; S.unit = C.unit; keep(); drawFeetNow(); }
+    function drawFeet() {
+      body.className = "tl-body feet";
+      body.innerHTML = '<div class="tl-disp"><div class="tl-tape"></div><div class="tl-cur"></div><div class="tl-sub"></div></div>' + (host.put ? '<div class="tl-cells"></div>' : "") +
+        '<div class="tl-units"><button type="button" data-u="mm">mm</button><button type="button" data-u="cm">cm</button><button type="button" data-u="m">m</button><button type="button" class="c" data-c="C">C</button></div><div class="tl-frs"></div>' +
+        '<div class="tl-keys">' + [["'", "ft \u2032", "u"], ['"', "in \u2033", "u"], ["/", "/", "u"], ["bk", "\u232b", "op"], ["7"], ["8"], ["9"], ["div", "\u00f7", "op"], ["4"], ["5"], ["6"], ["*", "\u00d7", "op"], ["1"], ["2"], ["3"], ["-", "\u2212", "op"], ["0"], ["."], ["=", "=", "eq"], ["+", "+", "op"]].map(function (k) { return '<button type="button" data-c="' + e(k[0]) + '"' + (k[2] ? ' class="' + k[2] + '"' : "") + ">" + (k[1] || k[0]) + "</button>"; }).join("") + "</div>";
+      all("[data-c]").forEach(function (b) { b.onclick = function () { feetKey(b.getAttribute("data-c")); }; });
+      all("[data-u]").forEach(function (b) { b.onclick = function () { unitKey(b.getAttribute("data-u")); }; });
+      drawFeetNow();
+    }
+    function drawFeetNow() {
+      var tp = body.querySelector(".tl-tape"); if (!tp) return;
+      var SG = { "*": "\u00d7 ", "/": "\u00f7 ", "-": "\u2212 ", "+": "+ ", "=": "= ", "": "" }, a = C.cur ? parseCur() : C.res || C.acc, plain = C.res ? C.resN : times();
+      tp.innerHTML = C.tape.slice(-6).map(function (r) { return "<div>" + SG[r.op] + e(say(r.a, r.n && plain)) + "</div>"; }).join("") + (C.op && !C.cur ? "<div>" + SG[C.op] + "</div>" : "");
+      body.querySelector(".tl-cur").textContent = (C.cur && C.op ? SG[C.op] : "") + (C.cur ? C.cur.replace(/'/g, "\u2032 ").replace(/"/g, "\u2033 ").trim() : a ? say(a, plain) : '0"');
+      var s = "";
+      if (C.err) s = C.err;
+      else if (a && isFinite(a.v)) {
+        var mm = a.v * 25.4, U = { mm: [TL.n(mm, 1), TL.n(a.v * 645.16, 0), ""], cm: [TL.n(mm / 10, 2), TL.n(a.v * 6.4516, 1), ""], m: [TL.n(mm / 1000, 3), TL.n(a.v * 0.00064516, 3), TL.n(a.v * 0.000016387064, 3)] };
+        if (a.d === 1 || (a.d === 0 && !plain)) s = (C.cur && a.d === 0 ? F(a.v) : TL.fmtIn(a.v)) + "  \u00b7  " + TL.n(a.v / 12, 3) + " ft" + (C.unit ? "  \u00b7  " + U[C.unit][0] + " " + C.unit : "");
+        else if (a.d === 2) s = TL.n(a.v / 1296) + " sq yd" + (C.unit ? "  \u00b7  " + U[C.unit][1] + " " + C.unit + "\u00b2" : "");
+        else if (a.d === 3) s = TL.n(a.v / 46656) + " " + X.cuyd + (C.unit === "m" ? "  \u00b7  " + U.m[2] + " m\u00b3" : "");
+      }
+      var sb = body.querySelector(".tl-sub"); sb.textContent = s; sb.classList.toggle("err", !!C.err);
+      all("[data-u]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-u") === C.unit); });
+      var fr = body.querySelector(".tl-frs"), list = C.six ? ["1/16", "3/16", "5/16", "7/16", "9/16", "11/16", "13/16", "15/16"] : ["1/8", "1/4", "3/8", "1/2", "5/8", "3/4", "7/8"];
+      fr.innerHTML = list.map(function (x) { return '<button type="button" data-c="' + x + '">' + x + "</button>"; }).join("") + '<button type="button" class="tog">' + (C.six ? "8ths" : "16ths") + "</button>";
+      all("[data-c]", fr).forEach(function (b) { b.onclick = function () { feetKey(b.getAttribute("data-c")); }; }); fr.querySelector(".tog").onclick = function () { C.six = !C.six; drawFeetNow(); };
+      var ce = body.querySelector(".tl-cells");
+      if (ce) {
+        var o = [], z = C.res || (C.cur ? a : null);
+        if (z && isFinite(z.v)) { if (z.d === 0 && plain) o = [[TL.n(z.v, 4), z.v]]; else if (z.d < 2) o = [[TL.n(z.v / 12, 4) + " ft", Math.round(z.v / 12 * 1e4) / 1e4], [F(z.v), F(z.v)], [TL.n(z.v, 3) + " in", Math.round(z.v * 1e4) / 1e4]]; else if (z.d === 2) o = [[TL.n(z.v / 144) + " sq ft", TL.r2(z.v / 144)]]; else o = [[TL.n(z.v / 46656) + " cu yd", TL.r2(z.v / 46656)], [TL.n(z.v / 1728) + " cu ft", TL.r2(z.v / 1728)]]; }
+        ce.innerHTML = o.length ? "<small>" + X.toCell + ":</small>" + o.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + e(x[0]) + "</button>"; }).join("") : "<small>" + X.toCell + ": \u2013</small>";
+        all("button", ce).forEach(function (b) { b.onclick = function () { put(o[+b.getAttribute("data-i")][1]); }; });
+      }
+    }
+    // a real keyboard (the sheet window)
+    function onKey(x) {
+      if (view !== "feet" || x.metaKey || x.ctrlKey || x.altKey || !wrap.hidden) return;
+      var k = x.key, m = { Enter: "=", "=": "=", Backspace: "bk", Escape: "C", Delete: "C", x: "*", X: "*", "*": "*", "+": "+", "-": "-", ",": ".", " ": '"', "\u2032": "'", "\u2033": '"' };
+      if (k === "/" && !/\d$/.test(C.cur)) k = "div"; else k = m[k] || k;                                         // 1/2 while typing, divide after a number is done
+      if (/^(\d|\.|'|"|\/|\*|\+|-|=|bk|C|div)$/.test(k)) { x.preventDefault(); feetKey(k); }
+    }
+    if (!host.touch) document.addEventListener("keydown", onKey);
+
+    // ---------- the house: numbers from the plans and what he measured ----------
+    function overlay() {                                      // measurements still on this phone count too
+      if (!D || !D.items) return; var by = {}; D.items.forEach(function (x) { by[x.i] = x; });
+      Q.forEach(function (q) { if (q.p !== D.project) return; q.items.forEach(function (m) { var it = by[m.i]; if (it) setOn(it, m); }); });
+    }
+    function setOn(it, m) {
+      it.o = it.o || {};
+      if (m.undo) { if (it.o[m.k] != null) { it.f[m.k] = it.o[m.k]; delete it.o[m.k]; } return; }
+      if (it.o[m.k] == null) it.o[m.k] = it.f[m.k] != null ? it.f[m.k] : "?"; it.f[m.k] = m.v;
+    }
+    function refresh(project, quiet) {
+      if (!host.load || loading) return Promise.resolve();
+      loading = true; fail = ""; if (!quiet) draw();
+      return host.load(project || (D && D.project) || "").then(function (r) {
+        loading = false; D = { projects: r.projects || [], project: r.project || "", items: r.items || [], at: Date.now() }; overlay(); host.set("tl_house", JSON.stringify(D));
+        if (!quiet || view === "house" && !body.querySelector("input:focus") && !cur) draw(); else top();
+      }, function (x) { loading = false; fail = x && x.code === "bad_action" ? X.hs.old : D && D.items ? "" : X.hs.offline; if (!quiet) draw(); });
+    }
+    function saveQ() { host.set("tl_q", JSON.stringify(Q)); }
+    var sending = false;
+    function flush() {
+      if (sending || !Q.length || !host.measure) return Promise.resolve();
+      sending = true; var q = Q[0];
+      return host.measure(q.p, q.items).then(function () { sending = false; Q.shift(); saveQ(); redrawWait(); return flush(); }, function (x) {
+        sending = false; if (x && x.code && x.code !== "server" && x.code !== "bad_action" && x.code !== "bad_key") { Q.shift(); saveQ(); redrawWait(); return flush(); }      // the sheet says no: that line is gone, don't block the rest
+        redrawWait(); throw x || {};
+      });
+    }
+    function waiting() { return '<div class="tl-wait"><span>' + e(X.hs.waiting(Q.length)) + '</span><button type="button" class="tl-b" data-send="1">' + X.hs.sendNow + "</button></div>"; }
+    function wireWaiting() { all("[data-send]").forEach(function (b) { b.onclick = function () { b.disabled = true; flush().then(function () { host.toast(X.hs.saved); }, function () { host.toast(X.hs.failed); }).then(redrawWait); }; }); }
+    function redrawWait() { var w = body.querySelector(".tl-wait"); if (!w) return; if (!Q.length) w.remove(); else { w.outerHTML = waiting(); wireWaiting(); } }
+    function pickHouse() {
+      closePad();
+      function list() { return '<h3>' + X.hs.pick + "</h3>" + (D && D.projects.length ? D.projects.map(function (p) { return '<button type="button" class="tl-li' + (p === D.project ? " on" : "") + '" data-pr="' + e(p) + '"><b>' + e(p) + "</b></button>"; }).join("") : '<div class="tl-empty">' + (loading ? X.hs.loading : fail || X.hs.none) + "</div>") + '<div class="tl-acts"><button type="button" class="tl-b" data-re="1">' + X.hs.refresh + '</button><button type="button" class="tl-b" data-no="1">' + X.close + "</button></div>"; }
+      function wire() {
+        all("[data-pr]", sheet).forEach(function (b) { b.onclick = function () { shut(); var p = b.getAttribute("data-pr"); if (p !== D.project) { D.project = p; D.items = null; H.open = ""; } refresh(p); }; });
+        sheet.querySelector("[data-no]").onclick = shut; sheet.querySelector("[data-re]").onclick = function () { sheet.querySelector("[data-re]").textContent = X.hs.loading; refresh().then(function () { if (!wrap.hidden) { sheet.innerHTML = list(); wire(); } }); };
+      }
+      wrap.hidden = false; sheet.innerHTML = list(); wire();
+      if (!D || !D.projects.length) refresh("", true).then(function () { if (!wrap.hidden) { sheet.innerHTML = list(); wire(); } });
+    }
+    function planSheet(kind) {
+      var st = V(view), a = planList(kind, D.items, st);
+      sheet.innerHTML = "<h3>" + e(D.project.split(",")[0]) + '</h3><input type="search" class="tl-find" placeholder="' + X.hs.find + '"><div class="tl-list"></div><div class="tl-acts"><button type="button" class="tl-b" data-no="1">' + X.close + "</button></div>";
+      wrap.hidden = false; sheet.querySelector("[data-no]").onclick = shut;
+      function list(q) {
+        var el = sheet.querySelector(".tl-list"); q = q.toLowerCase();
+        el.innerHTML = a.map(function (x, i) { return q && (x.name + " " + x.sub).toLowerCase().indexOf(q) < 0 ? "" : '<button type="button" class="tl-li' + (x.all ? " all" : "") + '" data-i="' + i + '"><b>' + e(x.name) + "</b><span>" + e(x.sub) + "</span></button>"; }).join("") || '<div class="tl-empty">' + X.nothing + "</div>";
+        all("[data-i]", el).forEach(function (b) { b.onclick = function () { var x = a[+b.getAttribute("data-i")]; shut(); if (x.fill) Object.assign(st, x.fill); else { st.p = (st.p || []).filter(function (p) { return p.list || DEF[view].shapes[p.shape].some(function (f) { return f.t !== "opt" && p[f.k]; }); }).concat(JSON.parse(JSON.stringify(x.pieces))); } keep(); drawTool(); body.scrollTop = 0; }; });
+      }
+      sheet.querySelector(".tl-find").oninput = function () { list(this.value); }; list("");
+    }
+    var USES = { ROOM: ["square", "board", "area"], WALL: ["studs"], FOUND: ["concrete"], SLAB: ["concrete"], STAIR: ["stairs"] }, KP = { square: "rooms1", board: "rooms", area: "areas", studs: "walls", concrete: "concrete", stairs: "stairs" };
+    function drawHouse() {
+      body.className = "tl-body house"; var h = "";
+      if (!D || !D.items) {
+        body.innerHTML = '<div class="tl-empty">' + e(loading ? X.hs.loading : fail || (D && D.projects && !D.projects.length ? X.hs.none : X.hs.loading)) + '</div><div class="tl-acts">' + (loading ? "" : '<button type="button" class="tl-b" data-re="1">' + X.hs.tryAgain + "</button>") + "</div>" + (Q.length ? waiting() : "");
+        all("[data-re]").forEach(function (b) { b.onclick = function () { refresh(); }; }); wireWaiting();
+        if (!loading && !fail) refresh();
+        return;
+      }
+      if (H.open) { var one = D.items.filter(function (x) { return x.i === H.open; })[0]; if (one) return drawItem(one); H.open = ""; }
+      var its = D.items.filter(function (x) { return x.t === H.kind; }), lvs = [];
+      its = its.map(function (x) { var i = houseItem(x); i.x = x; if (i.lv && lvs.indexOf(i.lv) < 0) lvs.push(i.lv); return i; }); lvs.sort(); if (H.lv && lvs.indexOf(H.lv) < 0) H.lv = "";
+      h += '<div class="tl-chips scroll">' + KINDS.filter(function (k) { return D.items.some(function (x) { return x.t === k; }); }).map(function (k) { return '<button type="button" data-kind="' + k + '"' + (k === H.kind ? ' class="on"' : "") + ">" + e(X.hs.kinds[k]) + "</button>"; }).join("") + "</div>";
+      if (lvs.length > 1) h += '<div class="tl-chips sm">' + lvs.map(function (l) { return '<button type="button" data-lv="' + l + '"' + (l === H.lv ? ' class="on"' : "") + ">" + e(lv(l)) + "</button>"; }).join("") + "</div>";
+      h += (Q.length ? waiting() : "") + '<input type="search" class="tl-find" placeholder="' + X.hs.find + '" value="' + e(H.find) + '"><div class="tl-tip">' + (H.kind === "ROOF" ? "" : X.hs.hint) + '</div><div class="tl-list"></div>';
+      body.innerHTML = h;
+      function list() {
+        var q = H.find.toLowerCase(), el = body.querySelector(".tl-list");
+        el.innerHTML = its.filter(function (i) { return (!H.lv || i.lv === H.lv) && (!q || (i.name + " " + lv(i.lv)).toLowerCase().indexOf(q) >= 0); }).map(function (i) { return '<button type="button" class="tl-li" data-id="' + e(i.x.i) + '"><b>' + e(i.name) + (i.meas ? ' <i class="tl-m">' + X.hs.meas.toLowerCase() + "</i>" : "") + "</b><span>" + e(i.sub) + "</span></button>"; }).join("") || '<div class="tl-empty">' + X.nothing + "</div>";
+        all("[data-id]", el).forEach(function (b) { b.onclick = function () { if (H.kind === "ROOF") return; H.y = body.scrollTop; H.open = b.getAttribute("data-id"); draw(); body.scrollTop = 0; }; });
+      }
+      list(); wireWaiting(); if (H.y) { body.scrollTop = H.y; H.y = 0; }
+      all("[data-kind]").forEach(function (b) { b.onclick = function () { H.kind = b.getAttribute("data-kind"); H.y = 0; drawHouse(); }; });
+      all("[data-lv]").forEach(function (b) { b.onclick = function () { var l = b.getAttribute("data-lv"); H.lv = H.lv === l ? "" : l; drawHouse(); }; });
+      body.querySelector(".tl-find").oninput = function () { H.find = this.value; list(); };
+    }
+    function drawItem(it) {
+      var i = houseItem(it), fs = fields(it), h = '<div class="tl-card"><div class="tl-ph"><b>' + e(i.name) + "</b><span>" + e(lv(i.lv)) + '</span></div><div class="tl-m3"><small></small><small>' + X.hs.plan + "</small><small>" + X.hs.meas + "</small>";
+      function off(k) { var a = val(it, k, true), b = val(it, k); return b != null && (a == null || Math.abs(a - b) > 0.03); }
+      fs.forEach(function (k) {
+        var m = wasMeasured(it, k), p = val(it, k, true), v = val(it, k);
+        if (m && (k === "l" || k === "w2") && !off(k) && off(k === "l" ? "w2" : "l")) m = false;      // only the other side was measured
+        h += "<label>" + e(X.hs.f[k]) + "</label><b>" + e(say2(k, p)) + '</b><input type="text" autocomplete="off" data-k="' + k + '" value="' + (m && v != null ? e(NUMF[k] ? v : TL.fmt(v)) : "") + '" placeholder="' + (NUMF[k] ? "" : "0' 0\"") + '" aria-label="' + e(X.hs.f[k] + ", " + X.hs.meas) + '"' + (host.touch ? ' readonly inputmode="none"' : "") + ">";
+      });
+      h += '</div><div class="tl-acts"><button type="button" class="tl-b go" data-save="1">' + X.hs.save + "</button>" + (i.meas ? '<button type="button" class="tl-b" data-undo="1">' + X.hs.undo + "</button>" : "") + "</div></div>";
+      var uses = (USES[it.t] || []).map(function (t) { return { t: t, p: planList(KP[t], [it].concat(D.items.filter(function (x) { return x.t === "OPEN" || x.t === "LEVEL"; })), {})[0] }; }).filter(function (u) { return u.p; });
+      if (uses.length) h += '<h3>' + X.hs.use + '</h3><div class="tl-acts">' + uses.map(function (u, n) { return '<button type="button" class="tl-b" data-use="' + n + '">' + icon(u.t) + e(X.name[u.t]) + "</button>"; }).join("") + "</div>";
+      body.innerHTML = h;
+      all("input[data-k]").forEach(function (el) {
+        var k = el.getAttribute("data-k"), f = NUMF[k] ? { t: "num" } : { t: "len", u: /thick|riser_ht|tread|drop/.test(k) || (it.t === "OPEN") ? "in" : "ft" };
+        el._f = f; el.oninput = function () { el.classList.toggle("bad", !!el.value && (f.t === "num" ? TL.num(el.value) : TL.len(el.value, f.u)) == null); };
+        el.onfocus = function () { if (host.touch) openPad(el, f); }; el.onblur = function () { if (f.t === "len" && el.value && !el.classList.contains("bad")) el.value = TL.fmt(TL.len(el.value, f.u)); };
+        el.onkeydown = function (x) { if (x.key === "Enter") { x.preventDefault(); nextOf(el); } };
+      });
+      function store(items) {
+        if (!items.length) return;
+        items.forEach(function (m) { setOn(it, m); }); host.set("tl_house", JSON.stringify(D)); Q.push({ p: D.project, items: items }); saveQ(); closePad();
+        H.open = ""; draw(); flush().then(function () { host.toast(X.hs.saved); }, function () { host.toast(X.hs.queued); redrawWait(); });
+      }
+      body.querySelector("[data-save]").onclick = function () {
+        var v = {}, bad = false, back = [];
+        all("input[data-k]").forEach(function (el) { var k = el.getAttribute("data-k"), s = el.value.trim(), n = s ? (el._f.t === "num" ? TL.num(s) : TL.len(s, el._f.u)) : null; if (s && !(n > 0)) { bad = true; el.classList.add("bad"); return; } if (n == null) { if (wasMeasured(it, k)) back = back.concat(undoItems(it, k)); return; } var was = val(it, k); if (was == null || Math.abs(was - n) > 0.03 || !wasMeasured(it, k)) v[k] = n; });
+        if (bad) return host.toast(X.bad);
+        var a = saveItems(it, v), ks = a.map(function (x) { return x.k; }); store(back.filter(function (b) { return ks.indexOf(b.k) < 0; }).concat(a));
+      };
+      all("[data-undo]").forEach(function (b) { b.onclick = function () { var a = [], seen = {}; fs.forEach(function (k) { undoItems(it, k).forEach(function (x) { if (!seen[x.k]) { seen[x.k] = 1; a.push(x); } }); }); store(a); }; });
+      all("[data-use]").forEach(function (b) { b.onclick = function () { var u = uses[+b.getAttribute("data-use")], st = V(u.t); if (u.p.fill) Object.assign(st, u.p.fill); else st.p = JSON.parse(JSON.stringify(u.p.pieces)); go(u.t); }; });
+    }
+
+
+    var startAt = host.start != null ? host.start : S.last || "";
+    view = startAt && (DEF[startAt] || startAt === "feet" || (startAt === "house" && host.load)) ? startAt : "";
+    draw();
+    return { draw: draw, go: go, refresh: refresh, flush: flush, state: function () { return { view: view, D: D, Q: Q, C: C }; } };
+  }
+  return { mount: mount, DEF: DEF, X: X, planList: planList, houseItem: houseItem, saveItems: saveItems };
+})();
+
+
+/*TOOLS-END*/
+const TA=TOOLS.mount($('tools'),{
+  touch:true, get:k=>ls('bpm_'+k), set:(k,v)=>ls('bpm_'+k,v), toast:m=>toast(m),
+  load:p=>api('toolData',{project:p}).catch(e=>{if(e&&e.auth)openSetup();throw e;}),
+  measure:(p,items)=>api('toolMeasure',{project:p,items}),
+  share:async text=>{
+    try{if(navigator.share){await navigator.share({text});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+    try{await navigator.clipboard.writeText(text);toast(t('copied'));}catch(e){}
+  }
+});
+let toolsAt=0;
+function openTools(){
+  if(cur==='calc')return TA.go('');                       // a second tap on the tab goes to all tools
+  show('calc');
+  if(S.me&&navigator.onLine&&Date.now()-toolsAt>300000){toolsAt=Date.now();TA.refresh('',true);}
+  sendMeasured();
 }
-function renderCalc(){
-  const tp=$('cTape');tp.innerHTML='';
-  C.tape.slice(-6).forEach(r=>{const d=document.createElement('div');d.textContent=(r.op==='='?'= ':r.op==='-'?'− ':r.op==='+'?'+ ':'')+fmtLen(r.v);tp.appendChild(d);});
-  if(C.op&&!C.cur){const d=document.createElement('div');d.textContent=C.op==='-'?'−':'+';tp.appendChild(d);}
-  const curV=C.cur?parseLen(C.cur):null;
-  const shown=C.cur?prettyCur(C.cur):C.result!==null?fmtLen(C.result):C.acc!==null?fmtLen(C.acc):'0"';
-  $('cCur').textContent=(C.cur&&C.op?(C.op==='-'?'− ':'+ '):'')+shown;
-  const v=C.cur?curV:C.result!==null?C.result:C.acc;
-  let sub='';
-  if(v!=null&&isFinite(v)){sub=fmtInches(v);if(C.unit)sub+='  ·  '+fmtMetric(v,C.unit);}
-  $('cSub').textContent=sub;
-  document.querySelectorAll('#cUnits button').forEach(b=>b.classList.toggle('on',b.dataset.u===C.unit));
-  const fr=$('cFr'),list=C.sixteenths?['1/16','3/16','5/16','7/16','9/16','11/16','13/16','15/16']:['1/8','1/4','3/8','1/2','5/8','3/4','7/8'];
-  fr.innerHTML='';
-  list.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.dataset.k=x;fr.appendChild(b);});
-  if(!C.sixteenths){const b=document.createElement('button');b.className='tog';b.textContent='16ths';b.dataset.k='tog';fr.appendChild(b);}
-  else{fr.style.gridTemplateColumns='repeat(9,1fr)';const b=document.createElement('button');b.className='tog';b.textContent='8ths';b.dataset.k='tog';fr.appendChild(b);}
-  if(!C.sixteenths)fr.style.gridTemplateColumns='repeat(8,1fr)';
-}
-$('cKeys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)calcKey(b.dataset.k);});
-$('cFr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='tog'){C.sixteenths=!C.sixteenths;renderCalc();}else calcKey(b.dataset.k);});
-$('cUnits').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;C.unit=C.unit===b.dataset.u?'':b.dataset.u;ls('bpm_unit',C.unit);renderCalc();});
+function sendMeasured(){if(S.me&&navigator.onLine)TA.flush().catch(()=>{});}
+window.addEventListener('online',sendMeasured);
 
 /* =========================================================
    START
    ========================================================= */
 applyText();
 obAll().then(a=>Promise.all(a.filter(x=>x.status==='editing').map(x=>{x.status='waiting';return obPut(x);}))).catch(()=>{}).then(()=>{
-  if(!S.me)openSetup();else{goHome();refreshLists(true);sendOutbox();}
+  if(!S.me)openSetup();else{goHome();refreshLists(true);sendOutbox();sendMeasured();}
 });
 setTimeout(loadCv,1500);   // get the scanner engine ready in the background
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
