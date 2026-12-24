@@ -134,6 +134,12 @@ h3.sec{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--m
 .chips{display:flex;flex-wrap:wrap;gap:8px;border-radius:12px;border:1.5px solid transparent}
 .chips button{padding:10px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:16px}
 .chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+/* why did you pay more */
+.whyTop{text-align:center;margin:2px 0 14px}.whyTop b{display:block;font-size:34px;line-height:1.15;color:var(--danger);font-variant-numeric:tabular-nums}.whyTop span{color:var(--muted);font-size:15px}
+.whyC{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;position:relative}
+.whyK{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whyK button{min-height:58px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:650;font-size:16px;padding:6px 8px;line-height:1.2}.whyK button.on{background:var(--green);border-color:var(--green);color:#fff}
+.whyC .amt{margin-top:10px}.whyC input.n{font:inherit;font-size:17px;width:100%;min-height:50px;margin-top:8px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}.whyC input.n:focus{outline:none;border-color:var(--green)}
+.whyC .rm{width:44px;height:44px;color:var(--muted);font-size:18px}.whyL{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;padding:0 4px;min-height:44px}.whyL .bad{color:var(--danger)}.whyL .fine{color:var(--ok)}
 .switch{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:16px;padding:4px 2px}
 .switch input{width:26px;height:26px;accent-color:var(--accent);flex:none}
 /* viewer */
@@ -410,6 +416,13 @@ input[type=file]{display:none}
   <div class="bottom"><button class="btn primary" id="btnSaveEntry" data-t="save"></button><button class="btn secondary danger" id="btnDelEntry" data-t="deleteEntry" style="display:none"></button></div>
 </section>
 
+<!-- WHY DID YOU PAY MORE -->
+<section id="why" class="screen">
+  <div class="top"><button class="iconbtn" id="whyBack" aria-label="back">‹</button><h2 data-t="whyTitle"></h2><span style="width:44px"></span></div>
+  <div class="body" id="whyBody"></div>
+  <div class="bottom"><button class="btn primary" id="whySave" data-t="save"></button><button class="btn secondary" id="whyLater" data-t="whyLater"></button></div>
+</section>
+
 <!-- VIEW RECEIPT -->
 <section id="viewer" class="screen">
   <div class="top"><button class="iconbtn" id="viewBack" aria-label="back">‹</button><h2 id="viewTitle" style="font-size:15px"></h2><button class="link" id="viewShare" data-t="share"></button></div>
@@ -434,7 +447,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 
 /* =========================================================
@@ -492,6 +505,10 @@ const STR = {en:{
   tooLate:h=>`The ${h}-hour window to change this is over. Change it in the sheet.`, notYours:'Only the person who entered it can change it.',
   legacyPayment:'This payment was entered before this update. Change it in the sheet.', rowMissing:'This entry is not in FR1 anymore.',
   notFoundEntry:'This entry was already deleted.', thisPayment:'this payment', outboxNote:'Not sent yet. Your changes go out when you tap Save.',
+  whyTitle:'Why did you pay more?', whyLater:'Ask me later', whyMore:'more than the price', whySub:(w,p,f,x)=>`${w}: the price is ${p}, now it comes to ${f}.${x?' '+x+' of it already has a reason.':''}`,
+  whyK:{added:'I added work',left:'Not in the quote',delay:'Delay or mistake',price:'Price went up'},
+  whyN:{'':'What was it for?',added:'What did you add?',left:'What was left out?',delay:'What happened?',price:'What cost more?'},
+  whyAnother:'+ Another reason', whyLeft:m=>m+' without a reason', whyAll:'✓ All of it has a reason', whyTooMuch:m=>m+' too much', whyPick:'Pick a reason for each amount.',
   keepAsIs:'Keep it as it was', rSaved:'Receipt in Drive', inSheetRow:r=>'In the BP sheet · row '+r
 }};
 const lang='en';
@@ -1102,7 +1119,7 @@ function buildPayload(e,amt){
   const f=e.f,k=e.kind,R=e.receipt,isInc=k==='Income',p=k==='Contractor'?pendingById(f.pendingId):null;
   return {cid:e.cid,kind:isInc?'Income':'Expense',date:f.date||todayStr(),project:f.project,amount:amt,description:String(f.description||'').trim(),
     category:isInc?'':f.category,phase:isInc?'':f.phase,type:isInc?'':f.type,method:isInc?'':f.method,invoice:isInc?'':String(f.invoice||'').trim(),
-    nonessential:!isInc&&!!f.nonessential,pending:p?{jobId:p.jobId,slot:p.slot,job:p.job}:null,fileId:R.fileId||null,name:R.name||'Receipt.pdf',
+    nonessential:!isInc&&!!f.nonessential,pending:p?{jobId:p.jobId,slot:p.slot,job:p.job}:null,why:p?(e.why||[]):undefined,fileId:R.fileId||null,name:R.name||'Receipt.pdf',
     vendor:p?(p.company||p.name||''):String(f.vendor||(e.read&&e.read.vendor)||'').slice(0,80)};
 }
 async function saveEntry(force){
@@ -1115,11 +1132,12 @@ async function saveEntry(force){
   else if(!f.project){e.bad.wProject=1;msg=t('needProject');}
   else if(k!=='Income'&&!f.category){e.bad.wCategory=1;msg=t('needCategory');}
   if(msg){renderEntry();toast(msg);return;}
-  if(e.mode==='edit'){saveEdit(buildPayload(e,amt));return;}
+  if(e.mode==='edit'){if(await askWhy(e,amt))return;saveEdit(buildPayload(e,amt));return;}
   if(!force&&e.mode!=='outbox'){
     const dup=findDuplicate(k,amt,f.date);
     if(dup){sheet(t('dupTitle'),t('dupNote',fmtDay(dup.d).replace(t('today'),'today'),fmt$(dup.amount),dup.desc),[{label:t('saveAnyway'),kind:'primary',fn:()=>saveEntry(true)}]);return;}
   }
+  if(await askWhy(e,amt))return;
   let pdf=R.pdf||null;
   if(R.kind==='scan'){if(!await waitPdf())return;pdf=doc.pdf;if(R.fileGen!==doc.gen)R.fileId=null;}
   const isInc=k==='Income';
@@ -1132,6 +1150,57 @@ async function saveEntry(force){
   toast(navigator.onLine?t('savedSending'):t('savedOffline'));
   sendOutbox();
 }
+
+/* ---------- why did you pay more? (asked when a contractor payment goes over the price) ---------- */
+// The numbers come with the open invoice (p.b), so it also works with no signal. Nothing is asked when the price is not known.
+let W=null;
+async function overPrice(e,amt){
+  const p=e.kind==='Contractor'?pendingById(e.f.pendingId):null,b=p&&p.b;
+  if(!b||b.jp==null)return null;
+  let wait=0;                                   // other payments of this job still waiting on this phone
+  try{(await obAll()).forEach(it=>{const q=it.payload;if(it.cid!==e.cid&&q&&q.pending&&q.pending.jobId===p.jobId)wait+=(Number(q.amount)||0)-(q.why||[]).reduce((s,x)=>s+x.a,0);});}catch(x){}
+  const fin=b.o+Math.max(b.jp,b.paid+wait+amt),over=Math.round((fin-b.p-b.xs)*100)/100;
+  return over>Math.max(100,b.p*0.01)?{who:b.who,price:b.p,fin,over,xs:b.xs}:null;
+}
+async function askWhy(e,amt){                   // true = the question is on the screen now
+  const o=await overPrice(e,amt);
+  if(!o){if(e.why&&e.why.length)e.why=[];return false;}
+  const sum=(e.why||[]).reduce((s,x)=>s+x.a,0);
+  if(e.whyFor===o.over||(e.mode==='edit'&&Math.abs(sum-o.over)<0.01))return false;
+  W={e,o,items:(e.why||[]).map(x=>({k:x.k,a:String(x.a),n:x.n}))};
+  if(!W.items.length)W.items.push({k:'',a:String(o.over),n:''});
+  show('why');renderWhy();$('whyBody').scrollTop=0;return true;
+}
+const whySum=()=>W.items.reduce((s,x)=>s+(x.k?Math.abs(parseMoney(x.a)):0),0);
+function renderWhy(){
+  const o=W.o,B=$('whyBody');B.innerHTML='';
+  const el=(tag,cls,txt)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;return d;};
+  const top=el('div','whyTop');top.append(el('b','',fmt$(o.over).replace(/\.00$/,'')),el('span','',t('whyMore')),el('br'),el('span','',t('whySub',o.who,fmt$(o.price).replace(/\.00$/,''),fmt$(o.fin).replace(/\.00$/,''),o.xs>0?fmt$(o.xs).replace(/\.00$/,''):'')));B.append(top);
+  W.items.forEach((x,i)=>{
+    const c=el('div','whyC'),ks=el('div','whyK');
+    Object.keys(STR.en.whyK).forEach(k=>{const b=el('button',x.k===k?'on':'',STR[lang].whyK[k]);b.type='button';b.dataset.k=k;b.onclick=()=>{x.k=k;ks.querySelectorAll('button').forEach(q=>q.classList.toggle('on',q===b));n.placeholder=STR[lang].whyN[k];whyLeft();};ks.append(b);});
+    const am=el('div','amt'),ai=el('input','a');ai.inputMode='decimal';ai.autocomplete='off';ai.setAttribute('enterkeyhint','done');ai.setAttribute('aria-label',t('lAmount'));ai.value=x.a?Number(x.a).toLocaleString('en-US',{maximumFractionDigits:2}):'';ai.oninput=()=>{x.a=String(Math.abs(parseMoney(ai.value))||'');whyLeft();};
+    am.append(el('span','','$'),ai);
+    if(W.items.length>1){const r=el('button','rm','✕');r.type='button';r.setAttribute('aria-label','remove');r.onclick=()=>{W.items.splice(i,1);renderWhy();};am.append(r);}
+    const n=el('input','n');n.maxLength=160;n.autocapitalize='sentences';n.setAttribute('enterkeyhint','done');n.placeholder=STR[lang].whyN[x.k||''];n.value=x.n;n.oninput=()=>{x.n=n.value;};
+    c.append(ks,am,n);B.append(c);
+  });
+  const l=el('div','whyL');l.append(el('button','link',t('whyAnother')),el('span'));l.firstChild.type='button';l.firstChild.style.padding='10px 0';l.firstChild.id='whyMore';
+  l.firstChild.onclick=()=>{const r=Math.round((W.o.over-W.items.reduce((s,x)=>s+Math.abs(parseMoney(x.a)),0))*100)/100;W.items.push({k:'',a:r>0?String(r):'',n:''});renderWhy();$('whyBody').scrollTop=99999;};
+  B.append(l);whyLeft();
+}
+function whyLeft(){
+  const r=Math.round((W.o.over-whySum())*100)/100,s=$('whyBody').querySelector('.whyL span'),m=fmt$(Math.abs(r)).replace(/\.00$/,'');
+  s.className=Math.abs(r)<0.5?'fine':'bad';s.textContent=Math.abs(r)<0.5?t('whyAll'):r>0?t('whyLeft',m):t('whyTooMuch',m);
+}
+function whyDone(items){const e=W.e;e.why=items;e.whyFor=W.o.over;W=null;if(entry!==e)return;show('entry');saveEntry(true);}
+$('whySave').onclick=()=>{
+  if(!W)return;const a=W.items.filter(x=>Math.abs(parseMoney(x.a))>0);
+  if(!a.length||a.some(x=>!x.k)){toast(t('whyPick'));return;}
+  whyDone(a.map(x=>({k:x.k,a:Math.abs(parseMoney(x.a)),n:x.n.trim()})));
+};
+$('whyLater').onclick=()=>{if(W)whyDone([]);};
+$('whyBack').onclick=()=>{W=null;openEntry();};
 
 /* ---------- changing a saved entry (for a few hours after saving) ---------- */
 function fmtTime(ms){return new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
@@ -1159,6 +1228,7 @@ async function openEdit(cid){
   ['date','project','category','description','phase','type','method','invoice','nonessential','pendingId','vendor'].forEach(k=>{entry.f[k]=j.f[k];});
   entry.f.amount=j.f.amount==null?'':String(j.f.amount);
   entry.extraPending=j.pending?[j.pending]:[];
+  entry.why=(j.why||[]).map(x=>({k:x.k,a:Math.abs(x.a),n:x.n}));
   entry.receipt={kind:'saved',name:j.file||'Receipt.pdf',row:j.row,pdf:null};
   entry.read={state:'edit'};
   openEntry();
@@ -1207,6 +1277,7 @@ async function openOutboxItem(it){
   const p=it.payload;entry.cid=it.cid;entry.mode='outbox';entry.outboxItem=orig;
   entry.kind=p.pending?'Contractor':p.kind;
   Object.assign(entry.f,{date:p.date,project:p.project,category:p.category,amount:String(p.amount),description:p.description,phase:p.phase,type:p.type,method:p.method,invoice:p.invoice,nonessential:p.nonessential,pendingId:p.pending?p.pending.jobId+'|'+p.pending.slot:''});
+  entry.why=p.why||[];if(entry.why.length)entry.whyFor=null;
   entry.receipt={kind:'pdf',pdf:it.pdf||null,fileId:p.fileId||null,size:it.pdf?it.pdf.size:0,name:p.name||'Receipt.pdf'};
   if(orig.status==='error'){entry.read={state:'outboxErr'};entry.errMsg=STR.en.errFix[orig.err]||STR.en.errFix.server;}
   else entry.read={state:'outbox'};
