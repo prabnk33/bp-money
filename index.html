@@ -429,7 +429,7 @@ input[type=file]{display:none}
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 const MAX_SRC = 2800;                        // longest side of a stored photo (px)
 const MAX_OUT = 2200;                        // longest side of a finished page (px), about 200 dpi on Letter
@@ -1926,7 +1926,7 @@ var TOOLS = (function () {
       kinds: { ROOM: "Rooms", WALL: "Walls", OPEN: "Windows & doors", FOUND: "Foundation", SLAB: "Slabs", STAIR: "Stairs", CEIL: "Ceilings", ROOF: "Roof" },
       f: { l: "Length", w2: "Width", ceil_ht: "Ceiling height", len: "Length", ht: "Height", w: "Width", h: "Height", thick: "Thickness", width: "Width", area: "Square feet", risers: "Steps up", riser_ht: "Step height", tread: "Tread depth", opening_len: "Opening length", opening_w: "Opening width", drop: "Drop", pitch: "Pitch", slope_area: "Roof area" } },
     sz: { high: function (s) { return s + " high"; }, deep: function (s) { return s + " deep"; }, thick: function (s) { return s + " thick"; }, across: function (s) { return s + " across"; }, around: function (s) { return s + " of wall"; }, steps: function (n, a, b) { return n + " steps, " + a + " up and " + b + " deep"; }, times: function (n) { return n + " of them"; }, doors: function (n) { return n + (n === 1 ? " door" : " doors"); }, wins: function (n) { return n + (n === 1 ? " window" : " windows"); }, open: function (n) { return n + (n === 1 ? " opening" : " openings"); }, both: "both sides", minus: "taken away" },
-    nameIt: "Name it", nameEx: "kitchen, garage\u2026",
+    listed: "Prices you did not type come from your price list in the sheet. Type 0 to leave one out.", nameIt: "Name it", nameEx: "kitchen, garage\u2026",
     send: { btn: "Send to a trade", co: "BreezePoint LLC", site: "breezepoint.homes", mode: { ask: "Ask for a price", show: "Show my numbers" }, askHint: "None of your prices go out.", showHint: "Your prices and totals are on it.", part: "What for", both: "Both", house: "House", houseEx: "Street address", to: "Who is it for (if you want)", note: "Scope of work, notes", noteEx: "Example: hang, tape and sand, level 4. Ready January 10.", pdfB: "PDF", text: "Text", total: "Total", copied: "Copied. Paste it into a text or an email.", fail: "The PDF did not load. Check the connection and try again.", saved: "PDF saved.",
       pdf_: { ask: function (t) { return "Price request: " + t; }, show: function (t) { return t + ": how I figured it"; } },
       line: { sf: "Price per sq ft", yd: "Price per yard", ton: "Price per ton", load: "Price per truckload", sq: "Price per square", all: "Price for the whole job" },
@@ -1975,13 +1975,13 @@ var TOOLS = (function () {
   // ---------- the tools ----------
   // calc(v, pieces) → { big, cap, cell, rows: [[label, text, number for the cell]], note, warn, good, draw }
   var PRICES = [];
-  ["dirt", "gravel", "topsoil", "sand"].forEach(function (k) { ["load", "ton", "yard"].forEach(function (u) { if (k === "dirt" && u !== "load") return; PRICES.push(N("price_" + k + "_" + u, "p" + u, { ph: "$", when: function (v) { return v.kind === k && (k === "dirt" || v.per === u); } })); }); });
+  ["dirt", "gravel", "topsoil", "sand"].forEach(function (k) { ["load", "ton", "yard"].forEach(function (u) { if (k === "dirt" && u !== "load") return; PRICES.push(N("price_" + k + "_" + u, "p" + u, { ph: "$", pl: k === "gravel" && u === "ton" ? "stone_slab" : "", when: function (v) { return v.kind === k && (k === "dirt" || v.per === u); } })); }); });
   // the boxes for somebody's bid. id: drywall d, paint p, concrete c; tab: which chip under Prices shows them
   function BIDS(id, tab, per) {
     function on(u) { return function (v) { return v.pr === tab && (!u || v[id + "_per"] === u); }; }
     return [Object.assign(O(id + "_per", "per", per, "sf"), { when: on() }), Object.assign(O(id + "_cov", "cov", X.o.cov, "all"), { when: on() })].concat(Object.keys(per).map(function (u) { return N(u === "all" ? "whole_" + id : "price_" + id + "_" + u, "b" + u, { ph: "$", when: on(u) }); }));
   }
-  var MATS = ["8", "10", "12"].map(function (s) { return N("mprice_sheet_" + s, "msheet", { ph: "$", when: function (v) { return v.pr === "m" && v.sheet === s; } }); }).concat(["mud", "tape", "screws", "primer", "wall", "ceil"].map(function (k) { return N("mprice_" + k, "m" + k, { ph: "$", when: function (v) { return v.pr === "m"; } }); }));
+  var MATS = ["8", "10", "12"].map(function (s) { return N("mprice_sheet_" + s, "msheet", { ph: "$", pl: s === "12" ? "std" : "", when: function (v) { return v.pr === "m" && v.sheet === s; } }); }).concat(["mud", "tape", "screws", "primer", "wall", "ceil"].map(function (k) { return N("mprice_" + k, "m" + k, { ph: "$", pl: { wall: "wallp", ceil: "ceilp" }[k] || k, when: function (v) { return v.pr === "m"; } }); }));
   // the bid's lines under a calculator. n of unit u; mat = the material's cost; conc = 1 for concrete; full = sq ft of whole sheets
   function bidRows(r, v, id, n, u, mat, conc, full) {
     var P = X.bid, whole = v[id + "_per"] === "all", lab = v[id + "_cov"] === "lab", price = whole ? v["whole_" + id] : v["price_" + id + "_" + u], b = TL.bid(n, price, whole, lab, mat), un = P.u[u];
@@ -2011,7 +2011,7 @@ var TOOLS = (function () {
       r.rows.push([P.pct, TL.n(s.pct, 2) + "%", TL.r2(s.pct)], [P.deg, TL.n(s.deg, 1) + "\u00b0", TL.r2(s.deg)]); if (s.one) r.rows.push([P.one, P.oneV(TL.n(s.one, 1)), TL.r2(s.one)]);
       return r; } },
     concrete: { shapes: { slab: [L("l", "len"), L("w", "wid"), L("t", "thick", "in", { d: "4" })], wall: [L("l", "len"), L("h", "ht"), L("t", "thick", "in", { d: "10" })], foot: [L("l", "len"), L("w", "wid", "in"), L("t", "deep", "in")], round: [L("d", "dia", "in"), L("h", "deep"), CNT], steps: [L("w", "wid"), L("rise", "stepH", "in", { d: "7" }), L("run", "stepD", "in", { d: "11" }), N("count", "steps")], area: [N("sf", "sf"), L("t", "thick", "in", { d: "4" })] },
-      f: [N("waste", "waste", { d: "5" }), N("truck", "truck", { d: "10" }), O("pr", "pr", X.o.prc, "y"), N("price", "yd", { ph: "$", when: function (v) { return v.pr === "y"; } })].concat(BIDS("c", "b", X.o.cper)), plan: "concrete", ask: ["sf", "yd", "all"],
+      f: [N("waste", "waste", { d: "5" }), N("truck", "truck", { d: "10" }), O("pr", "pr", X.o.prc, "y"), N("price", "yd", { ph: "$", pl: "conc:3000", when: function (v) { return v.pr === "y"; } })].concat(BIDS("c", "b", X.o.cper)), plan: "concrete", ask: ["sf", "yd", "all"],
       each: function (p) { var y = TL.yards(p); return y == null ? "" : TL.n(y) + " yd"; },
       calc: function (v, ps) {
         var cy = 0, any = false; ps.forEach(function (p) { var y = TL.yards(p); if (y != null) { cy += y; any = true; } }); if (!any) return null;
@@ -2298,7 +2298,8 @@ var TOOLS = (function () {
     // ---------- a tool ----------
     function dflt(f) { return f.t === "opt" ? f.d : f.d || ""; }
     function rawOf(o, f) { return o[f.k] != null ? o[f.k] : dflt(f); }
-    function read(o, fs) { var v = {}; fs.forEach(function (f) { var s = rawOf(o, f); v[f.k] = f.t === "len" ? TL.len(s, f.u) : f.t === "num" ? TL.num(s) : s; }); return v; }
+    function read(o, fs) { var v = {}; fs.forEach(function (f) { var s = rawOf(o, f); v[f.k] = f.t === "len" ? TL.len(s, f.u) : f.t === "num" ? TL.num(s) : s; if (v[f.k] == null && f.pl) v[f.k] = listed(f); }); return v; }
+    function listed(f) { var p = f.pl && D && D.prices && +D.prices[f.pl]; return p > 0 ? p : null; }      // his price list fills in what he did not type; typing 0 turns it off
     function pieces(d, st) {                        // what is on the screen → numbers; a group from the plans is many pieces
       var out = [];
       (st.p || []).forEach(function (p) {
@@ -2312,7 +2313,7 @@ var TOOLS = (function () {
     function field(o, f, at) {
       if (f.when && !f.when(read(o, picks(DEF[view])))) return "";
       if (f.t === "opt") return '<div class="tl-f opt">' + (f.l ? "<label>" + e(f.l) + "</label>" : "") + '<div class="tl-chips">' + Object.keys(f.o).sort(function (a, b) { return /^\d+$/.test(a) ? a - b : 0; }).map(function (k) { return '<button type="button" data-opt="' + k + '" data-at="' + at + '" data-k="' + f.k + '"' + (String(rawOf(o, f)) === k ? ' class="on"' : "") + ">" + e(f.o[k]) + "</button>"; }).join("") + "</div></div>";
-      var ph = f.ph != null ? f.ph : f.t === "len" ? (f.u === "in" ? '0"' : "0' 0\"") : "";
+      var ph = listed(f) ? TL.money(listed(f)) : f.ph != null ? f.ph : f.t === "len" ? (f.u === "in" ? '0"' : "0' 0\"") : "";
       return '<div class="tl-f"><label>' + e(f.l) + '</label><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-at="' + at + '" data-k="' + f.k + '" value="' + e(shown(o, f)) + '" placeholder="' + e(ph) + '" aria-label="' + e(f.l) + '"' + (host.touch ? ' readonly inputmode="none"' : "") + ">" + (f.chips ? '<div class="tl-mini">' + f.chips.map(function (c) { return '<button type="button" data-set="' + e(c) + '" data-at="' + at + '" data-k="' + f.k + '">' + e(f.t === "len" ? c + "\u2033" : c) + "</button>"; }).join("") + "</div>" : "") + "</div>";
     }
     function specOf(at, k) { var d = DEF[view], st = V(view), o = at === "f" ? st : st.p[+at], fs = at === "f" ? d.f : d.shapes[o.shape]; return { o: o, f: fs.filter(function (x) { return x.k === k; })[0] }; }
@@ -2370,6 +2371,7 @@ var TOOLS = (function () {
       h += (r.draw || "") + '<div class="tl-rows">' + r.rows.map(function (x) { return x.h ? '<div class="tl-h">' + e(x.h) + "</div>" : '<div class="tl-r' + (x[3] ? " tall" : "") + '"><span>' + e(x[0]) + "</span><b>" + e(nb(x[1])) + "</b>" + cell(x[2]) + "</div>"; }).join("") + "</div>";
       if (r.acts) h += '<div class="tl-acts">' + r.acts.map(function (a) { return '<button type="button" class="tl-b" data-act="' + a[0] + '" data-by="' + a[1] + '">' + e(a[2]) + "</button>"; }).join("") + "</div>";
       if (r.tip) h += '<div class="tl-tip">' + e(r.tip) + "</div>";
+      if (r.cost && d.f.some(function (f) { return listed(f) && !rawOf(st, f) && (view !== "dirt" || f.when(read(st, picks(d)))); })) h += '<div class="tl-tip">' + X.listed + "</div>";
       h += '<div class="tl-acts">' + (d.ask && host.pdf ? '<button type="button" class="tl-b plan" data-paper="1">' + X.send.btn + "</button>" : host.share && host.touch ? '<button type="button" class="tl-b" data-share="1">' + X.share + "</button>" : "") + '<button type="button" class="tl-b" data-clear="1">' + X.clear + "</button></div>" + (host.put ? '<div class="tl-tip">' + X.toCellHint + "</div>" : "");
       el.innerHTML = h;
       all("[data-act]", el).forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-act"); st[k] = String((+st[k] || 0) + +b.getAttribute("data-by")); keep(); result(); }; });
@@ -2571,7 +2573,7 @@ var TOOLS = (function () {
       if (!host.load || loading) return Promise.resolve();
       loading = true; fail = ""; if (!quiet) draw();
       return host.load(project || (D && D.project) || "").then(function (r) {
-        loading = false; D = { projects: r.projects || [], project: r.project || "", items: r.items || [], co: r.co, jobs: r.jobs, at: Date.now() }; overlay(); host.set("tl_house", JSON.stringify(D));
+        loading = false; D = { projects: r.projects || [], project: r.project || "", items: r.items || [], co: r.co, jobs: r.jobs, prices: r.prices || {}, at: Date.now() }; overlay(); host.set("tl_house", JSON.stringify(D));
         if (!quiet || view === "house" && !body.querySelector("input:focus") && !cur) draw(); else top();
       }, function (x) { loading = false; fail = x && x.code === "bad_action" ? X.hs.old : D && D.items ? "" : X.hs.offline; if (!quiet) draw(); });
     }
