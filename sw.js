@@ -1,7 +1,7 @@
 // Keeps BP Money working with no signal. Only the app's own files are kept here, never receipts or documents.
-const VERSION = 'bpm-v4', LIB = 'bpm-lib-1';           // the big scanner library (13 MB) has its own box, so updates stay small
+const VERSION = 'bpm-v5', LIB = 'bpm-lib-1';           // the big scanner library (13 MB) has its own box, so updates stay small
 const TITLE = '<title>BP Money</title>', PAGE = './index.html', BIG = './lib/opencv.js';
-const CORE = [PAGE, './manifest.json', './scan.js?v=1', './lib/jspdf.umd.min.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/logo.png'];
+const CORE = [PAGE, './manifest.json', './scan.js?v=1', './lib/jspdf.umd.min.js', './lib/pdf.min.js', './lib/pdf.worker.min.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/logo.png'];
 // straight from the site, not a stale browser copy; a WiFi login page instead of the real file doesn't count
 const fresh = async u => {
   const r = await fetch(new Request(u, {cache: 'reload'})), html = /html/.test(r.headers.get('content-type') || '');
