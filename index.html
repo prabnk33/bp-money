@@ -714,7 +714,7 @@ var KIT = (function () {
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '3.3';
+const APP_VERSION = '3.4';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 
 /* =========================================================
@@ -800,7 +800,7 @@ Object.assign(STR.en,{
   labOnly:'Labor only, you buy the material',matIn:'Material is in it',hisPays:'How he wants to be paid',older:'Older ones',paper:'Paper',openPaper:'Open the paper',extra:'Extra work',notUp2:'His proposal isn’t saved yet. Take a picture of it, or pick the PDF.',scanPaper:'Scan the paper',pickPdf:'Pick the PDF or photo',readingProp:'Reading his proposal. This can take a minute…',propNoSignal:'A proposal can only be read with signal. Try again later.',
   propBad:'The paper couldn’t be read.',propBad2:'Type the price. The paper is kept, you can open it any time.',offT:'The numbers on it don’t add up',offP:(a,b)=>`His first price with all changes makes ${a}. The paper says ${b}. Please look at the paper.`,otherCo:c=>'This paper is from '+c,otherCo2:c=>'You picked '+c+'. Is it the right paper?',hisPrice:'His price',propKeep:c=>'It is kept with the job of '+c+'. The price of the job doesn’t change by this.',lookPaper:'See the paper',propSaved:'His proposal is saved',
   // subs
-  noSubs:x=>'Nobody is hired for '+x+' yet.',s_work:'Works now',s_hired:'Hired',s_end:'Finished, not paid in full',s_done:'Paid in full',exWait:'Extra work: waiting',insOut:'Insurance ended',insNo:'No insurance on file',noPrice:'No price',left:'left to pay',paidUp:'Paid',ofPrice:(p,q)=>`Price ${p}, paid ${q}.`,
+  noSubs:x=>'Nobody is hired for '+x+' yet.',s_work:'Works now',s_pause:'On pause, waiting for the next phase',pzPaid:(a,b)=>(b>a?a+' of '+b:a)+(b===1?' phase paid':' phases paid'),pzNext:x=>'comes again '+x,pzNone:'next phase not scheduled',s_hired:'Hired',s_end:'Finished, not paid in full',s_done:'Paid in full',exWait:'Extra work: waiting',insOut:'Insurance ended',insNo:'No insurance on file',noPrice:'No price',left:'left to pay',paidUp:'Paid',ofPrice:(p,q)=>`Price ${p}, paid ${q}.`,
   insOut2:d=>'His insurance ended on '+d+'. Don’t call him to work before the new one is here.',insNo2:()=>'No insurance on file. Don’t let him start before you have it.',hisProp:'His proposal',photos:'Photos',photo1:'Photo',hisBill:'His bill',callHim:'Call him',noPhone:'No phone number for him.',exSoFar:'His extra work so far',photosGo:n=>n===1?'Sending 1 photo…':'Sending '+n+' photos…',photosWait:n=>(n===1?'1 photo waits':n+' photos wait')+' on this phone for signal.',
   x_draft:'Written down, not sent yet',x_client:'Waiting for the client',x_yes:'The client said yes. Tell him',x_sent:'Waiting for his “I agree”',x_agreed:'Agreed',x_no:'Not done',x_asks:'He asks for money',
   exWhat:'What is extra?',exPh:'2 more outlets in the garage',exFirst:'Type his price first.',exClient:(a,f)=>`The client sees ${a}.`+(f?` Your ${f}% is in it.`:''),exEst:'This price can still change',exEst2:'estimated',exOwn:a=>`He gets a link and presses “I agree” to ${a}.`,exDays:'More days',daysN:n=>n===1?'1 more day':n?n+' more days':'No more days',addPhoto:'Add a photo',exNeed:'Write what is extra.',exLater:'Saved on this phone. It goes to the sheet when there is signal, then you can send it to him.',exDone:'This one is finished already.',
@@ -2127,17 +2127,19 @@ function renderSubs(){
   if(!S.subs){B.appendChild(h('div.empty',navigator.onLine?t('loading'):t('findNoSignal')));return;}
   B.appendChild(houseBtn());if(!H)return;
   if(doneHouse(H)){warrHome(B,H);return;}
-  const list=(S.subs.subs[H.h]||[]),grp=[['work',list.filter(s=>s.st==='work')],['hired',list.filter(s=>s.st==='hired')],['end',list.filter(s=>s.st==='end')],['done',list.filter(s=>s.st==='done')]];
+  const list=(S.subs.subs[H.h]||[]),grp=[['work',list.filter(s=>s.st==='work'&&!s.pz)],['pause',list.filter(s=>s.st==='work'&&s.pz)],['hired',list.filter(s=>s.st==='hired')],['end',list.filter(s=>s.st==='end')],['done',list.filter(s=>s.st==='done')]];
   if(!list.length)B.appendChild(h('div.empty',t('noSubs',H.h)));
   grp.forEach(([k,a])=>{if(!a.length)return;B.append(h('h3.sec',t('s_'+k)),h('div.list',a.map(s=>{const w=(s.ex||[]).filter(exWaits).length,bad=s.ins&&(s.ins.st==='ended'||s.ins.st==='none');
-    return h('button.srow',{onclick:()=>page('sub',{h:H.h,j:s.j,t:s.t,c:s.c})},h('span',h('b',s.t),h('small',s.c),w?h('i.y',t('exWait')):null,bad&&k!=='done'?h('i.r',t(s.ins.st==='ended'?'insOut':'insNo')):null),h('em',s.left==null?t('noPrice'):s.left>0?h('span',KIT.usd(s.left,1),h('small',t('left'))):t('paidUp')));})));});
+    return h('button.srow',{onclick:()=>page('sub',{h:H.h,j:s.j,t:s.t,c:s.c})},h('span',h('b',s.t),h('small',s.c),k==='pause'?h('small',pzWord(s.pz)):null,w?h('i.y',t('exWait')):null,bad&&k!=='done'?h('i.r',t(s.ins.st==='ended'?'insOut':'insNo')):null),h('em',s.left==null?t('noPrice'):s.left>0?h('span',KIT.usd(s.left,1),h('small',t('left'))):t('paidUp')));})));});
 }
+// paid for his phase, waiting for the next one: how many payments are made, and the day he comes again
+const pzWord=p=>[p.np?t('pzPaid',p.np,p.of):'',p.nx?t('pzNext',KIT.day(p.nx)):t('pzNone')].filter(Boolean).join(' · ');
 function subOf(a){const l=S.subs&&S.subs.subs&&S.subs.subs[a.h]||[];return l.find(s=>a.j&&s.j===a.j)||l.find(s=>norm(s.t)===norm(a.t)&&norm(s.c)===norm(a.c))||null;}
 PAGES.sub={live:true,title:a=>{const s=subOf(a);return s?s.t:a.t||'';},
   draw:(B,a)=>{
     const s=subOf(a),H=houses().find(x=>x.h===a.h);if(!s){B.appendChild(h('div.empty',t('loading')));return;}
-    B.append(h('div.pp',h('span',h('b',s.c),h('small',[a.h,s.n&&norm(s.n)!==norm(s.c)?s.n:'',t('s_'+s.st)].filter(Boolean).join(' · '))),h('em',s.left==null?t('noPrice'):KIT.usd(s.left,1),h('small',s.left>0?t('left'):t('paidUp')))));
-    if(s.p!=null)B.append(h('p.tip',t('ofPrice',KIT.usd(s.p,1),KIT.usd(s.paid,1))));
+    B.append(h('div.pp',h('span',h('b',s.c),h('small',[a.h,s.n&&norm(s.n)!==norm(s.c)?s.n:'',t('s_'+(s.st==='work'&&s.pz?'pause':s.st))].filter(Boolean).join(' · '))),h('em',s.left==null?t('noPrice'):KIT.usd(s.left,1),h('small',s.left>0?t('left'):t('paidUp')))));
+    if(s.p!=null)B.append(h('p.tip',t('ofPrice',KIT.usd(s.p,1),KIT.usd(s.paid,1))));if(s.st==='work'&&s.pz)B.append(h('p.tip',pzWord(s.pz)));
     if(s.ins&&s.st!=='done'&&(s.ins.st==='ended'||s.ins.st==='none'))B.append(h('div.rcard2',t(s.ins.st==='ended'?'insOut2':'insNo2',s.ins.end?KIT.day(s.ins.end):'')));
     const p=propFor({j:s.j,t:s.t,c:s.c},H),open=s.st!=='done'&&s.j;
     B.append(h('div.til',open?h('button.m1.wide',{onclick:()=>page('extra',{h:a.h,j:s.j})},svg('plus'),t('extra')):null,
