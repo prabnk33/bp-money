@@ -714,7 +714,7 @@ var KIT = (function () {
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 
 /* =========================================================
@@ -803,15 +803,19 @@ Object.assign(STR.en,{
   noSubs:x=>'Nobody is hired for '+x+' yet.',s_work:'Works now',s_hired:'Hired',s_end:'Finished, not paid in full',s_done:'Paid in full',exWait:'Extra work: waiting',insOut:'Insurance ended',insNo:'No insurance on file',noPrice:'No price',left:'left to pay',paidUp:'Paid',ofPrice:(p,q)=>`Price ${p}, paid ${q}.`,
   insOut2:d=>'His insurance ended on '+d+'. Don’t call him to work before the new one is here.',insNo2:()=>'No insurance on file. Don’t let him start before you have it.',hisProp:'His proposal',photos:'Photos',photo1:'Photo',hisBill:'His bill',callHim:'Call him',noPhone:'No phone number for him.',exSoFar:'His extra work so far',photosGo:n=>n===1?'Sending 1 photo…':'Sending '+n+' photos…',photosWait:n=>(n===1?'1 photo waits':n+' photos wait')+' on this phone for signal.',
   x_draft:'Written down, not sent yet',x_client:'Waiting for the client',x_yes:'The client said yes. Tell him',x_sent:'Waiting for his “I agree”',x_agreed:'Agreed',x_no:'Not done',x_asks:'He asks for money',
-  exWhat:'What is extra?',exPh:'2 more outlets in the garage',exFirst:'Type his price first.',exClient:(a,f)=>`The client sees ${a}. Your ${f}% is in it.`,exOwn:a=>`He gets a link and presses “I agree” to ${a}.`,exDays:'More days',daysN:n=>n===1?'1 more day':n?n+' more days':'No more days',addPhoto:'Add a photo',exNeed:'Write what is extra.',exLater:'Saved on this phone. It goes to the sheet when there is signal, then you can send it to him.',exDone:'This one is finished already.',
+  exWhat:'What is extra?',exPh:'2 more outlets in the garage',exFirst:'Type his price first.',exClient:(a,f)=>`The client sees ${a}.`+(f?` Your ${f}% is in it.`:''),exEst:'This price can still change',exEst2:'estimated',exOwn:a=>`He gets a link and presses “I agree” to ${a}.`,exDays:'More days',daysN:n=>n===1?'1 more day':n?n+' more days':'No more days',addPhoto:'Add a photo',exNeed:'Write what is extra.',exLater:'Saved on this phone. It goes to the sheet when there is signal, then you can send it to him.',exDone:'This one is finished already.',
   didSend:'Did you send it?',didSend2:'Then I remember the day.',yesSent:'Yes, it’s sent',emailT:'Email',mTo:'To',mSub:'Subject',mText:'Text',send:'Send',mailSent:'Email sent',needMail:'Check the email address.',mailLimit:'Google’s limit for emails today is reached. Try again tomorrow.',
-  clYes:d=>'The client said yes, '+d,clWait:'Waiting for the client',clAsk:'Ask the client',clSees:a=>'He sees '+a+', your fee is in it',subYes:d=>'He agreed, '+d,subWait:d=>'Sent '+d+', waiting for his “I agree”',subAsks:'He asks for it. Nobody agreed yet',subNot:'He doesn’t have it in writing yet',exNo:'Not done',priceUp:p=>'His price is '+p+' now',exRule:'No paper, no extra pay. His price goes up only after he agrees in writing.',
+  clYes:d=>'The client said yes, '+d,clWait:'Waiting for the client',clAsk:'Ask the client',clSees:(a,f)=>'The client sees '+a+(f?', your fee is in it':''),subYes:d=>'He agreed, '+d,subWait:d=>'Sent '+d+', waiting for his “I agree”',subAsks:'He asks for it. Nobody agreed yet',subNot:'He doesn’t have it in writing yet',exNo:'Not done',priceUp:p=>'His price is '+p+' now',exRule:'No paper, no extra pay. His price goes up only after he agrees in writing.',
   exHand:'He agreed on paper already',exHand2:'His price goes up right now.',exStop:'Don’t do it',more:'More',yes:'Yes',clSaidYes:'He said yes',clSaidNo:'He said no',clNo:'The client said no',clFirst:'It’s a client’s house. Ask the client first.',askText:'Text the client',askMail:'Email the client',textHim:tr=>'Text him',textAgain:'Text him again',emailHim:'Email him',
   billAmt:'How much does he want now?',billDate:'Date of the bill',billLater:'Save, pay later',billPaid:'I paid it already',billHigh:a=>`That’s more than what is left on his price (${a}). Check it, or open Extra work.`,billLeft:a=>'Left on his price: '+a,billPaidNo:'“Paid already” needs signal. Save it with “pay later” for now.',billFull:'All 5 payments of this job are used. Do it on the computer.',
   // warranty
   whatBroke:'What broke?',brokePh:'Or type it: door, sink, fence…',b_water:'Water, leak',b_heat:'Heat or AC',b_roof:'Roof',b_win:'Window, door',b_bolt:'Power, light',b_app:'Kitchen machine',b_wall:'Wall, crack, paint',b_floor:'Floor, tile',
   w_yes:d=>'Yes, he has to fix it until '+d,w_maybe:'Two papers disagree. Ask for the longer one',w_paper:'There is a warranty, without a last day',w_no:d=>'No, it ended on '+d,w_none:'Nothing in writing',wNothing:'Nobody is on the list for this',wNothing2:'Look in the papers of the house on the computer.',wProduct:'the maker, not the sub',wOurs:d=>'You promised the owner until '+d+' that you fix it.',wOursNo:d=>'Your own year ended on '+d+'.',wWrite:'Write him',saved1:'Saved',wKeep:'Then the day is kept with the warranty.',wSub:s=>'Warranty: '+s,
   wText:(w,s,x,me)=>`Hello, this is ${me} from BreezePoint. At ${s} we have a warranty issue: ${x}. When can you come and look at it? Please answer in writing. Thanks`,
+  // what comes from the client's own app
+  cpBuy:'The client bought something',cpMsg:n=>n>1?'The client wrote '+n+' messages':'The client wrote',cpQ:s=>'The client said '+s,cpAns:'Answer',cpOk:'OK',cpT:'From the client',cpPic:'Look at the receipt',cpPic1:'Look at the picture',cpWhere:'Where does it belong?',cpFee:f=>'With our fee, '+f+'%',cpSees:a=>'The client sees '+a+'.',cpRule:'It counts for the house, and for our fee, only after you press “Add it”. It is not your expense, and it never goes to the accountant.',
+  cpAdd:'Add it',cpNo:'Don’t count it',cpWhy:'Why? (optional)',cpWhy2:'The client reads this line in the app.',cpAdded:'Added. It counts for the house now.',cpOut:'It doesn’t count. The client sees why.',cpGone:'That is done already.',cpWrite:'Write to the client',cpMail:'Also as an email',cpSent:'Sent',cpNone:'No answer needed',cpEmpty:'Nothing waits here anymore.',cpText:'Write something first.',cpAlso:'More about the client’s app, like photos and what the client sees, is in the program on the computer.',
+  cp_land:'Land purchase',cp_prep:'Land preparation',cp_plan:'Plans and permits',cp_subs:'Subcontractors',cp_mat:'Materials',cp_rest:'Everything else',
   // save a price
   shopT:'Save a price',shopTag:'Picture of the price tag',shopLib:'or pick a picture you already took',shopHand:'No price tag, I type it',shopPaper:'Price list on paper',shopFile:'or a price list as PDF or screenshots',shopLook:'Look at my prices',shopWait:'Pictures waiting to be read',shopWait1:d=>'Price tag, '+d,readingTag:'Reading the price tag…',shopKept:'No signal. The picture is kept here. Open “Save a price” again when there is signal.',
   shopPic:'Take a picture of the item',shopPic2:'Another picture',shopName:'What is it, with the size',shopNamePh:'PVC pipe, 3 in x 10 ft',shopPrice:'Price',shopPer:'The price is for',shopPack:'How many are in it?',shopStore:'Store',shopStorePh:'Home Depot',shopDep:'Department',shopSale:'It’s on sale (kept, but not used in estimates)',shopSave:'Save the price',shopSame:'Is it one of these?',shopSame1:'The same as in your list',shopNew:'No, it’s a new item',shopNeedN:'Type what it is.',shopNeedU:'Pick what the price is for.',shopNeedS:'Type the store.',tagBad:'The price tag couldn’t be read.',tagBad2:'Fill in the boxes yourself, or take the picture again closer.',priceSaved:'Saved. Sending it to your price list…',
@@ -1855,6 +1859,13 @@ function waiting(){
   return out;
 }
 
+// what waits from the clients' own apps: each receipt and each answer, the messages of one house together
+function fromClients(){
+  const out=[],by={};
+  (S.subs&&S.subs.cl||[]).forEach(c=>{if(c.kd!=='msg')out.push(c);else if(by[c.h]){by[c.h].k++;if(c.at>=by[c.h].at){by[c.h].t=c.t;by[c.h].at=c.at;}}else out.push(by[c.h]=Object.assign({},c,{k:1}));});
+  return out;
+}
+
 /* =========================================================
    HOME
    ========================================================= */
@@ -1869,9 +1880,11 @@ async function renderHome(){
   // yellow cards
   const cb=$('homeCards');cb.innerHTML='';
   waiting().slice(0,4).forEach(w=>{
-    const trade=w.s.t.toLowerCase();
+    const trade=/^[A-Z&/ ]{2,6}$/.test(w.s.t)?w.s.t:w.s.t.toLowerCase();
     cb.appendChild(KIT.h('div.ycard',KIT.h('b',w.x.st==='yes'?t('cYes'):t('cAsks',w.s.c)),KIT.h('p',`${w.h} · ${w.s.t}: ${w.x.t}${w.x.a?' · '+KIT.usd(w.x.a,1):''}`),KIT.h('button',{onclick:()=>page('extra1',{id:w.x.id})},w.x.st==='yes'?t('cTell',trade):t('cLook'))));
   });
+  fromClients().slice(0,4).forEach(c=>cb.appendChild(KIT.h('div.ycard',KIT.h('b',c.kd==='buy'?t('cpBuy'):c.kd==='q'?t('cpQ',c.st):t('cpMsg',c.k)),KIT.h('p',`${c.h} · ${String(c.t||t('photo1')).slice(0,160)}${c.a?' · '+KIT.usd(c.a,1):''}`),
+    KIT.h('button',{onclick:()=>c.kd==='buy'?page('clbuy',{id:c.id}):c.kd==='q'?clDo({act:'seen',id:c.id}):page('clmsg',{h:c.h})},t(c.kd==='buy'?'cLook':c.kd==='q'?'cpOk':'cpAns')))));
   const d=await draftGet();
   let items;try{items=(await obAll()).filter(mine);}catch(e){items=[];}
   if(run!==homeRun)return;                                 // a newer drawing is on its way
@@ -2148,19 +2161,19 @@ $('photos').addEventListener('change',async e=>{
 PAGES.extra={title:()=>t('extra'),
   draw:(B,a,st)=>{
     const s=subOf(a),H=houses().find(x=>x.h===a.h)||{},old=a.id?(s&&(s.ex||[]).find(x=>x.id===a.id)):null,client=H.who==='client';
-    if(!st.f)st.f=old?{t:old.t,a:String(old.a||''),days:old.days||0,ph:[]}:{t:'',a:'',days:0,ph:[]};const f=st.f;
+    if(!st.f)st.f=old?{t:old.t,a:String(old.a||''),days:old.days||0,est:old.est?1:0,ph:[]}:{t:'',a:'',days:0,est:0,ph:[]};const f=st.f,fee=H.fee==null?S.subs&&S.subs.fee||10:H.fee,es=h('input',{type:'checkbox',checked:!!f.est,onchange:()=>{f.est=es.checked?1:0;}});
     B.append(h('p.tip',`${a.h} · ${s?s.t+', '+s.c:''}`));
     const tx=h('textarea.field',{rows:3,placeholder:t('exPh'),autocapitalize:'sentences',value:f.t}),pr=h('input',{inputmode:'decimal',autocomplete:'off',value:f.a}),see=h('p.see'),dn=h('b'),pics=h('div.pics');
-    const upd=()=>{const p=KIT.moneyJob(f.a);see.textContent=!(p>0)?t('exFirst'):client?t('exClient',KIT.usd(KIT.r2(p*(1+(S.subs.fee||10)/100)),1),S.subs.fee||10):t('exOwn',KIT.usd(p,1));dn.textContent=t('daysN',f.days);};
+    const upd=()=>{const p=KIT.moneyJob(f.a);see.textContent=!(p>0)?t('exFirst'):client?t('exClient',KIT.usd(KIT.r2(p*(1+fee/100)),1),fee):t('exOwn',KIT.usd(p,1));dn.textContent=t('daysN',f.days);};
     tx.oninput=()=>{f.t=tx.value;};pr.oninput=()=>{f.a=pr.value;upd();};
     const drawPics=()=>{pics.innerHTML='';f.ph.forEach((b,i)=>{const u=URL.createObjectURL(b);pics.appendChild(h('button',{onclick:()=>{f.ph.splice(i,1);drawPics();},'aria-label':t('delete')},h('img',{src:u,alt:'',onload:()=>URL.revokeObjectURL(u)}),h('i','✕')));});};
     const add=h('input',{type:'file',accept:'image/*',multiple:true,style:'display:none'});add.onchange=async()=>{for(const x of [...add.files].slice(0,6-f.ph.length)){try{const b=await KIT.shrink(x,1600,.8);if(b)f.ph.push(b);}catch(e){}}add.value='';drawPics();};
-    B.append(h('div.fld',h('label',t('exWhat')),tx),h('div.fld',h('label',t('hisPrice')),h('div.amt',h('span','$'),pr)),see,
+    B.append(h('div.fld',h('label',t('exWhat')),tx),h('div.fld',h('label',t('hisPrice')),h('div.amt',h('span','$'),pr)),see,client?h('label.switch',es,h('span',t('exEst'))):'',
       h('div.fld',h('label',t('exDays')),h('div.stp',h('button',{onclick:()=>{f.days=Math.max(0,f.days-1);upd();},'aria-label':'−'},'−'),dn,h('button',{onclick:()=>{f.days=Math.min(200,f.days+1);upd();},'aria-label':'+'},'+'))),
       h('div.fld',h('button.btn.secondary',{onclick:()=>add.click()},svg('cam'),h('span',t('addPhoto'))),add,pics));upd();drawPics();},
   foot:(a,st)=>bigBtn('primary.big','',t('next'),async()=>{
     const f=st.f,p=KIT.moneyJob(f.a);if(!f.t.trim()){toast(t('exNeed'));return;}if(!(p>0)){toast(t('needAmount'));return;}
-    const cid=st.cid||(st.cid='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),pay={cid,jid:a.j,t:f.t.trim(),a:p,days:f.days};if(a.id)pay.id=a.id;
+    const cid=st.cid||(st.cid='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),pay={cid,jid:a.j,t:f.t.trim(),a:p,days:f.days,est:f.est?1:0};if(a.id)pay.id=a.id;
     if(!navigator.onLine){await outboxAdd('exSave',pay,{photos:f.ph},{desc:t('extra')+': '+f.t.trim().slice(0,60),project:a.h,amount:p,date:todayStr()});toast(t('exLater'),5000);pageBack();return;}
     busy(true,t('saving'));
     try{const j=await api('exSave',await outboxBody({act:'exSave',payload:pay,files:{photos:f.ph}}),120000);busy(false);exPut(a,j.e);pageBack();page('extra1',{id:j.id});}
@@ -2173,8 +2186,8 @@ async function exDo(id,p,back){busy(true,t('saving'));try{const j=await api('exS
 async function exSend(id,how,to){                             // the text for him, or for the client. He sends it himself
   busy(true,t('loading'));let j;try{j=await api('exText',{id,to:to==='client'?'client':''});}catch(e){busy(false);toast(e&&e.net?t('noInternet'):t('serverError'));return;}busy(false);
   const st=to==='client'?'client':'sent';
-  if(how==='text'){smsTo(to==='client'?'':j.ph,j.text);setTimeout(()=>sheet(t('didSend'),t('didSend2'),[{label:t('yesSent'),kind:'primary',fn:()=>exDo(id,{st,how:'text'})}],false),700);return;}
-  if(to==='client'){location.href='mailto:?subject='+encodeURIComponent(j.subject)+'&body='+encodeURIComponent(j.text);setTimeout(()=>sheet(t('didSend'),t('didSend2'),[{label:t('yesSent'),kind:'primary',fn:()=>exDo(id,{st,how:'text'})}],false),700);return;}
+  if(how==='text'){smsTo(j.ph,j.text);setTimeout(()=>sheet(t('didSend'),t('didSend2'),[{label:t('yesSent'),kind:'primary',fn:()=>exDo(id,{st,how:'text'})}],false),700);return;}
+  if(to==='client'){location.href='mailto:'+encodeURIComponent(j.em||'').replace(/%40/g,'@')+'?subject='+encodeURIComponent(j.subject)+'&body='+encodeURIComponent(j.text);setTimeout(()=>sheet(t('didSend'),t('didSend2'),[{label:t('yesSent'),kind:'primary',fn:()=>exDo(id,{st,how:'text'})}],false),700);return;}
   page('mail',{to:j.em,subject:j.subject,text:j.text,send:m=>exDo(id,{st:'sent',how:'email',to:m.to,subject:m.subject,text:m.text})});
 }
 PAGES.mail={title:()=>t('emailT'),draw:(B,a)=>{const i=(k,l,el)=>{el.value=a[k]||'';el.oninput=()=>{a[k]=el.value;};B.append(h('div.fld',h('label',l),el));};i('to',t('mTo'),h('input.field',{type:'email',inputmode:'email',autocapitalize:'off'}));i('subject',t('mSub'),h('input.field'));i('text',t('mText'),h('textarea.field',{rows:12}));},
@@ -2183,7 +2196,7 @@ PAGES.extra1={live:true,title:()=>t('extra'),
   draw:(B,a)=>{
     const o=exFind(a.id);if(!o){B.appendChild(h('div.empty',t('loading')));refreshSubs(true);return;}const {s,x,H}=o,client=H.who==='client';
     B.append(h('div.hero2',h('b',KIT.usd(x.a,1)),h('span',x.t),h('small',`${o.h} · ${s.t}, ${s.c}${x.days?' · '+t('daysN',x.days):''}`)));
-    const steps=[];if(client)steps.push([x.client&&x.client.yes?'ok':x.st==='no'?'no':x.st==='client'?'now':'',x.client&&x.client.yes?t('clYes',KIT.dayShort(x.client.yes)):x.st==='client'?t('clWait'):t('clAsk'),t('clSees',KIT.usd(x.client?x.client.a:0,1))]);
+    const steps=[];if(client)steps.push([x.client&&x.client.yes?'ok':x.st==='no'?'no':x.st==='client'?'now':'',x.client&&x.client.yes?t('clYes',KIT.dayShort(x.client.yes)):x.st==='client'?t('clWait'):t('clAsk'),t('clSees',KIT.usd(x.client?x.client.a:0,1)+(x.est?' ('+t('exEst2')+')':''),x.client&&x.client.a>x.a+.004)]);
     steps.push([x.st==='agreed'?'ok':x.st==='sent'?'now':x.st==='no'?'no':'',x.st==='agreed'?t('subYes',KIT.dayShort(x.agreed)):x.st==='sent'?t('subWait',KIT.dayShort(x.sent)):x.st==='no'?t('exNo'):x.st==='asks'?t('subAsks'):t('subNot'),x.st==='agreed'?t('priceUp',KIT.usd(s.p,1)):x.st==='no'?x.why:'']);
     B.append(h('ul.steps',steps.map(q=>h('li.'+(q[0]||'w'),h('i',q[0]==='ok'?'✓':q[0]==='no'?'✕':q[0]==='now'?'…':'○'),h('span',q[1],q[2]?h('small',q[2]):null)))));
     if((x.photos||[]).length)B.append(h('h3.sec',t('photos')),h('div.row',{style:'flex-wrap:wrap'},x.photos.map((f,i)=>h('button.act',{style:'flex:0 0 auto;min-height:48px;padding:0 16px',onclick:()=>openFile({t:'e',id:x.id,f},t('photo1')+' '+(i+1))},t('photo1')+' '+(i+1)))));
@@ -2195,6 +2208,38 @@ PAGES.extra1={live:true,title:()=>t('extra'),
       return [h('p.tip.center',t('clFirst')),h('div.row',bigBtn('primary','msg',t('askText'),()=>exSend(x.id,'text','client')),bigBtn('secondary','mail',t('askMail'),()=>exSend(x.id,'email','client'))),more];
     }
     return [h('div.row',bigBtn('primary','msg',x.st==='sent'?t('textAgain'):t('textHim',trade),()=>exSend(x.id,'text')),bigBtn('secondary','mail',t('emailHim'),()=>exSend(x.id,'email'))),more];}};
+
+/* ---------- the client's own app: a receipt, messages, answers ---------- */
+async function clDo(p,say,back){
+  if(!navigator.onLine){toast(t('noInternet'));return null;}
+  busy(true,t('saving'));
+  try{const j=await api('client',p,90000);busy(false);if(S.subs){S.subs.cl=j.cl||[];keep('subs',S.subs);}if(j.again)toast(t('cpGone'));else if(say)toast(say);if(back)pageBack(back);else redraw();return j;}
+  catch(e){busy(false);if(e&&e.auth){openSetup();return null;}toast(e&&e.net?t('noInternet'):e&&e.code==='mail_limit'?t('mailLimit'):t('serverError'),4500);refreshSubs(true);return null;}
+}
+const CPG=['prep','plan','subs','mat','rest','land'];
+PAGES.clbuy={title:()=>t('cpT'),
+  draw:(B,a,st)=>{
+    const c=(S.subs&&S.subs.cl||[]).find(x=>x.id===a.id);if(!c){B.append(h('div.empty',t('cpEmpty')));return;}
+    if(!st.g){st.g=c.g;st.fee=1;}
+    const see=h('p.see'),ch=h('div.chips'),upd=()=>{see.textContent=c.fee==null?'':t('cpSees',KIT.usd(KIT.r2(c.a*(st.fee?1+c.fee/100:1)),1));ch.innerHTML='';CPG.forEach(g=>ch.appendChild(h('button'+(st.g===g?'.on':''),{type:'button',onclick:()=>{st.g=g;upd();}},t('cp_'+g))));},fe=h('input',{type:'checkbox',checked:!!st.fee,onchange:()=>{st.fee=fe.checked?1:0;upd();}});
+    B.append(h('div.hero2',h('b',KIT.usd(c.a,1)),h('span',c.t),h('small',[c.h,c.n,c.s,KIT.dayShort(c.d)].filter(Boolean).join(' · '))));
+    if(c.f)B.append(bigBtn('secondary','pap',t('cpPic'),()=>openFile({t:'e',id:c.id,f:c.f},c.t)));
+    B.append(h('div.fld',h('label',t('cpWhere')),ch));if(c.fee)B.append(h('label.switch',fe,h('span',t('cpFee',c.fee))));B.append(see,h('p.tip',t('cpRule')));upd();},
+  foot:(a,st)=>{const c=(S.subs&&S.subs.cl||[]).find(x=>x.id===a.id);if(!c)return null;
+    return [bigBtn('primary.big','',t('cpAdd'),()=>clDo({act:'buy',id:c.id,u:c.u,yes:1,g:st.g,nofee:c.fee&&!st.fee?1:0},t('cpAdded'),1)),h('button.link',{onclick:()=>page('clno',{id:c.id})},t('cpNo'))];}};
+PAGES.clno={title:()=>t('cpNo'),
+  draw:(B,a,st)=>{const c=(S.subs&&S.subs.cl||[]).find(x=>x.id===a.id);if(!c){B.append(h('div.empty',t('cpEmpty')));return;}
+    const i=h('textarea.field',{rows:3,maxLength:200,autocapitalize:'sentences',value:st.w||''});i.oninput=()=>{st.w=i.value;};B.append(h('div.hero2',h('b',KIT.usd(c.a,1)),h('span',c.t)),h('div.fld',h('label',t('cpWhy')),i),h('p.tip',t('cpWhy2')));},
+  foot:(a,st)=>{const c=(S.subs&&S.subs.cl||[]).find(x=>x.id===a.id);return c?bigBtn('primary.big','',t('cpNo'),()=>clDo({act:'buy',id:c.id,u:c.u,yes:0,why:(st.w||'').trim()},t('cpOut'),2)):null;}};
+PAGES.clmsg={title:()=>t('cpT'),
+  draw:(B,a,st)=>{const L=(S.subs&&S.subs.cl||[]).filter(x=>x.kd==='msg'&&x.h===a.h).sort((x,y)=>x.at-y.at);if(st.mail===undefined)st.mail=1;
+    if(!L.length){B.append(h('div.empty',t('cpEmpty')));return;}
+    const i=h('textarea.field',{rows:4,placeholder:t('cpWrite'),'aria-label':t('cpWrite'),autocapitalize:'sentences',value:st.w||''}),m=h('input',{type:'checkbox',checked:!!st.mail,onchange:()=>{st.mail=m.checked?1:0;}});i.oninput=()=>{st.w=i.value;};
+    B.append(h('p.tip',[a.h,L[0].n].filter(Boolean).join(' · ')));
+    L.forEach(x=>B.append(h('div.ycard.flat',x.t?h('p',{style:'white-space:pre-wrap;overflow-wrap:anywhere'},x.t):null,h('small',KIT.dayShort(x.d)),x.f?h('button.ghost',{onclick:()=>openFile({t:'e',id:x.id,f:x.f},t('cpT'))},t('cpPic1')):null)));
+    B.append(h('div.fld',i),h('label.switch',m,h('span',t('cpMail'))),h('p.tip',t('cpAlso')));},
+  foot:(a,st)=>{const L=(S.subs&&S.subs.cl||[]).filter(x=>x.kd==='msg'&&x.h===a.h);if(!L.length)return null;
+    return [bigBtn('primary.big','msg',t('send'),()=>{const w=(st.w||'').trim();if(!w){toast(t('cpText'));return;}clDo({act:'say',h:a.h,t:w,mail:st.mail},t('cpSent'),1);}),h('button.link',{onclick:()=>clDo({act:'read',id:L[L.length-1].id},'',1)},t('cpNone'))];}};
 
 /* ---------- his bill: scan, check, "pay later" or "I paid it already" ---------- */
 function openBill(){if(cur==='pg'&&PG.cur&&PG.cur.name==='bill'){drawPage();return;}PG.stack=[];PG.from='subs';PG.stack.push({name:'sub',arg:{h:SCANFOR.h,j:SCANFOR.jid,t:SCANFOR.t,c:SCANFOR.c},st:{},top:0,live:true});PG.cur={name:'bill',arg:{},st:{},top:0};show('pg');drawPage();}
