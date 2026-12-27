@@ -1981,7 +1981,7 @@ var KIT = (function () {
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 
 /* =========================================================
@@ -2006,7 +2006,7 @@ const STR = {en:{
   pageN:n=>'Page '+n, rotate:'Rotate', adjust:'Adjust corners', retakePage:'Retake photo', deletePage:'Delete page', cancel:'Cancel',
   discardScanTitle:'Delete this scan?', discard:'Delete',
   pasteTitle:'Paste the receipt', pasteNote:'Touch and hold the box, then tap Paste.', pasteHere:'Touch and hold here,\nthen tap Paste', nothingToPaste:'Nothing to paste. Copy a screenshot or PDF first.',
-  notReceipt:'That file is not a PDF or a picture.',
+  notReceipt:'That file is not a PDF or a picture.',isWord:'This is a Word or Excel file. Open it, save it as a PDF, then pick the PDF.',isWeb:'This is a web page that is only named like a paper. Open it, press Print and save it as a PDF, then pick that one.',isMail:'This is an email. Open it, tap the PDF in it and save it to Files. Then pick it here.',isEmpty:'This file is empty. Maybe it’s still on its way to your phone. Wait a moment, then pick it again.',unread:'Your phone doesn’t let me open this file. Open it once in Files, then pick it again.',readingProp2:'Reading it once more, page by page…',
   newEntry:'New entry', view:'View', change:'Change', share:'Share',
   rPdf:'PDF', rScan:n=>'Scan · '+n, rMail:n=>'From Mail · '+n,
   reading:'Reading the receipt…', readOk:'Filled in from the receipt. Check it and tap Save.', readLimited:"Today's free reading limit is used up. Please fill it in (it resets at 2 am).",
@@ -2148,7 +2148,32 @@ function fmt$(n){if(n==null||n===''||isNaN(n))return '';const v=Number(n);return
 function fmtDay(s){if(!s)return '';const [y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return s===todayStr()?t('today'):dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});}
 function parseMoney(s){const v=KIT.money(s);return v==null?0:Math.round(v*100)/100;}      // "45,90" and "1 234,56" too
 function fmtSize(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';}
-function blobToB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob);});}
+async function blobToB64(blob){blob=await cutPdf(blob);return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob);});}
+/* What a file really is: its first bytes say it, not its name. Some mail programs and scanners put an empty line or a hidden mark in front of a PDF.
+   It opens fine on the screen, but Google wants "%PDF" right at the start and sends it back. So whatever stands before it is cut off */
+async function firstOf(f){try{return new Uint8Array(await f.slice(0,4100).arrayBuffer());}catch(e){return null;}}
+const headIs=(n,s,i)=>{for(let k=0;k<s.length;k++)if(n[(i||0)+k]!==s.charCodeAt(k))return false;return true;};
+const pdfAt=n=>{if(n[0]===255&&n[1]===216||headIs(n,'PNG',1)||headIs(n,'PK')||headIs(n,'ftyp',4))return -1;for(let i=0;i<n.length-3;i++)if(n[i]===37&&headIs(n,'%PDF',i))return i;return -1;};
+async function cutPdf(f){if(!f||!f.slice||/^image\//.test(f.type||''))return f;const n=await firstOf(f),i=n?pdfAt(n):-1;return i>0?new Blob([f.slice(i)],{type:'application/pdf'}):f;}
+async function fileKind(f,name){                          // {blob,type} or {bad: the text that says why}
+  name=String(name||'');if(!f.size)return {bad:'isEmpty'};const n=await firstOf(f);if(!n)return {bad:'unread'};
+  const as=ty=>({blob:f.type===ty?f:new Blob([f],{type:ty}),type:ty}),i=pdfAt(n);
+  if(i>=0)return i?{blob:new Blob([f.slice(i)],{type:'application/pdf'}),type:'application/pdf'}:as('application/pdf');
+  if(n[0]===255&&n[1]===216)return as('image/jpeg');if(headIs(n,'PNG',1))return as('image/png');if(headIs(n,'ftyp',4)&&/^(hei|hev|mif|msf)/.test(String.fromCharCode(...n.slice(8,12))))return as('image/heic');
+  if(/^image\//.test(f.type||''))return {blob:f,type:f.type.toLowerCase()};if(headIs(n,'RIFF')&&headIs(n,'WEBP',8))return as('image/webp');if(headIs(n,'GIF8'))return as('image/gif');
+  if(headIs(n,'PK')||n[0]===208&&n[1]===207||headIs(n,'{\\rtf'))return {bad:/\.zip$/i.test(name)?'notReceipt':'isWord'};
+  const s=Array.from(n,c=>String.fromCharCode(c)).join('');if(/^\s*(<!doctype html|<html|<head|<body)/i.test(s))return {bad:'isWeb'};if(/^(Received|Return-Path|Delivered-To|MIME-Version): ?/im.test(s))return {bad:'isMail'};
+  return {bad:'notReceipt'};
+}
+// The same paper as a PDF made of page pictures: for locked files and odd ones from old programs
+async function pagePdf(blob){
+  const lib=await import(new URL('lib/pdf.min.js',location.href).href);lib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;
+  const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false}).promise,c=document.createElement('canvas');let D=null;
+  try{for(let i=1;i<=Math.min(doc.numPages,12);i++){const p=await doc.getPage(i),v=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(1500/v.width,2200/v.height)});c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await p.render({canvasContext:g,viewport:vp}).promise;p.cleanup();
+    const wide=c.width>c.height,o={unit:'pt',format:'letter',orientation:wide?'landscape':'portrait'},W=wide?792:612,H=wide?612:792,k=Math.min(W/c.width,H/c.height);if(!D)D=new window.jspdf.jsPDF(o);else D.addPage('letter',o.orientation);D.addImage(c.toDataURL('image/jpeg',.82),'JPEG',0,0,c.width*k,c.height*k);}}
+  finally{c.width=c.height=0;doc.destroy();}
+  return D.output('blob');
+}
 function b64ToBlob(b64,type){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type});}
 const norm=s=>String(s==null?'':s).trim().replace(/\s+/g,' ').toLowerCase();
 
@@ -2428,15 +2453,15 @@ function scanToEntry(){
   newEntry('scan');entry.receipt=R;if(SCANFOR&&SCANFOR.bill)openBill();else openEntry();startRead();
 }
 async function incoming(blob,name,pasted){
-  const type=(blob.type||'').toLowerCase();name=name||'';
-  if(type==='application/pdf'||/\.pdf$/i.test(name)){
-    const pdf=type==='application/pdf'?blob:new Blob([blob],{type:'application/pdf'});
+  name=name||'';const kd=await fileKind(blob,name);if(kd.bad){toast(t(kd.bad),8000);return;}
+  const type=kd.type;blob=kd.blob;
+  if(type==='application/pdf'){
+    const pdf=blob;
     const R={kind:'pdf',pdf,size:pdf.size,name:name||'Receipt.pdf'};
     if(changing&&entry){changing=false;entry.receipt=R;wipeDoc();openEntry();startRead(true);return;}
     if(SCANFOR&&SCANFOR.prop){wipeDoc();readProp(pdf,name);return;}
     wipeDoc();newEntry('pdf');entry.receipt=R;openEntry();startRead();return;
   }
-  if(!type.startsWith('image/')&&!/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(name)){toast(t('notReceipt'));return;}
   if(!scanOk())return;
   busy(true,t('detecting'));const ph=await Scan.openPhoto(blob);busy(false);
   if(!ph){toast(t('noPhoto'));return;}
@@ -3384,6 +3409,8 @@ async function readProp(blob,name){                         // after the scan or
   if(!navigator.onLine){sheet(t('noInternet'),t('propNoSignal'),[{label:'OK',kind:'primary'}],true);entry=null;page('noprop',{j:a.jid,t:a.t,c:a.c});return;}
   busy(true,t('readingProp'));let r;
   try{r=await api('propRead',{data:await blobToB64(blob),name:name||'Proposal.pdf'},180000);}catch(e){busy(false);toast(e&&e.net?t('noInternet'):t('serverError'));page('noprop',{j:a.jid,t:a.t,c:a.c});return;}
+  if(/pdf/.test(blob.type)&&!(r.read&&/^(ok|limited|no_key|bad_key)$/.test(r.read.status))){          // couldn't be read: once more by itself, with a picture of every page
+    busy(true,t('readingProp2'));try{const x=await api('propRead',{data:await blobToB64(await pagePdf(blob)),name:name||'Proposal.pdf',slow:1},180000);if(x.read&&x.read.status==='ok'){x.tmp=r.tmp||x.tmp;r=x;}}catch(e){/* then he types the price */}}
   busy(false);entry=null;wipeDoc();draftGone();
   const ok=r.read&&r.read.status==='ok',b=ok&&(r.read.bids||[]).find(x=>norm(x.trade)===norm(a.t))||ok&&(r.read.bids||[])[0]||{};
   page('propnew',{a,tmp:r.tmp,ok,read:r.read||{},b,off:ok&&(r.read.off||[])[0]||null,blob});
@@ -3655,8 +3682,9 @@ function shopLocal(row,store){if(!S.shop)return;const i=S.shop.items.find(x=>x.k
 // a price list on paper, a PDF or several pictures: every line, the ones to check in yellow
 async function shopList(files,pdf){
   if(!navigator.onLine){sheet(t('noInternet'),t('listNoSignal'),[{label:'OK',kind:'primary'}],true);return;}
+  if(!pdf){const L=[];let bad='';for(const f of files.slice(0,12)){const k=await fileKind(f,f.name);if(k.bad)bad=k.bad;else L.push(k.blob);}if(bad)toast(t(bad),8000);if(!L.length)return;files=L;}
   busy(true,t('readingList'));let r;
-  try{const a=[];for(const f of files.slice(0,12))a.push({data:await KIT.blobToB64(pdf||/pdf/.test(f.type)||/\.pdf$/i.test(f.name||'')?f:await KIT.shrink(f,2200,.84))});r=await api('shopRead',{mode:'list',files:a},240000);}
+  try{const a=[];for(const f of files.slice(0,12))a.push({data:await blobToB64(pdf||/pdf/.test(f.type)?f:await KIT.shrink(f,2200,.84))});r=await api('shopRead',{mode:'list',files:a},240000);}
   catch(e){busy(false);toast(e&&e.net?t('noInternet'):t('serverError'),5000);return;}
   busy(false);if(!r||r.status!=='ok'||!(r.items||[]).length){sheet(t('listBad'),r&&r.status==='limited'?t('readLimited'):t('listBad2'),[{label:'OK',kind:'primary'}],true);return;}
   page('shoplist',{store:r.store||'',no:r.no||'',d:r.d||'',cid:'l'+Date.now().toString(36),rows:r.items.map(x=>({n:x.n,p:x.sure&&x.p!=null?String(x.p):'',g:x.p,u:x.per||'',pack:x.pack,pu:x.pu,dep:x.dep,sale:x.sale,k:x.k,t:x.t,on:true}))});
