@@ -1981,7 +1981,7 @@ var KIT = (function () {
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '3.8';
+const APP_VERSION = '3.9';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 
 /* =========================================================
@@ -2093,7 +2093,7 @@ Object.assign(STR.en,{
   // warranty
   whatBroke:'What broke?',brokePh:'Or type it: door, sink, fence…',b_water:'Water, leak',b_heat:'Heat or AC',b_roof:'Roof',b_win:'Window, door',b_bolt:'Power, light',b_app:'Kitchen machine',b_wall:'Wall, crack, paint',b_floor:'Floor, tile',
   w_yes:d=>'Yes, he has to fix it until '+d,w_maybe:'Two papers disagree. Ask for the longer one',w_paper:'There is a warranty, without a last day',w_no:d=>'No, it ended on '+d,w_none:'Nothing in writing',wNothing:'Nobody is on the list for this',wNothing2:'Look in the papers of the house on the computer.',wProduct:'the maker, not the sub',wOurs:d=>'You promised the owner until '+d+' that you fix it.',wOursNo:d=>'Your own year ended on '+d+'.',wWrite:'Write him',saved1:'Saved',wKeep:'Then the day is kept with the warranty.',wSub:s=>'Warranty: '+s,
-  wText:(w,s,x,me)=>`Hello, this is ${me} from BreezePoint. At ${s} we have a warranty issue: ${x}. When can you come and look at it? Please answer in writing. Thanks`,
+  wText:(w,s,x,me)=>`Hello, this is ${me} with BreezePoint. There is a warranty issue at ${s}: ${x}. Please tell me in writing which day you can come to look at it. Thanks`,
   // what comes from the client's own app
   cpBuy:'The client bought something',cpMsg:n=>n>1?'The client wrote '+n+' messages':'The client wrote',cpQ:s=>'The client said '+s,cpAns:'Answer',cpOk:'OK',cpT:'From the client',cpPic:'Look at the receipt',cpPic1:'Look at the picture',cpWhere:'Where does it belong?',cpFee:f=>'With our fee, '+f+'%',cpSees:a=>'The client sees '+a+'.',cpRule:'It counts for the house, and for our fee, only after you press “Add it”. It is not your expense, and it never goes to the accountant.',
   cpAdd:'Add it',cpNo:'Don’t count it',cpWhy:'Why? (optional)',cpWhy2:'The client reads this line in the app.',cpAdded:'Added. It counts for the house now.',cpOut:'It doesn’t count. The client sees why.',cpGone:'That is done already.',cpWrite:'Write to the client',cpMail:'Also as an email',cpSent:'Sent',cpNone:'No answer needed',cpEmpty:'Nothing waits here anymore.',cpText:'Write something first.',cpAlso:'More about the client’s app, like photos and what the client sees, is in the program on the computer.',
