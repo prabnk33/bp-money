@@ -545,6 +545,7 @@ ul.mat{list-style:none;margin:0;padding:0}ul.mat li{display:grid;grid-template-c
 </nav>
 
 <input id="photos" type="file" accept="image/*" multiple style="display:none">
+<input id="utPic" type="file" accept="image/*" style="display:none">
 <div id="busy"><div class="box"><div class="spin"></div><div id="busyText"></div></div></div>
 <div id="sheetWrap"><div id="sheet"></div></div>
 <div id="toast"></div>
@@ -1981,7 +1982,7 @@ var KIT = (function () {
    ========================================================= */
 // The web app link from Apps Script (Deploy → Manage deployments). If empty, the app asks for it once.
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDtKAcMgS8cnfoxIh0Lg1ernixxZJvID6vpswU-tpVlPIht-3noQYb4qjIwOu0xZrDsA/exec';
-const APP_VERSION = '3.9';
+const APP_VERSION = '4.0';
 const USERS = ['Pavlo', 'Oksana'];           // must match Settings → "App users" in the BP sheet
 
 /* =========================================================
@@ -2049,6 +2050,7 @@ Object.assign(STR.en,{
   // the main screen
   kbHide:'Hide keyboard',
   house:'House',pickHouse:'Which house?',hOwn:'your own',hClient:'client’s house',hDone:'finished',subsN:n=>n===1?'1 sub':n+' subs',noHouses:'No houses yet. They come from the BP sheet.',
+  utT:'Utility companies',utNone:'No utility company for this house yet. Add one on the computer.',utJob:'Job number',utAcct:'Account number',utRep:'Rep',utCs:'Customer service',utSteps:'Steps',utLog:'What they told you',utNews:'I have news',utWhat:'What they said',utPic:'Add a photo or screenshot',utPicIn:'The picture is in',utRead:'Reading the picture…',utNoRead:'I couldn’t read it. The picture is kept.',utDay:'Day they come (if they said one)',utNeed:'Type what they said, or add a picture.',utSent:'It’s in the log.',utNotYet:'not yet',utAll:'All done',utNext:s=>'Next: '+s,utHow:'How',uh_call:'Call',uh_text:'Text',uh_email:'Email',uh_note:'Note',uh_letter:'Letter',uw_me:'waits on you',uw_util:'waits on them',uw_vil:'waits on the village',uw_sub:'waits on your sub',utOff:'Stopped or moved',utBill:(a,d)=>'Bill to pay: '+a+', last day '+d,utCheck:'Check what I read, then save.',
   tabSubs:'Subs',tabWarranty:'Warranty',findBtn:'Find a receipt, proposal, price',cYes:'The client said yes',cAsks:c=>c+' asks for more money',cTell:tr=>'Tell the '+tr+' sub',cLook:'Look at it',
   dTitle:'Not finished yet',dScan:p=>'A scan with '+p,dReceipt:'A receipt',dGo:'Go on',
   waitsSignal:'Waits for signal',changeWaits:'Saved on this phone. The sheet changes when there is signal.',deleteWaits:'It is deleted in the sheet when there is signal.',deleteGoing:'It is on its way to the sheet right now. It will be taken out again.',sendNow:'Send now',sentAny:'Sent',
@@ -2183,7 +2185,7 @@ const norm=s=>String(s==null?'':s).trim().replace(/\s+/g,' ').toLowerCase();
 const S={me:(()=>{try{return JSON.parse(ls('bpm_me')||'null');}catch(e){return null;}})(),
          lists:(()=>{try{return JSON.parse(ls('bpm_lists')||'null');}catch(e){return null;}})(), listsAt:0};
 function scriptUrl(){return SCRIPT_URL||ls('bpm_url')||'';}
-const API_READS=/^(pair|lists|read|inboxFile|entry|entryFile|toolData|fixList|find|file|subs|exText|propRead|shopIdx|shopPics|shopRead|mat|bye)$/,ONCE=new Map();
+const API_READS=/^(pair|lists|read|inboxFile|entry|entryFile|toolData|fixList|find|file|subs|exText|propRead|shopIdx|shopPics|shopRead|mat|utils|bye)$/,ONCE=new Map();
 async function api(action,payload={},timeout=60000){
   const url=scriptUrl();if(!url)throw {code:'no_url'};
   let sig='';if(!API_READS.test(action)){const q=JSON.stringify(payload);let n=5381;for(let i=0;i<q.length;i++)n=((n<<5)+n+q.charCodeAt(i))|0;sig=action+'|'+q.length+'|'+n;if(!ONCE.has(sig))ONCE.set(sig,KIT.id());payload=Object.assign({},payload,{once:ONCE.get(sig)});}
@@ -3105,6 +3107,7 @@ function outboxSent(it,res){
   if(it.act==='photo')toast(t('photoSent'));
   else if(it.act==='shopSave'){if(res.items){S.shop=res;keep('shop',res);}toast(t('priceSent'));}
   else if(it.act==='exSave'){refreshSubs(true);toast(t('exSent'));}
+  else if(it.act==='util'){if(res.u&&res.h)utPut(res.h,res.u);toast(t('utSent'));}
   else if(it.act==='phBill'){refreshSubs(true);refreshLists(true);toast(t('billSent'));}
   else toast(t('sentAny'));
 }
@@ -3437,6 +3440,7 @@ function renderSubs(){
   B.appendChild(houseBtn());if(!H)return;
   if(doneHouse(H)){warrHome(B,H);return;}
   const list=(S.subs.subs[H.h]||[]),rt=s=>s.rt&&s.st!=='done',grp=[['work',list.filter(s=>s.st==='work'&&!s.pz&&!rt(s))],['pause',list.filter(s=>s.st==='work'&&s.pz&&!rt(s))],['rent',list.filter(rt)],['hired',list.filter(s=>s.st==='hired'&&!rt(s))],['end',list.filter(s=>s.st==='end'&&!rt(s))],['done',list.filter(s=>s.st==='done')]];
+  if(H.who!=='client'&&S.me)B.append(h('button.srow.gap1',{onclick:()=>page('utils',{h:H.h})},h('span',h('b',t('utT'))),h('em','›')));
   if(!list.length)B.appendChild(h('div.empty',t('noSubs',H.h)));
   grp.forEach(([k,a])=>{if(!a.length)return;B.append(h('h3.sec',t('s_'+k)),h('div.list',a.map(s=>{const w=(s.ex||[]).filter(exWaits).length,bad=s.ins&&(s.ins.st==='ended'||s.ins.st==='none');
     return h('button.srow',{onclick:()=>page('sub',{h:H.h,j:s.j,t:s.t,c:s.c})},h('span',h('b',s.t),h('small',s.c),k==='pause'?h('small',pzWord(s.pz)):null,k==='rent'?h('small',s.left>0?t('rtOpen',KIT.usd(s.left,1)):s.rt.gone?t('rtGone',KIT.day(s.rt.gone)):t('rtNone')):null,w?h('i.y',t('exWait')):null,bad&&k!=='done'?h('i.r',t(s.ins.st==='ended'?'insOut':'insNo')):null),h('em',k==='rent'?h('span',KIT.usd(s.rt.a,1),h('small',t('rt_'+s.rt.u))):s.left==null?t('noPrice'):s.left>0?h('span',KIT.usd(s.left,1),h('small',t('left'))):t('paidUp')));})));});
@@ -3457,6 +3461,31 @@ PAGES.sub={live:true,title:a=>{const s=subOf(a);return s?s.t:a.t||'';},
       open?h('button',{onclick:()=>{SCANFOR={bill:1,jid:s.j,h:a.h,t:s.t,c:s.c};startScan();}},svg('bill'),t('hisBill')):null,
       h('button',{onclick:()=>s.ph?callTo(s.ph):toast(t('noPhone'))},svg('tel'),t('callHim'))));
     if((s.ex||[]).length)B.append(h('h3.sec',t('exSoFar')),h('div.list',s.ex.slice().reverse().map(x=>h('button.fr.two',{onclick:()=>page('extra1',{id:x.id})},h('span',h('b',x.t),h('small.x_'+x.st,t('x_'+x.st))),h('em',KIT.usd(x.a,1))))));}};
+
+/* ---------- utility companies: where it stands, the numbers, the rep, and adding what they said ---------- */
+const UTL={};
+function utPut(hh,u){UTL[hh]={at:Date.now(),u};keep('ut_'+hh,u);if(cur==='pg'&&PG.cur&&/^util/.test(PG.cur.name)&&PG.cur.name!=='utilnews')drawPage(true);}
+async function utLoad(hh){const c=UTL[hh]||(UTL[hh]={at:0,u:null});if(!c.u){const k=await kept('ut_'+hh);if(k&&!c.u){c.u=k;if(cur==='pg')drawPage(true);}}if(c.busy||Date.now()-c.at<20000)return;c.busy=1;try{const r=await api('utils',{h:hh});utPut(hh,r.u||[]);}catch(e){if(!UTL[hh].u){UTL[hh].err=1;if(cur==='pg')drawPage(true);}}c.busy=0;}
+const utOf=a=>((UTL[a.h]||{}).u||[]).find(x=>x.id===a.id)||null,utNow=u=>u.steps.find(s=>!s.ok)||null;
+PAGES.utils={live:true,title:()=>t('utT'),
+  draw:(B,a)=>{utLoad(a.h);const L=(UTL[a.h]||{}).u;if(!L){B.append(h('div.empty',(UTL[a.h]||{}).err?t('findNoSignal'):t('loading')));return;}
+    B.append(h('p.tip',a.h));if(!L.length){B.append(h('div.empty',t('utNone')));return;}
+    B.append(h('div.list',L.map(u=>{const s=utNow(u);return h('button.srow',{onclick:()=>page('util',{h:a.h,id:u.id})},h('span',h('b',u.k),h('small',u.c),h('small',u.st==='off'?t('utOff'):s?t('utNext',s.t)+', '+t('uw_'+s.w):t('utAll')),u.bills.length?h('i.y',t('utBill',KIT.usd(u.bills[0].a,1),KIT.dayShort(u.bills[0].la))):null),h('em','›'));})));}};
+PAGES.util={live:true,title:a=>{const u=utOf(a);return u?u.k:t('utT');},
+  draw:(B,a)=>{utLoad(a.h);const u=utOf(a);if(!u){B.append(h('div.empty',t('loading')));return;}
+    B.append(h('div.pp',h('span',h('b',u.c),h('small',a.h))),dl([[t('utJob'),u.job||t('utNotYet')],[t('utAcct'),u.acct||t('utNotYet')],[t('utRep'),[u.rn,u.rph].filter(Boolean).join(', ')],[t('utCs'),u.ph],[u.nx?KIT.day(u.nx.d):'',u.nx?u.nx.t||'':'']].filter(r=>r[0])));
+    B.append(h('div.til',h('button.m1.wide',{onclick:()=>page('utilnews',{h:a.h,id:a.id})},svg('plus'),t('utNews')),u.rph||u.ph?h('button',{onclick:()=>callTo(u.rph||u.ph)},svg('tel'),t('uh_call'),h('small',u.rph?u.rn||t('utRep'):t('utCs'))):null,u.rph?h('button',{onclick:()=>{const H=houses().find(x=>x.h===a.h)||{},s=utNow(u);smsTo(u.rph,'Hello'+(u.rn?' '+u.rn.split(' ')[0]:'')+',\n  '+(s?'What is the status of this step at '+(H.street||a.h)+': '+s.t.charAt(0).toLowerCase()+s.t.slice(1)+'?':'I have a question about '+(H.street||a.h)+'.')+(u.job?' The job number is '+u.job+'.':'')+'\nThanks');}},svg('msg'),t('uh_text')):null));
+    B.append(h('h3.sec',t('utSteps')),h('div.list',u.steps.map(s=>h('div.fr.two',h('span',h('b',(s.ok?'✓ ':'')+s.t),h('small',s.ok?(s.d?KIT.dayShort(s.d):''):t('uw_'+s.w)))))));
+    if(u.log.length)B.append(h('h3.sec',t('utLog')),h('div.list',u.log.slice(0,30).map(l=>h('div.fr.two',h('span',h('small',KIT.day(l.d)+', '+t('uh_'+(l.how||'note'))),h('span',{style:'white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400'},l.t||t('photo1'))),l.f?h('em',h('button.act',{onclick:()=>openFile({t:'x',id:u.id,f:l.f},u.c)},t('view'))):null))));}};
+let utFor=null;
+PAGES.utilnews={title:()=>t('utNews'),
+  draw:(B,a,st)=>{const u=utOf(a);if(!u){B.append(h('div.empty',t('loading')));return;}if(!st.f)st.f={t:'',how:'call',nd:'',job:u.job,acct:u.acct};const f=st.f,inp=(k,o)=>{const i=h('input.field'+(f['y_'+k]?'.yl':''),Object.assign({value:f[k]||'',autocomplete:'off'},o||{}));i.oninput=i.onchange=()=>{f[k]=i.value;};return i;},ta=h('textarea.field',{rows:5,autocapitalize:'sentences',value:f.t,'aria-label':t('utWhat')}),ch=h('div.chips'),dc=()=>{ch.innerHTML='';['call','text','email','note'].forEach(k=>ch.appendChild(h('button'+(f.how===k?'.on':''),{type:'button',onclick:()=>{f.how=k;dc();}},t('uh_'+k))));};ta.oninput=()=>{f.t=ta.value;};dc();
+    B.append(...[h('div.pp',h('span',h('b',u.c),h('small',a.h+' · '+u.k))),st.say?h('div.status'+(st.busy?'':'.ok'),st.busy?h('div.spin'):null,st.say):null,h('div.fld',h('label',t('utWhat')),ta),bigBtn('secondary','pic',st.pic?t('utPicIn'):t('utPic'),()=>{utFor={a,st};$('utPic').value='';$('utPic').click();}),h('div.fld',h('label',t('utHow')),ch),h('div.fld',h('label',t('utDay')),inp('nd',{type:'date'})),h('div.fld',h('label',t('utJob')),inp('job')),h('div.fld',h('label',t('utAcct')),inp('acct'))].filter(Boolean));},
+  foot:(a,st)=>utOf(a)?bigBtn('primary.big','',t('save'),async()=>{const f=st.f;if(st.busy){toast(t('utRead'));return;}if(!String(f.t||'').trim()&&!st.pic){toast(t('utNeed'));return;}const u=utOf(a),q={cid:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),h:a.h,act:'log',id:a.id,t:String(f.t||'').trim(),how:f.how,d:todayStr(),tmp:st.tmp||undefined,nt:f.nt||''};if(f.nd)q.nd=f.nd;if(f.job!==u.job)q.job=f.job;if(f.acct!==u.acct)q.acct=f.acct;if(f.tick&&f.tick.length)q.tick=f.tick;await outboxAdd('util',q,st.pic&&!st.tmp?{data:st.pic}:null,{desc:t('utT')+': '+u.c,project:a.h,date:q.d});toast(navigator.onLine?t('savedSending'):t('savedOffline'));pageBack();}):null};
+$('utPic').addEventListener('change',async e=>{const f=e.target.files[0],w=utFor;if(!f||!w)return;const st=w.st,here=()=>{if(cur==='pg'&&PG.cur&&PG.cur.st===st)drawPage();};
+  try{st.pic=await KIT.shrink(f,2000,.85);}catch(err){st.pic=null;}if(!st.pic){toast(t('noPhoto'));return;}st.tmp='';st.say='';if(!navigator.onLine){here();return;}
+  st.busy=1;st.say=t('utRead');here();let r=null;try{r=await api('util',{h:w.a.h,id:w.a.id,act:'read',data:await blobToB64(st.pic)},150000);}catch(err){}st.busy=0;
+  if(r&&r.tmp)st.tmp=r.tmp;if(r&&r.r){const q=r.r,g=st.f;if(!g.t)g.t=q.t;g.how=q.how==='letter'?'note':q.how;['job','acct','nd'].forEach(k=>{if(q[k]&&q[k]!==g[k]){g[k]=q[k];g['y_'+k]=1;}});g.nt=q.nt;g.tick=[];st.say=t('utCheck');}else st.say=t('utNoRead');here();});
 
 /* ---------- photos of the job ---------- */
 let photoFor=null;
